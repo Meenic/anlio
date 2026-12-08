@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ROOM_CODE_PATTERN } from "../shared/protocol";
-import { Home } from "./Home";
-import { Lobby } from "./Lobby";
+import { Home } from "./screens/Home/Home";
+import { Room } from "./Room";
 import { saveName, tabName } from "./storage";
 
 // The room code is the whole path, e.g. /ABCD.
@@ -27,6 +27,6 @@ export function App() {
     setName(nickname);
   }
 
-  if (room && name) return <Lobby room={room} name={name} />;
+  if (room && name) return <Room room={room} name={name} />;
   return <Home room={room} onEnter={enter} />;
 }

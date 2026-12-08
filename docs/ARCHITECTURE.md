@@ -20,7 +20,7 @@ The Room Durable Object ([room.ts](../src/server/room.ts)) owns everything about
 ### Game flow
 
 1. **Home**: create a room, or join with a 4–6 letter code. A nickname is the only setup. Built.
-2. **Lobby**: the share link and the player list, with the host marked. Built. The host's Start button comes in milestone 2, host settings in milestone 4.
+2. **Lobby**: the share link and the player list, with the host marked. Built. The host's Start button comes in milestone 2 and works with one player ([D22](DECISIONS.md#d22-one-player-can-start-a-game)). Host settings come in milestone 4.
 3. **Round**: 10 questions, 15 seconds each, 4 options in shuffled order. Milestone 2.
 4. **Reveal**: about 4 seconds showing the correct answer, who got it right and the scores. Milestone 2.
 5. **Results**: the final scoreboard, then "Play again" takes everyone back to the lobby of the same room. Milestone 2.
@@ -37,9 +37,11 @@ Today the room stores nothing, so an empty room leaves nothing behind. Once mile
 
 ### Players and the host
 
-Built: each connection is one player. The nickname and join time live on the connection ([D6](DECISIONS.md#d6-player-state-lives-on-the-websocket)). The earliest-joined player still connected is the host, so the host role moves on when the host leaves.
+Built: each connection is one player, and the connection id is the player id until milestone 4 ([D21](DECISIONS.md#d21-connection-ids-until-milestone-4)). The nickname and join time live on the connection ([D6](DECISIONS.md#d6-player-state-lives-on-the-websocket)). The earliest-joined player still connected is the host, so the host role moves on when the host leaves.
 
 Limitation: a player's id lasts as long as the page. After a dropped connection, the page rejoins with the same id but a new join time, so it can lose the host role. A page reload joins with a new id. That costs nothing today, because there are no scores yet. Milestone 4 adds an id stored in the browser and sent on join, so a reconnecting player keeps their name and score.
+
+Someone who joins while a game runs watches it and plays from the next game ([D20](DECISIONS.md#d20-players-who-join-mid-game-watch)). Milestone 2.
 
 ## Message protocol
 
@@ -52,11 +54,13 @@ The types live in [protocol.ts](../src/shared/protocol.ts), and the server valid
 
 ## Client
 
-Built: two screens, Home and Lobby, styled with plain CSS in `styles.css`. Nicknames are remembered per browser and per tab ([D7](DECISIONS.md#d7-nicknames-are-remembered-in-the-browser)).
+Built: Tailwind CSS with the design tokens in `@theme` ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)), small shared pieces in `src/client/ui/`, and one folder per screen in `src/client/screens/` (Home and Lobby so far). A `useRoom` hook owns the socket and the latest server state, so screens only render it. Phone layout comes first. Nicknames are remembered per browser and per tab ([D7](DECISIONS.md#d7-nicknames-are-remembered-in-the-browser)).
 
-Milestone 2 ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)): Tailwind CSS, small shared pieces in `src/client/ui/`, one folder per screen in `src/client/screens/`, and a `useRoom` hook that owns the socket and the latest server state, so screens only render it. Phone layout comes first.
+Milestone 2 adds the question, reveal and results screens, picked by `Room.tsx` from the room's phase.
 
 ## Questions
+
+Milestone 2 starts with about 30 hand-written questions in `data/questions.json`, in the shape the fetch script will write ([D19](DECISIONS.md#d19-hand-written-questions-until-milestone-3)).
 
 Milestone 3. `scripts/fetch-questions.ts` downloads a few hundred multiple-choice questions from Open Trivia DB once, with a session token so none repeat. It waits at least 5 seconds between requests, decodes HTML entities and saves `data/questions.json`. The Worker bundles that file, so the game never calls Open Trivia DB while running. The footer shows "Questions from Open Trivia DB, CC BY-SA 4.0", and the question file stays under that licence.
 

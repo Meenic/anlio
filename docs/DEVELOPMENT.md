@@ -53,10 +53,14 @@ Local Durable Object data lives in `.wrangler/state`, which git ignores.
 index.html              Vite entry
 src/client/             React app
   main.tsx              mounts <App />
-  App.tsx               picks Home or Lobby from the URL
-  Home.tsx, Lobby.tsx   the two screens
+  index.css             Tailwind import and design tokens (@theme)
+  App.tsx               picks Home or Room from the URL
+  Room.tsx              connects with useRoom and picks the screen
+  useRoom.ts            owns the socket and the latest server state
   storage.ts            nickname in localStorage and sessionStorage
-  styles.css            all styles
+  screens/Home/         create or join a room
+  screens/Lobby/        share link and player list
+  ui/                   Button, Card, Field
 src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object
@@ -71,7 +75,10 @@ docs/                   these docs
 
 - Code used by both the client and the server, such as message types and limits: `src/shared/`.
 - Game rules and room state: `src/server/`. Keep `index.ts` to routing.
-- Screens and UI: `src/client/`. Milestone 2 splits this into `ui/` and `screens/` ([architecture](ARCHITECTURE.md#client)).
+- A new screen: its own folder in `src/client/screens/`, for example `screens/Question/Question.tsx`. It gets its data as props; `Room.tsx` decides when it shows.
+- A piece used by more than one screen, such as a button: `src/client/ui/`. A piece only one screen uses stays in that screen's folder.
+- Talking to the room: `src/client/useRoom.ts`. Screens never touch the socket.
+- A new colour, font or other design token: `@theme` in `src/client/index.css`.
 - One-off scripts, such as the question download: `scripts/`. Generated data: `data/`.
 
 ## Conventions
@@ -81,6 +88,7 @@ docs/                   these docs
 - Phone layout first, then desktop.
 - Short code comments: the fact, not the story. Reasons go in [DECISIONS.md](DECISIONS.md).
 - LF line endings, set by `.gitattributes`.
+- Style with Tailwind classes and the tokens from `@theme` (`bg-night`, `text-pop`), not new CSS files. oxfmt sorts the classes.
 - oxfmt decides formatting, and oxlint uses create-vite's React rules. With the recommended VS Code extension, files format on save.
 
 ## Checking a change

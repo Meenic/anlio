@@ -80,6 +80,8 @@ oxlint with create-vite's React rules, and oxfmt with its defaults (100 columns)
 
 The UI is a handful of screens with buttons, lists and a timer, and it should look custom and playful. Tailwind CSS 4 through `@tailwindcss/vite`, with design tokens in `@theme`. oxfmt's `sortTailwindcss` sorts classes. Set up at the start of milestone 2.
 
+2026-12-08: Set up. The tokens live in `@theme` in `src/client/index.css`: a purple background, four answer colours (`sun`, `pop`, `mint`, `sky`), and Fredoka as the only font. The look follows the chunky style of party-game screens such as [Word Game Lobby](https://dribbble.com/shots/26514488-Word-Game-Lobby) on Dribbble: a white title on the background, one flat white card, pale lavender inputs, yellow buttons with a darker bottom edge that presses in, and players shown as coloured initials. Fredoka comes from `@fontsource-variable/fredoka`, so the Worker serves it with the other static files and the page makes no font requests to other sites. `index.html` preloads the Latin file, so the first paint already uses Fredoka instead of swapping fonts.
+
 ## D14. Commit straight to main
 
 2026-12-08
@@ -113,3 +115,27 @@ Milestone 2 adds Vitest for pure logic: scoring, message validation and nickname
 Node 26 is the Active LTS line until 2027-10-20 and gets fixes until 2029-04-30. Wrangler needs 22.12 or newer. `package.json` asks for `^26.0.0` in `devEngines.runtime` with `onFail: "warn"`, so a different local Node gets a warning, not a download. `"download"` would make pnpm fetch Node and lock its exact version; it stays an option if versions ever drift.
 
 CI uses `pnpm/setup`, the action pnpm's CI guide shows. One step installs pnpm from `packageManager`, Node from `devEngines.runtime`, and the dependencies, so neither version is repeated in the workflow. `pnpm/action-setup` with `actions/setup-node` also works, as two steps.
+
+## D19. Hand-written questions until milestone 3
+
+2026-12-08
+
+Milestone 2 uses about 30 hand-written questions in `data/questions.json`, in the same shape the fetch script will write. The game loop can be built and tested offline, and the Open Trivia DB script stays in milestone 3.
+
+## D20. Players who join mid-game watch
+
+2026-12-08
+
+Someone who joins while a game runs sees the game but doesn't answer or score, and plays from the next game. Nobody lands on the scoreboard halfway through, and the server never adds a player to a running round.
+
+## D21. Connection ids until milestone 4
+
+2026-12-08
+
+Players keep the connection id from [D6](#d6-player-state-lives-on-the-websocket) through milestone 2, so a page reload mid-game loses that player's score. Milestone 4 switches to an id stored in the browser. partysocket accepts a fixed `id` option, so the switch should stay small.
+
+## D22. One player can start a game
+
+2026-12-08
+
+The host can start with only themself in the room. That makes solo testing and solo play possible, and the Start button never waits for a second player.

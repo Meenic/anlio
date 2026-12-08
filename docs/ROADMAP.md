@@ -13,18 +13,13 @@ Work goes top to bottom: a session picks the first unchecked item unless the own
 
 Lobby to 10 timed questions to reveal to results to play again, scored on the server.
 
-- [ ] Client structure: Tailwind CSS 4, `ui/`, `screens/` and a `useRoom` hook, replacing `styles.css` ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library))
+- [x] Client structure: Tailwind CSS 4, `ui/`, `screens/` and a `useRoom` hook, replacing `styles.css` ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library))
 - [ ] Protocol: `start`, `answer`, `playAgain`, `question`, `reveal` and `results` in `src/shared`, validated on the server
 - [ ] Room state: phases, deadline and answers in storage, alarms driving the timer, a small question set until milestone 3
 - [ ] Scoring and answer rules, with Vitest tests for scoring, message validation and nickname cleaning ([D15](DECISIONS.md#d15-tests-for-pure-logic-first))
 - [ ] Screens: Start button for the host, question with a timer bar, reveal, results, play again
 
-The owner decides these before milestone 2 starts:
-
-- Questions until milestone 3: a small hand-written set in `data/questions.json`, or move the fetch script forward.
-- Players who join mid-game: watch until the next game, or join right away with 0 points.
-- Player identity: keep connection ids for now, or switch to an id stored in the browser so milestone 4 reconnects can keep scores.
-- Minimum players to start a game: 1 or 2.
+Decided before milestone 2: hand-written questions until milestone 3 ([D19](DECISIONS.md#d19-hand-written-questions-until-milestone-3)), mid-game joiners watch ([D20](DECISIONS.md#d20-players-who-join-mid-game-watch)), connection ids until milestone 4 ([D21](DECISIONS.md#d21-connection-ids-until-milestone-4)), and one player can start ([D22](DECISIONS.md#d22-one-player-can-start-a-game)).
 
 ## Milestone 3: Questions
 

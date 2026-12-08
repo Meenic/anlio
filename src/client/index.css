@@ -1,0 +1,27 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fredoka";
+
+@theme {
+  --font-sans: "Fredoka Variable", system-ui, sans-serif;
+
+  --color-night: #2b1f5c;
+  --color-ink: #1d1640;
+  --color-muted: #6b6390;
+  --color-mist: #f1eefc;
+  --color-danger: #c0143c;
+
+  /* The four answer colours; sun is also the main button colour. */
+  --color-sun: #ffc93c;
+  --color-pop: #ff5c8a;
+  --color-mint: #2ed3a7;
+  --color-sky: #4c8dff;
+
+  /* The bottom edge of chunky buttons. */
+  --shadow-press: 0 4px 0 rgb(0 0 0 / 0.2);
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-night text-ink;
+  }
+}
