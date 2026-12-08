@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "anlio",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-12-08",
+  // Builds the client before `wrangler dev` / `wrangler deploy`, and again on changes during dev.
+  "build": {
+    "command": "vite build",
+    "watch_dir": ["src/client", "src/shared"],
+  },
+  "assets": {
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/parties/*"],
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "Room", "class_name": "Room" }],
+  },
+  "exports": {
+    "Room": { "type": "durable-object", "storage": "sqlite" },
+  },
+}

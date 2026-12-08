@@ -1,0 +1,32 @@
+import { useEffect, useState } from "react";
+import { ROOM_CODE_PATTERN } from "../shared/protocol";
+import { Home } from "./Home";
+import { Lobby } from "./Lobby";
+import { saveName, tabName } from "./storage";
+
+// The room code is the whole path, e.g. /ABCD.
+function roomFromPath(): string | null {
+  const code = window.location.pathname.slice(1).toUpperCase();
+  return ROOM_CODE_PATTERN.test(code) ? code : null;
+}
+
+export function App() {
+  const [room, setRoom] = useState(roomFromPath);
+  const [name, setName] = useState(tabName);
+
+  useEffect(() => {
+    const onPop = () => setRoom(roomFromPath());
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  function enter(code: string, nickname: string) {
+    saveName(nickname);
+    window.history.pushState(null, "", `/${code}`);
+    setRoom(code);
+    setName(nickname);
+  }
+
+  if (room && name) return <Lobby room={room} name={name} />;
+  return <Home room={room} onEnter={enter} />;
+}

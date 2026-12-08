@@ -1,0 +1,32 @@
+{
+  "name": "anlio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --live-reload",
+    "build": "vite build",
+    "deploy": "wrangler deploy",
+    "postinstall": "wrangler types",
+    "typecheck": "wrangler types && tsc -b",
+    "lint": "oxlint",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check"
+  },
+  "dependencies": {
+    "partyserver": "^0.5.10",
+    "partysocket": "^1.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "wrangler": "^4.171.1"
+  },
+  "packageManager": "pnpm@12.23.0"
+}
