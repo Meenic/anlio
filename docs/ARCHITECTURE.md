@@ -20,39 +20,47 @@ The Room Durable Object ([room.ts](../src/server/room.ts)) owns everything about
 ### Game flow
 
 1. **Home**: create a room, or join with a 4–6 letter code. A nickname is the only setup. Built.
-2. **Lobby**: the share link and the player list, with the host marked. Built. The host's Start button comes in milestone 2 and works with one player ([D22](DECISIONS.md#d22-one-player-can-start-a-game)). Host settings come in milestone 4.
-3. **Round**: 10 questions, 15 seconds each, 4 options in shuffled order. Milestone 2.
-4. **Reveal**: about 4 seconds showing the correct answer, who got it right and the scores. Milestone 2.
-5. **Results**: the final scoreboard, then "Play again" takes everyone back to the lobby of the same room. Milestone 2.
+2. **Lobby**: the share link and the player list, with the host marked. Built. The host can start a game, even alone ([D22](DECISIONS.md#d22-one-player-can-start-a-game)); the Start button comes with the screens in milestone 2. Host settings come in milestone 4.
+3. **Round**: 10 questions, 15 seconds each, 4 options in shuffled order. A question ends early once every player still connected has answered ([D25](DECISIONS.md#d25-a-question-ends-when-everyone-has-answered)).
+4. **Reveal**: about 4 seconds showing the correct answer, who got it right and the scores.
+5. **Results**: the final scoreboard, then "Play again" takes everyone back to the lobby of the same room.
+
+Steps 3 to 5 are built on the server. Their screens come next in milestone 2.
 
 ### Scoring
 
-A correct answer scores 500 plus a speed bonus of up to 500: `500 + 500 × (time left ÷ time limit)`, using the time the server received the answer. A wrong or missing answer scores 0. Each player gets one answer per question, and answers after the deadline are ignored. Milestone 2.
+A correct answer scores 500 plus a speed bonus of up to 500: `500 + 500 × (time left ÷ time limit)`, rounded, using the time the server received the answer. A wrong or missing answer scores 0. Each player gets one answer per question, and answers after the deadline are ignored. Players who leave keep their score on the scoreboard ([D26](DECISIONS.md#d26-players-who-leave-keep-their-score)).
+
+Built. Vitest tests for it come next in milestone 2.
 
 ### State and timers
 
-The room keeps its phase (lobby, question, reveal, results), the current question, the deadline, the answers and the scores in Durable Object storage. Each phase change sets an alarm for its deadline, and the alarm moves the game to the next phase. Because both live in storage, a room that hibernates mid-question picks up where it left off. Timers never use `setTimeout`, which is lost on hibernation and keeps the object awake. Milestone 2.
+The room keeps its phase (lobby, question, reveal, results), the question order, the current question, the deadline, the answers and the scores in Durable Object storage ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). Each question and each reveal sets an alarm for when it ends, and the alarm moves the game to the next phase. Results wait for the host's "Play again". Because both live in storage, a room that hibernates mid-question picks up where it left off. Timers never use `setTimeout`, which is lost on hibernation and keeps the object awake.
 
-Today the room stores nothing, so an empty room leaves nothing behind. Once milestone 2 stores game state, a room clears its storage when the last player leaves.
+A room clears its storage when the last player leaves. An alarm that fires with nobody connected clears it too.
+
+Built.
 
 ### Players and the host
 
 Built: each connection is one player, and the connection id is the player id until milestone 4 ([D21](DECISIONS.md#d21-connection-ids-until-milestone-4)). The nickname and join time live on the connection ([D6](DECISIONS.md#d6-player-state-lives-on-the-websocket)). The earliest-joined player still connected is the host, so the host role moves on when the host leaves.
 
-Limitation: a player's id lasts as long as the page. After a dropped connection, the page rejoins with the same id but a new join time, so it can lose the host role. A page reload joins with a new id. That costs nothing today, because there are no scores yet. Milestone 4 adds an id stored in the browser and sent on join, so a reconnecting player keeps their name and score.
+Limitation: a player's id lasts as long as the page. After a dropped connection, the page rejoins with the same id but a new join time, so it can lose the host role, but it keeps playing with its score. A page reload joins with a new id, so mid-game it watches until the next game, and the old entry keeps its points on the scoreboard. Milestone 4 adds an id stored in the browser and sent on join, so a reconnecting player keeps their name and score.
 
-Someone who joins while a game runs watches it and plays from the next game ([D20](DECISIONS.md#d20-players-who-join-mid-game-watch)). Milestone 2.
+Someone who joins while a game runs watches it and plays from the next game ([D20](DECISIONS.md#d20-players-who-join-mid-game-watch)). The room records who is playing when the game starts and ignores answers from anyone else. Built.
 
 ## Message protocol
 
 The types live in [protocol.ts](../src/shared/protocol.ts), and the server validates every incoming message: its type, its shape and a 1,024-character cap. Nicknames are trimmed to 20 characters with markup removed. In `answer`, `questionIndex` is a whole number from 0 and `choice` a whole number from 0 to 3. Only the host may send `start` and `playAgain`; anyone else gets an `error`.
 
-| Direction        | Built                                                                 | Milestone 2                                                                                                       |
-| ---------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Client to server | `join {name}`, `start`, `answer {questionIndex, choice}`, `playAgain` |                                                                                                                   |
-| Server to client | `state {roomCode, players}`, `error {message}`                        | `question {index, text, options, deadline}`, `reveal {correct, scores, answersByPlayer}`, `results {finalScores}` |
+| Direction        | Built                                                                                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Client to server | `join {name}`, `start`, `answer {questionIndex, choice}`, `playAgain`                                                                                                    |
+| Server to client | `state {roomCode, phase, players}`, `question {index, text, options, deadline}`, `reveal {correct, scores, answersByPlayer}`, `results {finalScores}`, `error {message}` |
 
-Today the room checks `start`, `answer` and `playAgain` but doesn't act on them, and it doesn't send `question`, `reveal` or `results` yet. The client keeps the latest of each when they arrive.
+`phase` is `lobby`, `question`, `reveal` or `results`, so the client can pick a screen from it. When the room moves to a question, a reveal or the results, it sends that phase's message first and `state` second, so a new screen finds its data already there. Going back to the lobby sends only `state`. A player who joins mid-game gets what the others already have: the current `question` with its deadline, the `question` and `reveal` during a reveal, or `results`. The client keeps the latest of each message.
+
+Messages that don't fit the moment are ignored without an error: a second answer, a late answer, an answer for another question or from someone watching, and, from the host, `start` outside the lobby and `playAgain` outside the results.
 
 `scores` and `finalScores` are lists of `{id, name, score}`, highest score first ([D24](DECISIONS.md#d24-scores-are-a-sorted-list)). `deadline` is the server's time in milliseconds since the epoch. `answersByPlayer` maps a player id to their choice and leaves out players who didn't answer. `start` carries no settings until the host settings in milestone 4 ([D23](DECISIONS.md#d23-start-carries-no-settings-until-milestone-4)).
 
@@ -60,11 +68,23 @@ Today the room checks `start`, `answer` and `playAgain` but doesn't act on them,
 
 Built: Tailwind CSS with the design tokens in `@theme` ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)), small shared pieces in `src/client/ui/`, and one folder per screen in `src/client/screens/` (Home and Lobby so far). A `useRoom` hook owns the socket and the latest server state, so screens only render it. Phone layout comes first. Nicknames are remembered per browser and per tab ([D7](DECISIONS.md#d7-nicknames-are-remembered-in-the-browser)).
 
-Milestone 2 adds the question, reveal and results screens, picked by `Room.tsx` from the room's phase.
+`useRoom` keeps the room's phase from `state`. Milestone 2 adds the question, reveal and results screens, picked by `Room.tsx` from that phase.
 
 ## Questions
 
-Milestone 2 starts with about 30 hand-written questions in `data/questions.json`, in the shape the fetch script will write ([D19](DECISIONS.md#d19-hand-written-questions-until-milestone-3)).
+Built: 30 hand-written questions in `data/questions.json`, in the shape the fetch script will write ([D19](DECISIONS.md#d19-hand-written-questions-until-milestone-3)). Each game picks 10 at random and shuffles each question's options.
+
+One entry in `data/questions.json`:
+
+```json
+{
+  "category": "Geography",
+  "difficulty": "easy",
+  "question": "What is the capital of Australia?",
+  "correct": "Canberra",
+  "incorrect": ["Sydney", "Melbourne", "Perth"]
+}
+```
 
 Milestone 3. `scripts/fetch-questions.ts` downloads a few hundred multiple-choice questions from Open Trivia DB once, with a session token so none repeat. It waits at least 5 seconds between requests, decodes HTML entities and saves `data/questions.json`. The Worker bundles that file, so the game never calls Open Trivia DB while running. The footer shows "Questions from Open Trivia DB, CC BY-SA 4.0", and the question file stays under that licence.
 
@@ -81,3 +101,5 @@ Milestone 3. `scripts/fetch-questions.ts` downloads a few hundred multiple-choic
 | Open Trivia DB API                  | One request every 5 seconds per IP; data under CC BY-SA 4.0                       | [Open Trivia DB API](https://opentdb.com/api_config.php)                                                  |
 
 Daily limits reset at 00:00 UTC. For the design, that means: keep message handlers small, count storage writes against the 100,000 rows a day, and keep page loads on static files.
+
+Key-value writes, deletes and each `setAlarm()` count as rows written. A game writes about one row per answer, plus the game and its alarm at each phase change: about 160 rows for 12 players over 10 questions, or roughly 600 such games a day.

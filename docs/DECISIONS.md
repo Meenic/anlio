@@ -122,6 +122,8 @@ CI uses `pnpm/setup`, the action pnpm's CI guide shows. One step installs pnpm f
 
 Milestone 2 uses about 30 hand-written questions in `data/questions.json`, in the same shape the fetch script will write. The game loop can be built and tested offline, and the Open Trivia DB script stays in milestone 3.
 
+2026-12-08: Written: 30 questions across 11 categories, mostly easy. The file is a list of `{ category, difficulty, question, correct, incorrect }`, where `incorrect` holds the 3 wrong answers. Open Trivia DB returns the same data as `correct_answer` and `incorrect_answers`, plus a `type` field, and the category names here are its own. So the fetch script renames two fields, drops `type`, decodes HTML entities and keeps only multiple-choice questions.
+
 ## D20. Players who join mid-game watch
 
 2026-12-08
@@ -151,3 +153,21 @@ The `start` message is only `{ type: "start" }` in milestone 2. Milestone 4 adds
 2026-12-08
 
 `scores` in `reveal` and `finalScores` in `results` are lists of `{ id, name, score }`, highest score first, with ties in join order. The server sorts once, so every client shows the same order, and a player who left mid-game can still be shown with their name. A map of id to score would need the name from `state.players`, which drops players who leave.
+
+## D25. A question ends when everyone has answered
+
+2026-12-08
+
+A question moves to the reveal as soon as every player in the game who is still connected has answered. The room checks on each answer and when a player leaves. Otherwise the question runs its full 15 seconds. Waiting out the clock after everyone has answered drags with a few friends. Points still count from the full deadline, so ending early changes nobody's score.
+
+## D26. Players who leave keep their score
+
+2026-12-08
+
+A player who leaves mid-game stays on the scoreboard with their score and the name they had at the start ([D24](#d24-scores-are-a-sorted-list)). The room keeps the list of players from the start of each game anyway, because only they answer ([D20](#d20-players-who-join-mid-game-watch)). With connection ids ([D21](#d21-connection-ids-until-milestone-4)), a page reload mid-game leaves the old entry on the board while the reloaded page watches.
+
+## D27. The game is one storage key
+
+2026-12-08
+
+The Room keeps its whole game in one value under the key `game`, written with the synchronous KV API (`ctx.storage.kv`) of SQLite-backed Durable Objects ([Cloudflare docs](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/)). Every change is one write. Because these calls don't await, a message handler reads and changes the game with no other event in between. The game is small: 10 questions with their options and at most a dozen players with their answers. Separate keys would write several rows at each phase change (phase, index, deadline, answers), and SQL tables a row per player whenever scores change, for no gain at this size. `onStart()` loads the value into memory after every wake.

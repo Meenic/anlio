@@ -1,0 +1,212 @@
+[
+  {
+    "category": "Geography",
+    "difficulty": "easy",
+    "question": "What is the capital of Australia?",
+    "correct": "Canberra",
+    "incorrect": ["Sydney", "Melbourne", "Perth"]
+  },
+  {
+    "category": "Geography",
+    "difficulty": "easy",
+    "question": "Which is the longest river in South America?",
+    "correct": "Amazon",
+    "incorrect": ["Paraná", "Orinoco", "São Francisco"]
+  },
+  {
+    "category": "Geography",
+    "difficulty": "medium",
+    "question": "Mount Kilimanjaro is in which country?",
+    "correct": "Tanzania",
+    "incorrect": ["Kenya", "Uganda", "Ethiopia"]
+  },
+  {
+    "category": "Geography",
+    "difficulty": "easy",
+    "question": "What is the smallest country in the world by area?",
+    "correct": "Vatican City",
+    "incorrect": ["Monaco", "San Marino", "Liechtenstein"]
+  },
+  {
+    "category": "Geography",
+    "difficulty": "easy",
+    "question": "Which is the largest ocean on Earth?",
+    "correct": "Pacific Ocean",
+    "incorrect": ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean"]
+  },
+  {
+    "category": "Geography",
+    "difficulty": "easy",
+    "question": "What is the capital of Canada?",
+    "correct": "Ottawa",
+    "incorrect": ["Toronto", "Vancouver", "Montreal"]
+  },
+  {
+    "category": "Geography",
+    "difficulty": "medium",
+    "question": "What is the largest hot desert in the world?",
+    "correct": "Sahara",
+    "incorrect": ["Arabian Desert", "Gobi", "Kalahari"]
+  },
+  {
+    "category": "Science & Nature",
+    "difficulty": "easy",
+    "question": "What is the chemical symbol for gold?",
+    "correct": "Au",
+    "incorrect": ["Ag", "Gd", "Go"]
+  },
+  {
+    "category": "Science & Nature",
+    "difficulty": "medium",
+    "question": "How many bones are in the adult human body?",
+    "correct": "206",
+    "incorrect": ["196", "212", "226"]
+  },
+  {
+    "category": "Science & Nature",
+    "difficulty": "easy",
+    "question": "Which planet is known as the Red Planet?",
+    "correct": "Mars",
+    "incorrect": ["Jupiter", "Venus", "Mercury"]
+  },
+  {
+    "category": "Science & Nature",
+    "difficulty": "easy",
+    "question": "Which gas do plants take from the air for photosynthesis?",
+    "correct": "Carbon dioxide",
+    "incorrect": ["Oxygen", "Nitrogen", "Hydrogen"]
+  },
+  {
+    "category": "Science & Nature",
+    "difficulty": "easy",
+    "question": "What is the largest planet in our solar system?",
+    "correct": "Jupiter",
+    "incorrect": ["Saturn", "Neptune", "Earth"]
+  },
+  {
+    "category": "Animals",
+    "difficulty": "easy",
+    "question": "What is the largest animal on Earth?",
+    "correct": "Blue whale",
+    "incorrect": ["African elephant", "Sperm whale", "Giraffe"]
+  },
+  {
+    "category": "Animals",
+    "difficulty": "easy",
+    "question": "How many legs does a spider have?",
+    "correct": "8",
+    "incorrect": ["6", "10", "12"]
+  },
+  {
+    "category": "Animals",
+    "difficulty": "medium",
+    "question": "Which bird is the fastest in a dive?",
+    "correct": "Peregrine falcon",
+    "incorrect": ["Golden eagle", "Common swift", "Osprey"]
+  },
+  {
+    "category": "Animals",
+    "difficulty": "easy",
+    "question": "What is a baby kangaroo called?",
+    "correct": "Joey",
+    "incorrect": ["Kit", "Cub", "Pup"]
+  },
+  {
+    "category": "History",
+    "difficulty": "easy",
+    "question": "In which year did the Berlin Wall fall?",
+    "correct": "1989",
+    "incorrect": ["1991", "1987", "1985"]
+  },
+  {
+    "category": "History",
+    "difficulty": "easy",
+    "question": "Who was the first person to walk on the Moon?",
+    "correct": "Neil Armstrong",
+    "incorrect": ["Buzz Aldrin", "Yuri Gagarin", "John Glenn"]
+  },
+  {
+    "category": "History",
+    "difficulty": "medium",
+    "question": "Which of the Seven Wonders of the Ancient World stood in Alexandria?",
+    "correct": "The Lighthouse",
+    "incorrect": ["The Colossus", "The Hanging Gardens", "The Temple of Artemis"]
+  },
+  {
+    "category": "History",
+    "difficulty": "easy",
+    "question": "In which year did the Titanic sink?",
+    "correct": "1912",
+    "incorrect": ["1905", "1915", "1921"]
+  },
+  {
+    "category": "History",
+    "difficulty": "medium",
+    "question": "Who was the first Roman emperor?",
+    "correct": "Augustus",
+    "incorrect": ["Julius Caesar", "Nero", "Caligula"]
+  },
+  {
+    "category": "Art",
+    "difficulty": "easy",
+    "question": "Who painted the Mona Lisa?",
+    "correct": "Leonardo da Vinci",
+    "incorrect": ["Michelangelo", "Raphael", "Donatello"]
+  },
+  {
+    "category": "Entertainment: Music",
+    "difficulty": "medium",
+    "question": "How many keys does a standard piano have?",
+    "correct": "88",
+    "incorrect": ["76", "92", "64"]
+  },
+  {
+    "category": "Entertainment: Books",
+    "difficulty": "easy",
+    "question": "Who wrote \"Romeo and Juliet\"?",
+    "correct": "William Shakespeare",
+    "incorrect": ["Christopher Marlowe", "Charles Dickens", "Geoffrey Chaucer"]
+  },
+  {
+    "category": "Sports",
+    "difficulty": "easy",
+    "question": "How many players does a football (soccer) team have on the pitch?",
+    "correct": "11",
+    "incorrect": ["10", "9", "12"]
+  },
+  {
+    "category": "Sports",
+    "difficulty": "easy",
+    "question": "In which sport would you perform a slam dunk?",
+    "correct": "Basketball",
+    "incorrect": ["Volleyball", "Tennis", "Handball"]
+  },
+  {
+    "category": "Sports",
+    "difficulty": "easy",
+    "question": "How many rings are on the Olympic flag?",
+    "correct": "5",
+    "incorrect": ["4", "6", "7"]
+  },
+  {
+    "category": "Science: Computers",
+    "difficulty": "easy",
+    "question": "What does \"CPU\" stand for?",
+    "correct": "Central Processing Unit",
+    "incorrect": ["Central Program Utility", "Computer Personal Unit", "Core Processing Utility"]
+  },
+  {
+    "category": "General Knowledge",
+    "difficulty": "medium",
+    "question": "How many minutes are in a day?",
+    "correct": "1,440",
+    "incorrect": ["1,200", "1,560", "1,340"]
+  },
+  {
+    "category": "Mythology",
+    "difficulty": "easy",
+    "question": "In Greek mythology, who is the king of the gods?",
+    "correct": "Zeus",
+    "incorrect": ["Poseidon", "Hades", "Apollo"]
+  }
+]

@@ -2,9 +2,13 @@
 export const ROOM_CODE_PATTERN = /^[A-Z]{4,6}$/;
 export const NAME_MAX_LENGTH = 20;
 export const OPTION_COUNT = 4;
+export const QUESTION_COUNT = 10;
+export const QUESTION_TIME_MS = 15_000;
 
 // PartyServer routes /parties/<party>/<room>; "room" is the kebab-cased `Room` binding.
 export const PARTY = "room";
+
+export type Phase = "lobby" | "question" | "reveal" | "results";
 
 export type Player = {
   id: string;
@@ -45,7 +49,7 @@ export type RevealMessage = {
 export type ResultsMessage = { type: "results"; finalScores: PlayerScore[] };
 
 export type ServerMessage =
-  | { type: "state"; roomCode: string; players: Player[] }
+  | { type: "state"; roomCode: string; phase: Phase; players: Player[] }
   | QuestionMessage
   | RevealMessage
   | ResultsMessage

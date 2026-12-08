@@ -3,6 +3,7 @@ import { useState } from "react";
 import {
   type ClientMessage,
   PARTY,
+  type Phase,
   type Player,
   type QuestionMessage,
   type ResultsMessage,
@@ -12,6 +13,7 @@ import {
 
 export type RoomState = {
   connected: boolean;
+  phase: Phase;
   players: Player[];
   // The latest of each, or null before the first one arrives.
   question: QuestionMessage | null;
@@ -23,6 +25,7 @@ export type RoomState = {
 
 // Owns the room's socket and keeps the latest state the server sent.
 export function useRoom(room: string, name: string): RoomState {
+  const [phase, setPhase] = useState<Phase>("lobby");
   const [players, setPlayers] = useState<Player[]>([]);
   const [question, setQuestion] = useState<QuestionMessage | null>(null);
   const [reveal, setReveal] = useState<RevealMessage | null>(null);
@@ -46,6 +49,7 @@ export function useRoom(room: string, name: string): RoomState {
       const msg = JSON.parse(event.data as string) as ServerMessage;
       switch (msg.type) {
         case "state":
+          setPhase(msg.phase);
           setPlayers(msg.players);
           setError(null);
           break;
@@ -65,5 +69,5 @@ export function useRoom(room: string, name: string): RoomState {
     },
   });
 
-  return { connected, players, question, reveal, results, error, selfId: socket.id };
+  return { connected, phase, players, question, reveal, results, error, selfId: socket.id };
 }

@@ -8,8 +8,9 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - The lobby lists everyone in the room, marks the host, and updates live as people join and leave.
 - When the host leaves, the next player who joined becomes host.
 - Reloading a tab rejoins the room with the same nickname.
+- The room runs a whole game on the server: the host starts it, 10 questions of 15 seconds with a 4-second reveal after each, scores, results, and play again. Someone who joins mid-game gets the current question and watches.
 
-The game itself (questions, timer, scores) is milestone 2 in the [roadmap](ROADMAP.md). A player who reconnects goes to the back of the line for host, and a page reload joins as a new player. Once scores exist that would lose points, so milestone 4 fixes it.
+The game screens come next in milestone 2 ([roadmap](ROADMAP.md)). Until then the lobby stays on screen during a game, and a game can only be played by sending messages, for example from a script. A player who reconnects goes to the back of the line for host. A page reload joins as a new player, so mid-game it watches and the old entry keeps its points; milestone 4 fixes that.
 
 ## Setup
 
@@ -45,7 +46,21 @@ Open http://localhost:8787 in two tabs. Create a room in one, then join it from 
 
 `wrangler dev` runs the Worker and the Room Durable Object locally in `workerd`, the same runtime Cloudflare uses. Before it starts, and again whenever a file in `src/` changes, it runs `vite build` into `dist/client` and reloads the Worker. Open pages reload when the client changed ([D8](DECISIONS.md#d8-wrangler-dev-builds-the-client)). Pages that lose their connection, for example when you restart `pnpm dev`, reconnect and rejoin by themselves.
 
-Local Durable Object data lives in `.wrangler/state`, which git ignores.
+Local Durable Object data lives in `.wrangler/state`, which git ignores. A game left running when you stop `pnpm dev` stays there with its alarm. On the next start the alarm fires, finds nobody connected and clears the room.
+
+Rooms hibernate locally too. A room that sits idle for a while mid-question leaves memory and reloads the game from storage when its alarm or the next message arrives.
+
+## How the room runs a game
+
+[room.ts](../src/server/room.ts) keeps the whole game under one storage key, `game`, with the synchronous KV API ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). No key means the room is in the lobby. `onStart()` loads the key after every wake, and every change writes it back straight away.
+
+- `start` picks 10 questions, shuffles their options, records who is playing and sends question 0.
+- Each phase change saves the game, sends the phase's message, then `state`. A question or a reveal then sets an alarm for when it ends; results wait for `playAgain`.
+- `onAlarm()` moves question to reveal, then reveal to the next question or to results. An alarm that fires before the stored end time sets itself again.
+- An answer is stored with `Date.now()` from when the message arrived. Points are added at the reveal.
+- `playAgain` deletes the key. When the last connection closes, `deleteAll()` clears storage and the alarm.
+
+[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking and shuffling questions, points for an answer, and sorting scores.
 
 ## Project layout
 
@@ -63,9 +78,12 @@ src/client/             React app
   ui/                   Button, Card, Field
 src/server/
   index.ts              Worker entry: routes /parties/* to rooms
-  room.ts               Room Durable Object
+  room.ts               Room Durable Object: game state, alarms, messages
+  game.ts               question picking, points and score order
 src/shared/
   protocol.ts           message types and constants for both sides
+data/
+  questions.json        the question set
 wrangler.jsonc          Worker, static files, Durable Object and build settings
 .github/workflows/      CI
 docs/                   these docs
@@ -113,7 +131,9 @@ pnpm build
 
 Then try it the way a player would: `pnpm dev`, at least two tabs in the same room, at phone width (375 px) and desktop width. For a server change, also send a broken message and check that it gets an `error` reply instead of breaking the room.
 
-There are no automated tests yet. Vitest arrives in milestone 2 for scoring, message validation and nickname cleaning ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
+For a change to the game loop, play a whole game with at least two players, and reload a player mid-question. Until the game screens land, that takes a small script that connects to `ws://localhost:8787/parties/room/<CODE>` and sends `join`, `start` and `answer` messages. Node 26 has a global `WebSocket`.
+
+There are no automated tests yet. Vitest arrives in milestone 2 for scoring, the answer rules, message validation and nickname cleaning ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
 
 ## CI
 
