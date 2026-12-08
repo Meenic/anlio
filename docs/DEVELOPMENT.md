@@ -107,6 +107,7 @@ docs/                   these docs
 - Short code comments: the fact, not the story. Reasons go in [DECISIONS.md](DECISIONS.md).
 - LF line endings, set by `.gitattributes`.
 - Style with Tailwind classes and the tokens from `@theme` (`bg-night`, `text-pop`), not new CSS files. oxfmt sorts the classes.
+- Colours come only from the tokens in `@theme`. Tailwind's default palette is off (`--color-*: initial`), so a class like `bg-red-500` produces no CSS at all. A see-through colour gets its own token with the alpha built in, such as `shadow`, instead of an opacity modifier like `/25`. `transparent` and `current` still work ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)).
 - oxfmt decides formatting, and oxlint uses create-vite's React rules. With the recommended VS Code extension, files format on save.
 
 ## Checking a change
@@ -128,6 +129,14 @@ pnpm fmt:check
 ```sh
 pnpm build
 ```
+
+For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
+
+```sh
+git grep -nE -e '-\[' -e '#[0-9a-fA-F]{3}' -e '(rgb|hsl|oklch)a?\(' -e '-[a-z]+/[0-9]' -- src ':!src/client/index.css'
+```
+
+Every hit needs a reason. Today the only one is `pt-[8vh]` in `Card.tsx`, a spacing value the scale doesn't have.
 
 Then try it the way a player would: `pnpm dev`, at least two tabs in the same room, at phone width (375 px) and desktop width. For a server change, also send a broken message and check that it gets an `error` reply instead of breaking the room.
 

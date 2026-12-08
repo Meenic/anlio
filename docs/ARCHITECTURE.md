@@ -66,7 +66,7 @@ Messages that don't fit the moment are ignored without an error: a second answer
 
 ## Client
 
-Built: Tailwind CSS with the design tokens in `@theme` ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)), small shared pieces in `src/client/ui/`, and one folder per screen in `src/client/screens/` (Home and Lobby so far). A `useRoom` hook owns the socket and the latest server state, so screens only render it. Phone layout comes first. Nicknames are remembered per browser and per tab ([D7](DECISIONS.md#d7-nicknames-are-remembered-in-the-browser)).
+Built: Tailwind CSS with the design tokens in `@theme` as the only colours ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)), small shared pieces in `src/client/ui/`, and one folder per screen in `src/client/screens/` (Home and Lobby so far). A `useRoom` hook owns the socket and the latest server state, so screens only render it. Phone layout comes first. Nicknames are remembered per browser and per tab ([D7](DECISIONS.md#d7-nicknames-are-remembered-in-the-browser)).
 
 `useRoom` keeps the room's phase from `state`. Milestone 2 adds the question, reveal and results screens, picked by `Room.tsx` from that phase.
 

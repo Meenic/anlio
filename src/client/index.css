@@ -4,11 +4,19 @@
 @theme {
   --font-sans: "Fredoka Variable", system-ui, sans-serif;
 
+  /* Only these colours exist: Tailwind's default palette is off. */
+  --color-*: initial;
+
   --color-night: #2b1f5c;
   --color-ink: #1d1640;
   --color-muted: #6b6390;
   --color-mist: #f1eefc;
+  --color-white: #ffffff;
   --color-danger: #c0143c;
+
+  /* See-through colours carry their alpha: muted at 60%, black at 25%. */
+  --color-muted-faint: #6b639099;
+  --color-shadow: #00000040;
 
   /* The four answer colours; sun is also the main button colour. */
   --color-sun: #ffc93c;
