@@ -2,6 +2,7 @@ import { type Connection, Server, type WSMessage } from "partyserver";
 import {
   type ClientMessage,
   NAME_MAX_LENGTH,
+  OPTION_COUNT,
   type Player,
   type ServerMessage,
 } from "../shared/protocol";
@@ -35,6 +36,26 @@ export class Room extends Server {
         this.broadcastState();
         return;
       }
+      case "start": {
+        if (!this.isHost(connection)) {
+          send(connection, { type: "error", message: "Only the host can start the game" });
+          return;
+        }
+        // TODO(room state): start the first question.
+        return;
+      }
+      case "answer": {
+        // TODO(room state): record the answer.
+        return;
+      }
+      case "playAgain": {
+        if (!this.isHost(connection)) {
+          send(connection, { type: "error", message: "Only the host can start a new game" });
+          return;
+        }
+        // TODO(room state): go back to the lobby.
+        return;
+      }
     }
   }
 
@@ -43,20 +64,22 @@ export class Room extends Server {
     this.broadcastState();
   }
 
-  private broadcastState() {
+  // Joined players in join order. The first one is the host.
+  private players(): Player[] {
     const joined: { id: string; state: PlayerState }[] = [];
     for (const conn of this.getConnections<PlayerState>()) {
       if (conn.state) joined.push({ id: conn.id, state: conn.state });
     }
-    // The earliest player still connected is the host.
     joined.sort((a, b) => a.state.joinedAt - b.state.joinedAt);
-    const players: Player[] = joined.map((p, i) => ({
-      id: p.id,
-      name: p.state.name,
-      isHost: i === 0,
-    }));
+    return joined.map((p, i) => ({ id: p.id, name: p.state.name, isHost: i === 0 }));
+  }
 
-    const msg: ServerMessage = { type: "state", roomCode: this.name, players };
+  private isHost(connection: Connection): boolean {
+    return this.players()[0]?.id === connection.id;
+  }
+
+  private broadcastState() {
+    const msg: ServerMessage = { type: "state", roomCode: this.name, players: this.players() };
     this.broadcast(JSON.stringify(msg));
   }
 }
@@ -65,6 +88,7 @@ function send(connection: Connection, msg: ServerMessage) {
   connection.send(JSON.stringify(msg));
 }
 
+// Checks type and shape, and keeps only the known fields.
 function parseClientMessage(raw: WSMessage): ClientMessage | null {
   if (typeof raw !== "string" || raw.length > MAX_MESSAGE_LENGTH) return null;
   let data: unknown;
@@ -75,10 +99,26 @@ function parseClientMessage(raw: WSMessage): ClientMessage | null {
   }
   if (typeof data !== "object" || data === null) return null;
   const msg = data as Record<string, unknown>;
-  if (msg.type === "join" && typeof msg.name === "string") {
-    return { type: "join", name: msg.name };
+  switch (msg.type) {
+    case "join":
+      return typeof msg.name === "string" ? { type: "join", name: msg.name } : null;
+    case "start":
+      return { type: "start" };
+    case "answer": {
+      const { questionIndex, choice } = msg;
+      if (!isIntInRange(questionIndex, 0, Number.MAX_SAFE_INTEGER)) return null;
+      if (!isIntInRange(choice, 0, OPTION_COUNT - 1)) return null;
+      return { type: "answer", questionIndex, choice };
+    }
+    case "playAgain":
+      return { type: "playAgain" };
+    default:
+      return null;
   }
-  return null;
+}
+
+function isIntInRange(value: unknown, min: number, max: number): value is number {
+  return Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
 }
 
 function cleanName(raw: string): string {

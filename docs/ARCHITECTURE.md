@@ -45,12 +45,16 @@ Someone who joins while a game runs watches it and plays from the next game ([D2
 
 ## Message protocol
 
-The types live in [protocol.ts](../src/shared/protocol.ts), and the server validates every incoming message: its type, its shape and a 1,024-character cap. Nicknames are trimmed to 20 characters with markup removed.
+The types live in [protocol.ts](../src/shared/protocol.ts), and the server validates every incoming message: its type, its shape and a 1,024-character cap. Nicknames are trimmed to 20 characters with markup removed. In `answer`, `questionIndex` is a whole number from 0 and `choice` a whole number from 0 to 3. Only the host may send `start` and `playAgain`; anyone else gets an `error`.
 
-| Direction        | Built                                          | Milestone 2                                                                                                       |
-| ---------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Client to server | `join {name}`                                  | `start {settings}`, `answer {questionIndex, choice}`, `playAgain`                                                 |
-| Server to client | `state {roomCode, players}`, `error {message}` | `question {index, text, options, deadline}`, `reveal {correct, scores, answersByPlayer}`, `results {finalScores}` |
+| Direction        | Built                                                                 | Milestone 2                                                                                                       |
+| ---------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Client to server | `join {name}`, `start`, `answer {questionIndex, choice}`, `playAgain` |                                                                                                                   |
+| Server to client | `state {roomCode, players}`, `error {message}`                        | `question {index, text, options, deadline}`, `reveal {correct, scores, answersByPlayer}`, `results {finalScores}` |
+
+Today the room checks `start`, `answer` and `playAgain` but doesn't act on them, and it doesn't send `question`, `reveal` or `results` yet. The client keeps the latest of each when they arrive.
+
+`scores` and `finalScores` are lists of `{id, name, score}`, highest score first ([D24](DECISIONS.md#d24-scores-are-a-sorted-list)). `deadline` is the server's time in milliseconds since the epoch. `answersByPlayer` maps a player id to their choice and leaves out players who didn't answer. `start` carries no settings until the host settings in milestone 4 ([D23](DECISIONS.md#d23-start-carries-no-settings-until-milestone-4)).
 
 ## Client
 

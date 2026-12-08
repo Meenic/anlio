@@ -1,10 +1,22 @@
 import usePartySocket from "partysocket/react";
 import { useState } from "react";
-import { type ClientMessage, PARTY, type Player, type ServerMessage } from "../shared/protocol";
+import {
+  type ClientMessage,
+  PARTY,
+  type Player,
+  type QuestionMessage,
+  type ResultsMessage,
+  type RevealMessage,
+  type ServerMessage,
+} from "../shared/protocol";
 
 export type RoomState = {
   connected: boolean;
   players: Player[];
+  // The latest of each, or null before the first one arrives.
+  question: QuestionMessage | null;
+  reveal: RevealMessage | null;
+  results: ResultsMessage | null;
   error: string | null;
   selfId: string;
 };
@@ -12,6 +24,9 @@ export type RoomState = {
 // Owns the room's socket and keeps the latest state the server sent.
 export function useRoom(room: string, name: string): RoomState {
   const [players, setPlayers] = useState<Player[]>([]);
+  const [question, setQuestion] = useState<QuestionMessage | null>(null);
+  const [reveal, setReveal] = useState<RevealMessage | null>(null);
+  const [results, setResults] = useState<ResultsMessage | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
 
@@ -29,14 +44,26 @@ export function useRoom(room: string, name: string): RoomState {
     },
     onMessage(event) {
       const msg = JSON.parse(event.data as string) as ServerMessage;
-      if (msg.type === "state") {
-        setPlayers(msg.players);
-        setError(null);
-      } else if (msg.type === "error") {
-        setError(msg.message);
+      switch (msg.type) {
+        case "state":
+          setPlayers(msg.players);
+          setError(null);
+          break;
+        case "question":
+          setQuestion(msg);
+          break;
+        case "reveal":
+          setReveal(msg);
+          break;
+        case "results":
+          setResults(msg);
+          break;
+        case "error":
+          setError(msg.message);
+          break;
       }
     },
   });
 
-  return { connected, players, error, selfId: socket.id };
+  return { connected, players, question, reveal, results, error, selfId: socket.id };
 }

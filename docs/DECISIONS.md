@@ -139,3 +139,15 @@ Players keep the connection id from [D6](#d6-player-state-lives-on-the-websocket
 2026-12-08
 
 The host can start with only themself in the room. That makes solo testing and solo play possible, and the Start button never waits for a second player.
+
+## D23. `start` carries no settings until milestone 4
+
+2026-12-08
+
+The `start` message is only `{ type: "start" }` in milestone 2. Milestone 4 adds a `settings` field with the host settings and checks it then. An empty object now would have nothing to check, and no deployed client depends on the message yet.
+
+## D24. Scores are a sorted list
+
+2026-12-08
+
+`scores` in `reveal` and `finalScores` in `results` are lists of `{ id, name, score }`, highest score first, with ties in join order. The server sorts once, so every client shows the same order, and a player who left mid-game can still be shown with their name. A map of id to score would need the name from `state.players`, which drops players who leave.

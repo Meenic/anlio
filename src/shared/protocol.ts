@@ -1,6 +1,7 @@
 // Room codes: 4–6 letters, uppercase.
 export const ROOM_CODE_PATTERN = /^[A-Z]{4,6}$/;
 export const NAME_MAX_LENGTH = 20;
+export const OPTION_COUNT = 4;
 
 // PartyServer routes /parties/<party>/<room>; "room" is the kebab-cased `Room` binding.
 export const PARTY = "room";
@@ -11,8 +12,41 @@ export type Player = {
   isHost: boolean;
 };
 
-export type ClientMessage = { type: "join"; name: string };
+// Score lists are sorted by score, highest first.
+export type PlayerScore = {
+  id: string;
+  name: string;
+  score: number;
+};
+
+export type ClientMessage =
+  | { type: "join"; name: string }
+  | { type: "start" }
+  | { type: "answer"; questionIndex: number; choice: number }
+  | { type: "playAgain" };
+
+export type QuestionMessage = {
+  type: "question";
+  index: number;
+  text: string;
+  options: string[];
+  // Server time, in ms since the epoch.
+  deadline: number;
+};
+
+export type RevealMessage = {
+  type: "reveal";
+  correct: number;
+  scores: PlayerScore[];
+  // Player id to choice; players who didn't answer are missing.
+  answersByPlayer: Record<string, number>;
+};
+
+export type ResultsMessage = { type: "results"; finalScores: PlayerScore[] };
 
 export type ServerMessage =
   | { type: "state"; roomCode: string; players: Player[] }
+  | QuestionMessage
+  | RevealMessage
+  | ResultsMessage
   | { type: "error"; message: string };

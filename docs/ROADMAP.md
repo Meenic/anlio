@@ -14,7 +14,7 @@ Work goes top to bottom: a session picks the first unchecked item unless the own
 Lobby to 10 timed questions to reveal to results to play again, scored on the server.
 
 - [x] Client structure: Tailwind CSS 4, `ui/`, `screens/` and a `useRoom` hook, replacing `styles.css` ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library))
-- [ ] Protocol: `start`, `answer`, `playAgain`, `question`, `reveal` and `results` in `src/shared`, validated on the server
+- [x] Protocol: `start`, `answer`, `playAgain`, `question`, `reveal` and `results` in `src/shared`, validated on the server
 - [ ] Room state: phases, deadline and answers in storage, alarms driving the timer, a small question set until milestone 3
 - [ ] Scoring and answer rules, with Vitest tests for scoring, message validation and nickname cleaning ([D15](DECISIONS.md#d15-tests-for-pure-logic-first))
 - [ ] Screens: Start button for the host, question with a timer bar, reveal, results, play again
