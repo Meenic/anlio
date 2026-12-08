@@ -1,0 +1,57 @@
+# Roadmap
+
+Work goes top to bottom: a session picks the first unchecked item unless the owner names another. Each item is one commit or a few small ones. Finished items stay ticked.
+
+## Milestone 1: Scaffold
+
+- [x] Worker, PartyServer room and React client running with `wrangler dev`; two tabs join the same room and see each other
+- [x] Tooling: pnpm, TypeScript 7, oxlint, oxfmt, LF line endings, VS Code settings
+- [x] Project docs: README, AGENTS.md and `docs/`
+- [ ] CI: a GitHub Actions workflow that runs typecheck, lint, format check and build on every push to `main`. It reports; it doesn't block ([D14](DECISIONS.md#d14-commit-straight-to-main)).
+
+## Milestone 2: Game loop
+
+Lobby to 10 timed questions to reveal to results to play again, scored on the server.
+
+- [ ] Client structure: Tailwind CSS 4, `ui/`, `screens/` and a `useRoom` hook, replacing `styles.css` ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library))
+- [ ] Protocol: `start`, `answer`, `playAgain`, `question`, `reveal` and `results` in `src/shared`, validated on the server
+- [ ] Room state: phases, deadline and answers in storage, alarms driving the timer, a small question set until milestone 3
+- [ ] Scoring and answer rules, with Vitest tests for scoring, message validation and nickname cleaning ([D15](DECISIONS.md#d15-tests-for-pure-logic-first))
+- [ ] Screens: Start button for the host, question with a timer bar, reveal, results, play again
+
+The owner decides these before milestone 2 starts:
+
+- Questions until milestone 3: a small hand-written set in `data/questions.json`, or move the fetch script forward.
+- Players who join mid-game: watch until the next game, or join right away with 0 points.
+- Player identity: keep connection ids for now, or switch to an id stored in the browser so milestone 4 reconnects can keep scores.
+- Minimum players to start a game: 1 or 2.
+
+## Milestone 3: Questions
+
+- [ ] `scripts/fetch-questions.ts`: download a few hundred multiple-choice questions from Open Trivia DB into `data/questions.json`
+- [ ] Bundle the questions into the Worker and add the credit line to the footer
+
+## Milestone 4: Polish
+
+- [ ] Reconnects keep the player's name and score, using an id stored in the browser
+- [ ] Host settings: question count, time per question, category
+- [ ] Phone layout pass on real devices
+- [ ] Animations
+- [ ] Sounds
+
+## Milestone 5: Ship
+
+- [ ] The owner deploys with `pnpm deploy` and tests with friends on phones and desktops
+
+## Owner decisions
+
+- [ ] Choose a licence for the code. The repository is public, and without a licence the code is all rights reserved. The question file stays under CC BY-SA 4.0 either way.
+
+## Cut first if time runs short
+
+Sounds, then animations, then the category setting.
+
+## Later
+
+- 2026-12-08: Switch to pull requests with required CI once someone else contributes or deploys run from `main`. Until then, commits go straight to `main` ([D14](DECISIONS.md#d14-commit-straight-to-main)).
+- 2026-12-08: Tests that run the Room Durable Object, once a bug gets past the unit tests ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
