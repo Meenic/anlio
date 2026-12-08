@@ -24,8 +24,12 @@
   --color-mint: #2ed3a7;
   --color-sky: #4c8dff;
 
-  /* Button edges: the button colour, darker. */
+  /* Button edges: the button colour, darker. Answer edges keep the hue and take
+     0.616 of the HSL lightness, as sun-edge does. */
   --color-sun-edge: #c28b00;
+  --color-pop-edge: #d6003c;
+  --color-mint-edge: #1c8367;
+  --color-sky-edge: #004acc;
   --color-night-edge: #171132;
 
   /* Button motion: settle back slowly, spring up with a small overshoot. */

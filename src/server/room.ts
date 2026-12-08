@@ -151,11 +151,8 @@ export class Room extends Server {
   }
 
   private async reveal(game: Game) {
-    const { correct } = game.questions[game.index];
-    for (const a of game.answers) {
-      const player = game.players.find((p) => p.id === a.id);
-      if (player) player.score += answerPoints(a.choice === correct, game.deadline - a.at);
-    }
+    const points = pointsByPlayer(game);
+    for (const player of game.players) player.score += points[player.id] ?? 0;
     game.endsAt = Date.now() + REVEAL_TIME_MS;
     await this.enter(game, "reveal");
   }
@@ -214,7 +211,13 @@ export class Room extends Server {
       if (conn.state) joined.push({ id: conn.id, state: conn.state });
     }
     joined.sort((a, b) => a.state.joinedAt - b.state.joinedAt);
-    return joined.map((p, i) => ({ id: p.id, name: p.state.name, isHost: i === 0 }));
+    const game = this.game;
+    return joined.map((p, i) => ({
+      id: p.id,
+      name: p.state.name,
+      isHost: i === 0,
+      watching: !!game && !game.players.some((g) => g.id === p.id),
+    }));
   }
 
   private isHost(connection: Connection): boolean {
@@ -256,7 +259,8 @@ function phaseMessage(game: Game): ServerMessage {
 // No correct index until the reveal.
 function questionMessage(game: Game): QuestionMessage {
   const { text, options } = game.questions[game.index];
-  return { type: "question", index: game.index, text, options, deadline: game.deadline };
+  const timeLeft = Math.max(game.deadline - Date.now(), 0);
+  return { type: "question", index: game.index, text, options, timeLeft };
 }
 
 function revealMessage(game: Game): RevealMessage {
@@ -265,7 +269,16 @@ function revealMessage(game: Game): RevealMessage {
     correct: game.questions[game.index].correct,
     scores: sortScores(game.players),
     answersByPlayer: Object.fromEntries(game.answers.map((a) => [a.id, a.choice])),
+    pointsByPlayer: pointsByPlayer(game),
   };
+}
+
+// Points for each answer to the current question.
+function pointsByPlayer(game: Game): Record<string, number> {
+  const { correct } = game.questions[game.index];
+  return Object.fromEntries(
+    game.answers.map((a) => [a.id, answerPoints(a.choice === correct, game.deadline - a.at)]),
+  );
 }
 
 function resultsMessage(game: Game): ResultsMessage {

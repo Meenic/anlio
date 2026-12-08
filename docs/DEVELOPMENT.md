@@ -8,9 +8,13 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - The lobby lists everyone in the room, marks the host, and updates live as people join and leave.
 - When the host leaves, the next player who joined becomes host.
 - Reloading a tab rejoins the room with the same nickname.
-- The room runs a whole game on the server: the host starts it, 10 questions of 15 seconds with a 4-second reveal after each, scores, results, and play again. Someone who joins mid-game gets the current question and watches.
+- The host starts a game from the lobby, even alone. Everyone else sees who will start it.
+- A game is 10 questions of 15 seconds: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
+- A 4-second reveal follows each question: the right answer, your result and points, and the scores.
+- The results show the final scores, including players who left. The host's Play again takes everyone back to the lobby.
+- Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
 
-The game screens come next in milestone 2 ([roadmap](ROADMAP.md)). Until then the lobby stays on screen during a game, and a game can only be played by sending messages, for example from a script. A player who reconnects goes to the back of the line for host. A page reload joins as a new player, so mid-game it watches and the old entry keeps its points; milestone 4 fixes that.
+Nobody sees how many others have answered. A player who reconnects goes to the back of the line for host. A page reload joins as a new player, so mid-game it watches, and the old entry stays on the scoreboard marked "(left)"; milestone 4 fixes that.
 
 ## Setup
 
@@ -62,6 +66,14 @@ Rooms hibernate locally too. A room that sits idle for a while mid-question leav
 
 [game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking and shuffling questions, points for an answer, and sorting scores.
 
+## How the client follows the game
+
+[useRoom.ts](../src/client/useRoom.ts) keeps the phase and players from `state`, the latest `question`, `reveal` and `results`, and this player's answer to the current question, which it clears when the room goes back to the lobby. [Room.tsx](../src/client/Room.tsx) picks the screen from the phase in `state` and passes each screen props and callbacks.
+
+- When a `question` arrives, `useRoom` adds `timeLeft` to `performance.now()` ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). The timer bar draws towards that point with `requestAnimationFrame`, which most browsers pause in background tabs, so a tab you come back to jumps to the right place. With reduced motion it moves once a second.
+- Answering locks the buttons straight away. The server can still ignore the answer, for example when it arrives after the deadline; the reveal shows what the server counted.
+- A player marked `watching` in `state` gets the options as flat tiles instead of buttons, and no result line in the reveal.
+
 ## Project layout
 
 ```
@@ -70,12 +82,15 @@ src/client/             React app
   main.tsx              mounts <App />
   index.css             Tailwind import and design tokens (@theme)
   App.tsx               picks Home or Room from the URL
-  Room.tsx              connects with useRoom and picks the screen
-  useRoom.ts            owns the socket and the latest server state
+  Room.tsx              connects with useRoom and picks the screen from the phase
+  useRoom.ts            owns the socket, the latest server state and this player's answer
   storage.ts            nickname in localStorage and sessionStorage
   screens/Home/         create or join a room
-  screens/Lobby/        share link and player list
-  ui/                   Button, Card, Field
+  screens/Lobby/        share link, player list and Start button
+  screens/Question/     question, timer bar and answer buttons
+  screens/Reveal/       right answer, your result and the scores
+  screens/Results/      final scores and Play again
+  ui/                   AnswerTile, Button, Card, Field, Scoreboard
 src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
@@ -140,7 +155,7 @@ Every hit needs a reason. Today the only one is `pt-[8vh]` in `Card.tsx`, a spac
 
 Then try it the way a player would: `pnpm dev`, at least two tabs in the same room, at phone width (375 px) and desktop width. For a server change, also send a broken message and check that it gets an `error` reply instead of breaking the room.
 
-For a change to the game loop, play a whole game with at least two players, and reload a player mid-question. Until the game screens land, that takes a small script that connects to `ws://localhost:8787/parties/room/<CODE>` and sends `join`, `start` and `answer` messages. Node 26 has a global `WebSocket`.
+For a change to the game loop or the game screens, play a whole game in at least two tabs, through the results and Play again. Answer from one tab only, let a question time out, and reload a player mid-question: it should come back watching, with its old entry marked "(left)" in the scores.
 
 There are no automated tests yet. Vitest arrives in milestone 2 for scoring, the answer rules, message validation and nickname cleaning ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
 

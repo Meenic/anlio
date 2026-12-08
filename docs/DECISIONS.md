@@ -84,6 +84,8 @@ The UI is a handful of screens with buttons, lists and a timer, and it should lo
 
 2026-12-08: Colours come only from tokens. `--color-*: initial` turns off Tailwind's default palette, so `@theme` holds every colour the UI can use, and a class for any other colour produces no CSS. The tokens keep palette-style names (`night`, `sun`, `white`) instead of a second layer of role names such as `surface`: there is one theme and no dark mode planned, so role names would only add a lookup. Revisit that if a second theme comes. See-through colours get their own token with the alpha built in (`muted-faint` for placeholders, `shadow` for the button's blurred shadow), so every colour on screen has a name and one-off opacities don't creep back. `transparent` and `current` are keywords, not theme colours, and still work after the reset; the docs don't say so, it was checked with Tailwind 4.3.5. Keyboard focus keeps the browser's own outline colour. A styled focus ring would change the look, so it waits.
 
+2026-12-08: Answer buttons reuse `Button`, so there is one 3D button to tune. It gained the answer colours as variants (`pop`, `mint` and `sky`; sun is `primary`) and a `pressed` look for a picked answer: the front stays down, and it doesn't fade when disabled. The new edge tokens keep their colour's hue and take 0.616 of its HSL lightness, the ratio between `sun` and `sun-edge`. Options shown where nobody can pick them, a watcher's question and the reveal's correct answer, are flat `AnswerTile`s rather than disabled buttons, so they stay at full contrast.
+
 ## D14. Commit straight to main
 
 2026-12-08
@@ -173,3 +175,15 @@ A player who leaves mid-game stays on the scoreboard with their score and the na
 2026-12-08
 
 The Room keeps its whole game in one value under the key `game`, written with the synchronous KV API (`ctx.storage.kv`) of SQLite-backed Durable Objects ([Cloudflare docs](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/)). Every change is one write. Because these calls don't await, a message handler reads and changes the game with no other event in between. The game is small: 10 questions with their options and at most a dozen players with their answers. Separate keys would write several rows at each phase change (phase, index, deadline, answers), and SQL tables a row per player whenever scores change, for no gain at this size. `onStart()` loads the value into memory after every wake.
+
+## D28. The timer bar counts down from the time left
+
+2026-12-08
+
+`question` carries `timeLeft`, the milliseconds left when the server sent it, instead of the deadline in server time. The client adds it to `performance.now()` when the message arrives and runs the bar to that point. A deadline compared with the client's own clock is off by however far that clock is from the server's: seconds on a badly synced PC, hours on one set to the wrong time, which shows a bar that is always empty or always full. Counting from arrival is late only by the network delay. `performance.now()` doesn't jump when the system clock changes. The bar ends one network delay after the server's deadline, so an answer sent in its last moment can still arrive late and be ignored.
+
+## D29. The server says who is watching and what each answer scored
+
+2026-12-08
+
+Each player in `state` has `watching`, true for someone who isn't in the running game ([D20](#d20-players-who-join-mid-game-watch)). `reveal` has `pointsByPlayer`, the points each answer scored. The client could guess both, from whether it saw the game start and from the difference between two reveals, but the guesses break: a page that joins mid-question can't tell whether it is playing, and a reconnect during a reveal gets the same reveal twice and would show +0. The server already knows both. It works the points out again from the stored answers, so a player catching up gets the same numbers. There is no message for how many have answered: after answering, a player sees their pick locked in until the reveal, which comes early once everyone has answered ([D25](#d25-a-question-ends-when-everyone-has-answered)).

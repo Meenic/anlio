@@ -2,7 +2,7 @@
 
 A free trivia game you play live with friends in the browser.
 
-Rooms and the lobby work today; the game itself is being built. See the [roadmap](docs/ROADMAP.md).
+A whole game works today, with 30 hand-written questions for now. See the [roadmap](docs/ROADMAP.md) for what comes next.
 
 ## Run it locally
 

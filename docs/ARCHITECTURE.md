@@ -20,12 +20,12 @@ The Room Durable Object ([room.ts](../src/server/room.ts)) owns everything about
 ### Game flow
 
 1. **Home**: create a room, or join with a 4–6 letter code. A nickname is the only setup. Built.
-2. **Lobby**: the share link and the player list, with the host marked. Built. The host can start a game, even alone ([D22](DECISIONS.md#d22-one-player-can-start-a-game)); the Start button comes with the screens in milestone 2. Host settings come in milestone 4.
-3. **Round**: 10 questions, 15 seconds each, 4 options in shuffled order. A question ends early once every player still connected has answered ([D25](DECISIONS.md#d25-a-question-ends-when-everyone-has-answered)).
-4. **Reveal**: about 4 seconds showing the correct answer, who got it right and the scores.
+2. **Lobby**: the share link, the player list with the host marked, and a Start button for the host, who can start alone ([D22](DECISIONS.md#d22-one-player-can-start-a-game)). Built. Host settings come in milestone 4.
+3. **Round**: 10 questions, 15 seconds each, 4 options in shuffled order, with a timer bar ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). A question ends early once every player still connected has answered ([D25](DECISIONS.md#d25-a-question-ends-when-everyone-has-answered)).
+4. **Reveal**: about 4 seconds showing the correct answer, your result, who scored on the question and the scores.
 5. **Results**: the final scoreboard, then "Play again" takes everyone back to the lobby of the same room.
 
-Steps 3 to 5 are built on the server. Their screens come next in milestone 2.
+Built.
 
 ### Scoring
 
@@ -47,28 +47,28 @@ Built: each connection is one player, and the connection id is the player id unt
 
 Limitation: a player's id lasts as long as the page. After a dropped connection, the page rejoins with the same id but a new join time, so it can lose the host role, but it keeps playing with its score. A page reload joins with a new id, so mid-game it watches until the next game, and the old entry keeps its points on the scoreboard. Milestone 4 adds an id stored in the browser and sent on join, so a reconnecting player keeps their name and score.
 
-Someone who joins while a game runs watches it and plays from the next game ([D20](DECISIONS.md#d20-players-who-join-mid-game-watch)). The room records who is playing when the game starts and ignores answers from anyone else. Built.
+Someone who joins while a game runs watches it and plays from the next game ([D20](DECISIONS.md#d20-players-who-join-mid-game-watch)). The room records who is playing when the game starts and ignores answers from anyone else. `state` marks everyone else as watching, so their screen shows the question without answer buttons ([D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)). Built.
 
 ## Message protocol
 
 The types live in [protocol.ts](../src/shared/protocol.ts), and the server validates every incoming message: its type, its shape and a 1,024-character cap. Nicknames are trimmed to 20 characters with markup removed. In `answer`, `questionIndex` is a whole number from 0 and `choice` a whole number from 0 to 3. Only the host may send `start` and `playAgain`; anyone else gets an `error`.
 
-| Direction        | Built                                                                                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Client to server | `join {name}`, `start`, `answer {questionIndex, choice}`, `playAgain`                                                                                                    |
-| Server to client | `state {roomCode, phase, players}`, `question {index, text, options, deadline}`, `reveal {correct, scores, answersByPlayer}`, `results {finalScores}`, `error {message}` |
+| Direction        | Built                                                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Client to server | `join {name}`, `start`, `answer {questionIndex, choice}`, `playAgain`                                                                                                                    |
+| Server to client | `state {roomCode, phase, players}`, `question {index, text, options, timeLeft}`, `reveal {correct, scores, answersByPlayer, pointsByPlayer}`, `results {finalScores}`, `error {message}` |
 
-`phase` is `lobby`, `question`, `reveal` or `results`, so the client can pick a screen from it. When the room moves to a question, a reveal or the results, it sends that phase's message first and `state` second, so a new screen finds its data already there. Going back to the lobby sends only `state`. A player who joins mid-game gets what the others already have: the current `question` with its deadline, the `question` and `reveal` during a reveal, or `results`. The client keeps the latest of each message.
+`phase` is `lobby`, `question`, `reveal` or `results`, so the client can pick a screen from it. When the room moves to a question, a reveal or the results, it sends that phase's message first and `state` second, so a new screen finds its data already there. Going back to the lobby sends only `state`. A player who joins mid-game gets what the others already have: the current `question` with the time it has left, the `question` and `reveal` during a reveal, or `results`. The client keeps the latest of each message.
 
 Messages that don't fit the moment are ignored without an error: a second answer, a late answer, an answer for another question or from someone watching, and, from the host, `start` outside the lobby and `playAgain` outside the results.
 
-`scores` and `finalScores` are lists of `{id, name, score}`, highest score first ([D24](DECISIONS.md#d24-scores-are-a-sorted-list)). `deadline` is the server's time in milliseconds since the epoch. `answersByPlayer` maps a player id to their choice and leaves out players who didn't answer. `start` carries no settings until the host settings in milestone 4 ([D23](DECISIONS.md#d23-start-carries-no-settings-until-milestone-4)).
+`scores` and `finalScores` are lists of `{id, name, score}`, highest score first ([D24](DECISIONS.md#d24-scores-are-a-sorted-list)). Each entry in `players` is `{id, name, isHost, watching}`, where `watching` is true for someone who isn't in the running game ([D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)). `timeLeft` is the milliseconds left when the server sent the question ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). `answersByPlayer` maps a player id to their choice and leaves out players who didn't answer. `pointsByPlayer` maps the same players to the points their answer scored. `start` carries no settings until the host settings in milestone 4 ([D23](DECISIONS.md#d23-start-carries-no-settings-until-milestone-4)).
 
 ## Client
 
-Built: Tailwind CSS with the design tokens in `@theme` as the only colours ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)), small shared pieces in `src/client/ui/`, and one folder per screen in `src/client/screens/` (Home and Lobby so far). A `useRoom` hook owns the socket and the latest server state, so screens only render it. Phone layout comes first. Nicknames are remembered per browser and per tab ([D7](DECISIONS.md#d7-nicknames-are-remembered-in-the-browser)).
+Built: Tailwind CSS with the design tokens in `@theme` as the only colours ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)), small shared pieces in `src/client/ui/`, and one folder per screen in `src/client/screens/`: Home, Lobby, Question, Reveal and Results. A `useRoom` hook owns the socket, the latest server state and this player's answer, so screens only render props and call back. `Room.tsx` picks the screen from the phase in `state`. Phone layout comes first. Nicknames are remembered per browser and per tab ([D7](DECISIONS.md#d7-nicknames-are-remembered-in-the-browser)).
 
-`useRoom` keeps the room's phase from `state`. Milestone 2 adds the question, reveal and results screens, picked by `Room.tsx` from that phase.
+The timer bar counts down from the time left when the question arrived, on the `performance.now()` clock ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)); with reduced motion it moves once a second. Answer buttons are the 3D `Button` in the four answer colours ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)). After answering, the pick stays pressed and the others fade until the reveal; nobody sees how many others have answered ([D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)).
 
 ## Questions
 

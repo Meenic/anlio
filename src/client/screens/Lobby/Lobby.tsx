@@ -1,15 +1,24 @@
+import type { Player } from "../../../shared/protocol";
+import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
-import type { RoomState } from "../../useRoom";
 
-type Props = RoomState & { room: string };
+type Props = {
+  room: string;
+  connected: boolean;
+  players: Player[];
+  error: string | null;
+  selfId: string;
+  onStart: () => void;
+};
 
 // By position in the list, so the first four players never share a colour.
 const AVATAR_COLOURS = ["bg-pop", "bg-sun", "bg-mint", "bg-sky"];
 
-export function Lobby({ room, connected, players, error, selfId }: Props) {
+export function Lobby({ room, connected, players, error, selfId, onStart }: Props) {
   const shareLink = `${window.location.origin}/${room}`;
   // The server's list always includes this player, so empty means it hasn't arrived yet.
   const joined = players.length > 0;
+  const host = players.find((p) => p.isHost);
 
   return (
     <Card title={`Room ${room}`}>
@@ -44,6 +53,17 @@ export function Lobby({ room, connected, players, error, selfId }: Props) {
               </li>
             ))}
           </ul>
+          <div className="mt-6 grid">
+            {host?.id === selfId ? (
+              <Button onClick={onStart}>Start game</Button>
+            ) : (
+              host && (
+                <p className="text-center font-semibold text-muted">
+                  Waiting for {host.name} to start
+                </p>
+              )
+            )}
+          </div>
         </>
       )}
     </Card>

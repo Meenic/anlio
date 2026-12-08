@@ -18,7 +18,7 @@ Lobby to 10 timed questions to reveal to results to play again, scored on the se
 - [x] Room state: phases, deadline and answers in storage, alarms driving the timer, a small question set until milestone 3. Scoring and the answer rules were built here too.
 - [x] Colours only from design tokens: Tailwind's default palette off, see-through colours as their own tokens ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library))
 - [ ] Vitest tests for scoring, the answer rules, message validation and nickname cleaning ([D15](DECISIONS.md#d15-tests-for-pure-logic-first))
-- [ ] Screens: Start button for the host, question with a timer bar, reveal, results, play again
+- [x] Screens: Start button for the host, question with a timer bar, reveal, results, play again. The protocol gained `timeLeft`, `watching` and `pointsByPlayer` for them ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left), [D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)).
 
 Decided before milestone 2: hand-written questions until milestone 3 ([D19](DECISIONS.md#d19-hand-written-questions-until-milestone-3)), mid-game joiners watch ([D20](DECISIONS.md#d20-players-who-join-mid-game-watch)), connection ids until milestone 4 ([D21](DECISIONS.md#d21-connection-ids-until-milestone-4)), and one player can start ([D22](DECISIONS.md#d22-one-player-can-start-a-game)).
 

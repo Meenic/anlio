@@ -14,6 +14,8 @@ export type Player = {
   id: string;
   name: string;
   isHost: boolean;
+  // Joined while a game runs; plays from the next one.
+  watching: boolean;
 };
 
 // Score lists are sorted by score, highest first.
@@ -34,8 +36,8 @@ export type QuestionMessage = {
   index: number;
   text: string;
   options: string[];
-  // Server time, in ms since the epoch.
-  deadline: number;
+  // Ms left when the server sent it.
+  timeLeft: number;
 };
 
 export type RevealMessage = {
@@ -44,6 +46,8 @@ export type RevealMessage = {
   scores: PlayerScore[];
   // Player id to choice; players who didn't answer are missing.
   answersByPlayer: Record<string, number>;
+  // Player id to the points their answer scored; same players as answersByPlayer.
+  pointsByPlayer: Record<string, number>;
 };
 
 export type ResultsMessage = { type: "results"; finalScores: PlayerScore[] };

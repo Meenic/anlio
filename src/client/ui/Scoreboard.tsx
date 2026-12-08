@@ -1,0 +1,40 @@
+import type { Player, PlayerScore } from "../../shared/protocol";
+
+type Props = {
+  // Highest first, as the server sends them.
+  scores: PlayerScore[];
+  // Who is in the room now; anyone else is marked as left.
+  players: Player[];
+  selfId: string;
+  // Points from the last question, shown when above 0.
+  points?: Record<string, number>;
+};
+
+export function Scoreboard({ scores, players, selfId, points }: Props) {
+  const present = new Set(players.map((p) => p.id));
+  return (
+    <ol className="grid gap-1">
+      {scores.map((p) => {
+        const gained = points?.[p.id] ?? 0;
+        return (
+          <li
+            key={p.id}
+            className={`flex items-center gap-3 rounded-2xl px-3 py-2 ${p.id === selfId ? "bg-mist" : ""}`}
+          >
+            {/* Equal scores share a rank. */}
+            <span className="w-6 shrink-0 text-center font-bold text-muted">
+              {scores.findIndex((s) => s.score === p.score) + 1}
+            </span>
+            <span className="min-w-0 flex-1 truncate font-medium">
+              {p.name}
+              {p.id === selfId && <span className="text-muted"> (you)</span>}
+              {!present.has(p.id) && <span className="text-muted"> (left)</span>}
+            </span>
+            {gained > 0 && <span className="text-sm font-semibold text-muted">+{gained}</span>}
+            <span className="font-bold tabular-nums">{p.score}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
