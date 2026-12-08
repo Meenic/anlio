@@ -3,10 +3,10 @@
   "name": "anlio",
   "main": "src/server/index.ts",
   "compatibility_date": "2026-12-08",
-  // Builds the client before `wrangler dev` / `wrangler deploy`, and again on changes during dev.
+  // Builds the client before `wrangler dev` / `wrangler deploy`, and again on any change in src/ during dev.
   "build": {
     "command": "vite build",
-    "watch_dir": ["src/client", "src/shared"],
+    "watch_dir": "src",
   },
   "assets": {
     "directory": "./dist/client",
