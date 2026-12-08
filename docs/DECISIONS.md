@@ -86,6 +86,8 @@ The UI is a handful of screens with buttons, lists and a timer, and it should lo
 
 The owner approves each commit, then it goes straight to `main`. Local branches are only for throwaway experiments. Commit messages follow Conventional Commits. CI will run on every push to `main` as a check, not a gate. Switching to pull requests with required CI is a roadmap item for when someone else contributes or deploys run from `main`.
 
+2026-12-08: CI now runs on every push to `main` ([D18](#d18-node-26-and-pnpmsetup-in-ci)). It still reports only.
+
 ## D15. Tests for pure logic first
 
 2026-12-08
@@ -103,3 +105,11 @@ Milestone 2 adds Vitest for pure logic: scoring, message validation and nickname
 2026-12-08
 
 `README.md` is the front page and `AGENTS.md` holds agent rules. Everything else lives in `docs/`: DEVELOPMENT (the project as built), ROADMAP (what comes next), ARCHITECTURE (the target design) and this file.
+
+## D18. Node 26 and `pnpm/setup` in CI
+
+2026-12-08
+
+Node 26 is the Active LTS line until 2027-10-20 and gets fixes until 2029-04-30. Wrangler needs 22.12 or newer. `package.json` asks for `^26.0.0` in `devEngines.runtime` with `onFail: "warn"`, so a different local Node gets a warning, not a download. `"download"` would make pnpm fetch Node and lock its exact version; it stays an option if versions ever drift.
+
+CI uses `pnpm/setup`, the action pnpm's CI guide shows. One step installs pnpm from `packageManager`, Node from `devEngines.runtime`, and the dependencies, so neither version is repeated in the workflow. `pnpm/action-setup` with `actions/setup-node` also works, as two steps.

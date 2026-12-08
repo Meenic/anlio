@@ -6,7 +6,7 @@ Rooms and the lobby work today; the game itself is being built. See the [roadmap
 
 ## Run it locally
 
-You need Node.js 22.12 or newer and pnpm.
+You need Node.js 26 and pnpm.
 
 Install dependencies:
 

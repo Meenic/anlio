@@ -7,7 +7,7 @@ Work goes top to bottom: a session picks the first unchecked item unless the own
 - [x] Worker, PartyServer room and React client running with `wrangler dev`; two tabs join the same room and see each other
 - [x] Tooling: pnpm, TypeScript 7, oxlint, oxfmt, LF line endings, VS Code settings
 - [x] Project docs: README, AGENTS.md and `docs/`
-- [ ] CI: a GitHub Actions workflow that runs typecheck, lint, format check and build on every push to `main`. It reports; it doesn't block ([D14](DECISIONS.md#d14-commit-straight-to-main)).
+- [x] CI: a GitHub Actions workflow that runs typecheck, lint, format check and build on every push to `main`. It reports; it doesn't block ([D14](DECISIONS.md#d14-commit-straight-to-main)).
 
 ## Milestone 2: Game loop
 

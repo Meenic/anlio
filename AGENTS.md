@@ -39,7 +39,7 @@ A free browser trivia game for friends, in the spirit of bloob.io's trivia. It r
 - Work on `main`. Show the file list and diff, and commit only after the owner approves that commit.
 - Local branches are only for throwaway experiments.
 - Commit messages follow Conventional Commits: `type(scope): summary`, lower case.
-- CI will run on every push to `main` as a check, not a gate (see the roadmap). Pull requests come later ([D14](docs/DECISIONS.md#d14-commit-straight-to-main)).
+- CI runs on every push to `main` as a check, not a gate ([DEVELOPMENT.md](docs/DEVELOPMENT.md#ci)). Pull requests come later ([D14](docs/DECISIONS.md#d14-commit-straight-to-main)).
 
 ## Reporting
 

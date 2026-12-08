@@ -13,7 +13,7 @@ The game itself (questions, timer, scores) is milestone 2 in the [roadmap](ROADM
 
 ## Setup
 
-You need Node.js 22.12 or newer (Wrangler requires it) and pnpm. `package.json` pins pnpm 12.23.0, and pnpm switches to that version by itself.
+You need Node.js 26 and pnpm. `package.json` pins pnpm 12.23.0, and pnpm switches to that version by itself. It asks for Node 26 in `devEngines.runtime`: with another version pnpm warns but carries on, and CI uses Node 26 ([D18](DECISIONS.md#d18-node-26-and-pnpmsetup-in-ci)).
 
 Install dependencies (this also generates `worker-configuration.d.ts`):
 
@@ -63,6 +63,7 @@ src/server/
 src/shared/
   protocol.ts           message types and constants for both sides
 wrangler.jsonc          Worker, static files, Durable Object and build settings
+.github/workflows/      CI
 docs/                   these docs
 ```
 
@@ -105,6 +106,18 @@ pnpm build
 Then try it the way a player would: `pnpm dev`, at least two tabs in the same room, at phone width (375 px) and desktop width. For a server change, also send a broken message and check that it gets an `error` reply instead of breaking the room.
 
 There are no automated tests yet. Vitest arrives in milestone 2 for scoring, message validation and nickname cleaning ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
+
+## CI
+
+[`.github/workflows/ci.yaml`](../.github/workflows/ci.yaml) runs on every push to `main`. It installs pnpm and Node 26 with `pnpm/setup`, installs dependencies from the lockfile, then runs `pnpm typecheck`, `pnpm lint`, `pnpm fmt:check` and `pnpm build`. It needs no Cloudflare login and no secrets.
+
+A failed run shows a red cross next to the commit on GitHub. It doesn't block anything: there is no branch protection ([D14](DECISIONS.md#d14-commit-straight-to-main)). Fix it in the next commit.
+
+See the latest runs:
+
+```sh
+gh run list --limit 5
+```
 
 ## Deploying
 

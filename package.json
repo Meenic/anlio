@@ -28,5 +28,12 @@
     "vite": "^8.4.1",
     "wrangler": "^4.171.1"
   },
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^26.0.0",
+      "onFail": "warn"
+    }
+  },
   "packageManager": "pnpm@12.23.0"
 }
