@@ -14,7 +14,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - The results show the final scores, including players who left. The host's Play again takes everyone back to the lobby.
 - Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
 
-Nobody sees how many others have answered. A player who reconnects goes to the back of the line for host. A page reload joins as a new player, so mid-game it watches, and the old entry stays on the scoreboard marked "(left)"; milestone 4 fixes that.
+Nobody sees how many others have answered; the players sidebar in milestone 4 shows it ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)). A player who reconnects goes to the back of the line for host. A page reload joins as a new player, so mid-game it watches, and the old entry stays on the scoreboard marked "(left)". Anyone in a room can also connect with another player's id, which every player receives, and act as that player, host included. Milestone 4 fixes these three ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
 
 ## Setup
 

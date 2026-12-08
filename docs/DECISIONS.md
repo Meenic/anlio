@@ -140,6 +140,8 @@ Someone who joins while a game runs sees the game but doesn't answer or score, a
 
 Players keep the connection id from [D6](#d6-player-state-lives-on-the-websocket) through milestone 2, so a page reload mid-game loses that player's score. Milestone 4 switches to an id stored in the browser. partysocket accepts a fixed `id` option, so the switch should stay small.
 
+2026-12-08: Superseded for milestone 4 by [D31](#d31-players-get-a-secret-token-and-a-public-id). A connection id comes from the client and every player sees it, so keeping it as the lasting identity would keep the hole where anyone can take another player's seat. A secret token identifies the player instead.
+
 ## D22. One player can start a game
 
 2026-12-08
@@ -187,3 +189,33 @@ The Room keeps its whole game in one value under the key `game`, written with th
 2026-12-08
 
 Each player in `state` has `watching`, true for someone who isn't in the running game ([D20](#d20-players-who-join-mid-game-watch)). `reveal` has `pointsByPlayer`, the points each answer scored. The client could guess both, from whether it saw the game start and from the difference between two reveals, but the guesses break: a page that joins mid-question can't tell whether it is playing, and a reconnect during a reveal gets the same reveal twice and would show +0. The server already knows both. It works the points out again from the stored answers, so a player catching up gets the same numbers. There is no message for how many have answered: after answering, a player sees their pick locked in until the reveal, which comes early once everyone has answered ([D25](#d25-a-question-ends-when-everyone-has-answered)).
+
+2026-12-08: From milestone 4, `state` says who has answered, for the players sidebar ([D32](#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
+
+## D30. The reveal says right or wrong with an icon, words and colour
+
+2026-12-08
+
+In the first real game the reveal was hard to read. The result was one line of plain text, and the only coloured thing was the correct option in its button colour, so a pink right answer could look like a wrong one. The reveal gets a banner for right, wrong or no answer, each with its own icon, words and colour. Below it come the four options in question order: the right one marked ✓, the player's wrong pick marked ✗, and the rest in plain `mist` instead of see-through. The icons are inline SVG, because Fredoka's font files don't cover ✓ or ✗, so typed marks would fall back to a different font on each device.
+
+## D31. Players get a secret token and a public id
+
+2026-12-08
+
+Today a connection id comes from the client: partysocket sends it as `_pk` in the URL, and PartyServer uses it as given. Every player's id also reaches everyone in `state` and the scores. Tested with `pnpm dev`: a second socket that connected with the host's id could start a game and answer in the host's place, and both showed on the scoreboard under one id.
+
+From milestone 4:
+
+- Each tab makes a random secret token and keeps it in `sessionStorage` per room, which lasts through reloads but not closing the tab ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage)). The browser also remembers it in `localStorage`, so a new tab can take back a seat while its player is away. If that player is connected in another tab, the new tab joins as someone new, so two tabs still play as two people ([D7](#d7-nicknames-are-remembered-in-the-browser)).
+- `join` carries the token. The room keeps its players in storage under their token, gives each a public id and sends only public ids. A second connection from the same tab replaces the first.
+- The host is the earliest-joined player still connected, counted from when the player first joined, so a reconnect keeps the role.
+- A player whose connection drops is away: they keep their seat and score until the game ends. An empty room waits about 2 minutes before clearing. That wait shares the room's single alarm with the game timer: a Durable Object has one alarm at a time, and `setAlarm()` replaces it ([Cloudflare docs](https://developers.cloudflare.com/durable-objects/api/alarms/)).
+- A room holds at most 12 players, and a repeated name gets a number ("Ana 2").
+
+Details such as how long an away player stays listed in the lobby are settled when the item is built. It must land before milestone 5.
+
+## D32. A players sidebar on desktop and a strip on phones
+
+2026-12-08
+
+Today you only see the other players in the lobby, the reveal and the results. From milestone 4, a sidebar on wide screens lists them with their avatar, the host badge, score, a ✓ once they have answered, and an away mark. It takes over the lobby's player list and the reveal's scores there. Phones have no room beside the card, so they get a strip of avatars during the game and keep the lobby list in the card. The share link stays in the lobby card, where people need it. Avatar colours stay with the player instead of following their place in the list. `state` gains who has answered, which revises [D29](#d29-the-server-says-who-is-watching-and-what-each-answer-scored).

@@ -22,7 +22,7 @@ The Room Durable Object ([room.ts](../src/server/room.ts)) owns everything about
 1. **Home**: create a room, or join with a 4–6 letter code. A nickname is the only setup. Built.
 2. **Lobby**: the share link, the player list with the host marked, and a Start button for the host, who can start alone ([D22](DECISIONS.md#d22-one-player-can-start-a-game)). Built. Host settings come in milestone 4.
 3. **Round**: 10 questions, 15 seconds each, 4 options in shuffled order, with a timer bar ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). A question ends early once every player still connected has answered ([D25](DECISIONS.md#d25-a-question-ends-when-everyone-has-answered)).
-4. **Reveal**: about 4 seconds showing the correct answer, your result, who scored on the question and the scores.
+4. **Reveal**: about 4 seconds showing the correct answer, your result, who scored on the question and the scores. Milestone 2 marks right and wrong with an icon, words and colour, and shows the four options again ([D30](DECISIONS.md#d30-the-reveal-says-right-or-wrong-with-an-icon-words-and-colour)).
 5. **Results**: the final scoreboard, then "Play again" takes everyone back to the lobby of the same room.
 
 Built.
@@ -45,7 +45,9 @@ Built.
 
 Built: each connection is one player, and the connection id is the player id until milestone 4 ([D21](DECISIONS.md#d21-connection-ids-until-milestone-4)). The nickname and join time live on the connection ([D6](DECISIONS.md#d6-player-state-lives-on-the-websocket)). The earliest-joined player still connected is the host, so the host role moves on when the host leaves.
 
-Limitation: a player's id lasts as long as the page. After a dropped connection, the page rejoins with the same id but a new join time, so it can lose the host role, but it keeps playing with its score. A page reload joins with a new id, so mid-game it watches until the next game, and the old entry keeps its points on the scoreboard. Milestone 4 adds an id stored in the browser and sent on join, so a reconnecting player keeps their name and score.
+Limitation: a player's id lasts as long as the page. After a dropped connection, the page rejoins with the same id but a new join time, so it can lose the host role, but it keeps playing with its score. A page reload joins with a new id, so mid-game it watches until the next game, and the old entry keeps its points on the scoreboard. The id also comes from the client, and every player sees everyone's id, so anyone in the room can connect with another player's id and act as them, host included ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
+
+Milestone 4 replaces the id with a secret token per tab, sent on join, and a public id from the server. A reload or a dropped connection keeps the player's name, score and host role. A dropped player stays, marked away, until the game ends, and a closed tab can come back from the same browser. An empty room waits about 2 minutes before clearing. A room holds at most 12 players, and repeated names get a number ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
 
 Someone who joins while a game runs watches it and plays from the next game ([D20](DECISIONS.md#d20-players-who-join-mid-game-watch)). The room records who is playing when the game starts and ignores answers from anyone else. `state` marks everyone else as watching, so their screen shows the question without answer buttons ([D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)). Built.
 
@@ -64,11 +66,15 @@ Messages that don't fit the moment are ignored without an error: a second answer
 
 `scores` and `finalScores` are lists of `{id, name, score}`, highest score first ([D24](DECISIONS.md#d24-scores-are-a-sorted-list)). Each entry in `players` is `{id, name, isHost, watching}`, where `watching` is true for someone who isn't in the running game ([D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)). `timeLeft` is the milliseconds left when the server sent the question ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). `answersByPlayer` maps a player id to their choice and leaves out players who didn't answer. `pointsByPlayer` maps the same players to the points their answer scored. `start` carries no settings until the host settings in milestone 4 ([D23](DECISIONS.md#d23-start-carries-no-settings-until-milestone-4)).
 
+Milestone 4 adds the tab's secret token to `join` ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)) and who has answered to `state` ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
+
 ## Client
 
 Built: Tailwind CSS with the design tokens in `@theme` as the only colours ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)), small shared pieces in `src/client/ui/`, and one folder per screen in `src/client/screens/`: Home, Lobby, Question, Reveal and Results. A `useRoom` hook owns the socket, the latest server state and this player's answer, so screens only render props and call back. `Room.tsx` picks the screen from the phase in `state`. Phone layout comes first. Nicknames are remembered per browser and per tab ([D7](DECISIONS.md#d7-nicknames-are-remembered-in-the-browser)).
 
 The timer bar counts down from the time left when the question arrived, on the `performance.now()` clock ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)); with reduced motion it moves once a second. Answer buttons are the 3D `Button` in the four answer colours ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)). After answering, the pick stays pressed and the others fade until the reveal; nobody sees how many others have answered ([D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)).
+
+Milestone 4 adds a players sidebar on wide screens: avatars that keep their colour, the host badge, scores, who has answered and who is away. It takes over the lobby's player list and the reveal's scores there. Phones get a strip of avatars during the game and keep the lobby list in the card ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
 
 ## Questions
 

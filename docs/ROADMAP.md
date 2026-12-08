@@ -17,6 +17,7 @@ Lobby to 10 timed questions to reveal to results to play again, scored on the se
 - [x] Protocol: `start`, `answer`, `playAgain`, `question`, `reveal` and `results` in `src/shared`, validated on the server
 - [x] Room state: phases, deadline and answers in storage, alarms driving the timer, a small question set until milestone 3. Scoring and the answer rules were built here too.
 - [x] Colours only from design tokens: Tailwind's default palette off, see-through colours as their own tokens ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library))
+- [ ] Reveal says right or wrong: a banner with an icon, words and a colour, and the four options again with ✓ on the right one and ✗ on your pick ([D30](DECISIONS.md#d30-the-reveal-says-right-or-wrong-with-an-icon-words-and-colour))
 - [ ] Vitest tests for scoring, the answer rules, message validation and nickname cleaning ([D15](DECISIONS.md#d15-tests-for-pure-logic-first))
 - [x] Screens: Start button for the host, question with a timer bar, reveal, results, play again. The protocol gained `timeLeft`, `watching` and `pointsByPlayer` for them ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left), [D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)).
 
@@ -29,7 +30,9 @@ Decided before milestone 2: hand-written questions until milestone 3 ([D19](DECI
 
 ## Milestone 4: Polish
 
-- [ ] Reconnects keep the player's name and score, using an id stored in the browser
+- [ ] Players keep their seat: a secret token per tab and a public id from the server. Reloads and dropped connections keep the name, score and host role. A dropped player stays, marked away, until the game ends, and a closed tab can come back from the same browser. An empty room waits about 2 minutes before clearing. This closes the hole where anyone can use another player's id, so it lands before milestone 5 ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
+- [ ] Room limits: at most 12 players, with a "room is full" message, and repeated names get a number ("Ana 2") ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id))
+- [ ] Room layout: a players sidebar on desktop and a strip of avatars on phones, with scores, who has answered and who is away. Avatar colours stay with the player ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
 - [ ] Host settings: question count, time per question, category
 - [ ] Phone layout pass on real devices
 - [ ] Animations
