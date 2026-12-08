@@ -16,8 +16,18 @@
   --color-mint: #2ed3a7;
   --color-sky: #4c8dff;
 
-  /* The bottom edge of chunky buttons. */
-  --shadow-press: 0 4px 0 rgb(0 0 0 / 0.2);
+  /* Button edges: the button colour, darker. */
+  --color-sun-edge: #c28b00;
+  --color-night-edge: #171132;
+
+  /* Button motion: settle back slowly, spring up with a small overshoot. */
+  --ease-settle: cubic-bezier(0.3, 0.7, 0.4, 1);
+  --ease-spring: cubic-bezier(0.3, 0.7, 0.4, 1.5);
+}
+
+/* No grey flash on tap; the button shows its own press. */
+@utility tap-highlight-none {
+  -webkit-tap-highlight-color: transparent;
 }
 
 @layer base {
