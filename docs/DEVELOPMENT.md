@@ -10,7 +10,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - Reloading a tab rejoins the room with the same nickname.
 - The host starts a game from the lobby, even alone. Everyone else sees who will start it.
 - A game is 10 questions of 15 seconds: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
-- A 4-second reveal follows each question: the right answer, your result and points, and the scores.
+- A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores.
 - The results show the final scores, including players who left. The host's Play again takes everyone back to the lobby.
 - Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
 
@@ -72,7 +72,7 @@ Rooms hibernate locally too. A room that sits idle for a while mid-question leav
 
 - When a `question` arrives, `useRoom` adds `timeLeft` to `performance.now()` ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). The timer bar draws towards that point with `requestAnimationFrame`, which most browsers pause in background tabs, so a tab you come back to jumps to the right place. With reduced motion it moves once a second.
 - Answering locks the buttons straight away. The server can still ignore the answer, for example when it arrives after the deadline; the reveal shows what the server counted.
-- A player marked `watching` in `state` gets the options as flat tiles instead of buttons, and no result line in the reveal.
+- A player marked `watching` in `state` gets the options as flat tiles instead of buttons, and no result banner or ✗ in the reveal.
 
 ## Project layout
 
@@ -88,9 +88,9 @@ src/client/             React app
   screens/Home/         create or join a room
   screens/Lobby/        share link, player list and Start button
   screens/Question/     question, timer bar and answer buttons
-  screens/Reveal/       right answer, your result and the scores
+  screens/Reveal/       result banner, marked options and the scores
   screens/Results/      final scores and Play again
-  ui/                   AnswerTile, Button, Card, Field, Scoreboard
+  ui/                   AnswerTile, Button, Card, Field, Scoreboard, icons
 src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages

@@ -1,6 +1,7 @@
 import { type Player, QUESTION_COUNT, type RevealMessage } from "../../../shared/protocol";
 import { AnswerTile } from "../../ui/AnswerTile";
 import { Card } from "../../ui/Card";
+import { CheckIcon, ClockIcon, CrossIcon } from "../../ui/icons";
 import { Scoreboard } from "../../ui/Scoreboard";
 import type { TimedQuestion } from "../../useRoom";
 
@@ -16,17 +17,46 @@ export function Reveal({ question, reveal, players, selfId, watching }: Props) {
   const choice = reveal.answersByPlayer[selfId];
   const points = reveal.pointsByPlayer[selfId] ?? 0;
 
-  let result = "Time's up. +0";
-  if (choice === reveal.correct) result = `Correct! +${points}`;
-  else if (choice !== undefined) result = `You picked ${question.options[choice]}. +0`;
+  let banner = { look: "bg-night", icon: <ClockIcon />, text: "Time's up. +0" };
+  if (choice === reveal.correct) {
+    banner = { look: "bg-mint-edge", icon: <CheckIcon />, text: `Correct! +${points}` };
+  } else if (choice !== undefined) {
+    banner = {
+      look: "bg-danger",
+      icon: <CrossIcon />,
+      text: `You picked ${question.options[choice]}. +0`,
+    };
+  }
 
   return (
     <Card title={`Question ${question.index + 1} of ${QUESTION_COUNT}`}>
       <p className="font-semibold text-muted">{question.text}</p>
-      <div className="mt-3">
-        <AnswerTile index={reveal.correct}>{question.options[reveal.correct]}</AnswerTile>
+
+      {!watching && (
+        <div
+          className={`${banner.look} mt-3 flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xl font-bold text-white`}
+        >
+          {banner.icon}
+          <span className="min-w-0 text-center">{banner.text}</span>
+        </div>
+      )}
+
+      <div className="mt-3 grid gap-2">
+        {question.options.map((option, i) => {
+          if (i === reveal.correct) {
+            return (
+              <AnswerTile key={i} index={i} mark="right" compact>
+                {option}
+              </AnswerTile>
+            );
+          }
+          return (
+            <AnswerTile key={i} index={i} plain compact mark={i === choice ? "wrong" : undefined}>
+              {option}
+            </AnswerTile>
+          );
+        })}
       </div>
-      {!watching && <p className="mt-5 text-center text-xl font-bold">{result}</p>}
 
       <h2 className="mt-6 mb-2 text-lg font-bold">Scores</h2>
       <Scoreboard

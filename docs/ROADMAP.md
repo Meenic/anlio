@@ -17,7 +17,7 @@ Lobby to 10 timed questions to reveal to results to play again, scored on the se
 - [x] Protocol: `start`, `answer`, `playAgain`, `question`, `reveal` and `results` in `src/shared`, validated on the server
 - [x] Room state: phases, deadline and answers in storage, alarms driving the timer, a small question set until milestone 3. Scoring and the answer rules were built here too.
 - [x] Colours only from design tokens: Tailwind's default palette off, see-through colours as their own tokens ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library))
-- [ ] Reveal says right or wrong: a banner with an icon, words and a colour, and the four options again with ✓ on the right one and ✗ on your pick ([D30](DECISIONS.md#d30-the-reveal-says-right-or-wrong-with-an-icon-words-and-colour))
+- [x] Reveal says right or wrong: a banner with an icon, words and a colour, and the four options again with ✓ on the right one and ✗ on your pick ([D30](DECISIONS.md#d30-the-reveal-says-right-or-wrong-with-an-icon-words-and-colour))
 - [ ] Vitest tests for scoring, the answer rules, message validation and nickname cleaning ([D15](DECISIONS.md#d15-tests-for-pure-logic-first))
 - [x] Screens: Start button for the host, question with a timer bar, reveal, results, play again. The protocol gained `timeLeft`, `watching` and `pointsByPlayer` for them ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left), [D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)).
 

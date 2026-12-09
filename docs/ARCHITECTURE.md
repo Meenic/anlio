@@ -22,7 +22,7 @@ The Room Durable Object ([room.ts](../src/server/room.ts)) owns everything about
 1. **Home**: create a room, or join with a 4–6 letter code. A nickname is the only setup. Built.
 2. **Lobby**: the share link, the player list with the host marked, and a Start button for the host, who can start alone ([D22](DECISIONS.md#d22-one-player-can-start-a-game)). Built. Host settings come in milestone 4.
 3. **Round**: 10 questions, 15 seconds each, 4 options in shuffled order, with a timer bar ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). A question ends early once every player still connected has answered ([D25](DECISIONS.md#d25-a-question-ends-when-everyone-has-answered)).
-4. **Reveal**: about 4 seconds showing the correct answer, your result, who scored on the question and the scores. Milestone 2 marks right and wrong with an icon, words and colour, and shows the four options again ([D30](DECISIONS.md#d30-the-reveal-says-right-or-wrong-with-an-icon-words-and-colour)).
+4. **Reveal**: about 4 seconds showing your result in a banner, the four options again with the right one marked, who scored on the question and the scores. Right, wrong and no answer each have their own icon, words and colour ([D30](DECISIONS.md#d30-the-reveal-says-right-or-wrong-with-an-icon-words-and-colour)). Built.
 5. **Results**: the final scoreboard, then "Play again" takes everyone back to the lobby of the same room.
 
 Built.
