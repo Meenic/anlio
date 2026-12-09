@@ -13,7 +13,7 @@ type Props = {
 export function Scoreboard({ scores, players, selfId, points }: Props) {
   const present = new Set(players.filter((p) => !p.away).map((p) => p.id));
   return (
-    <ol className="grid gap-1">
+    <ol className="grid grid-cols-1 gap-1">
       {scores.map((p) => {
         const gained = points?.[p.id] ?? 0;
         return (

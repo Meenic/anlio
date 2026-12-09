@@ -18,7 +18,7 @@ export function PlayerList({ players, selfId, scores, points }: Props) {
   return (
     <>
       <h2 className="mb-3 text-lg font-bold">Players ({players.length})</h2>
-      <ul className="grid gap-1">
+      <ul className="grid grid-cols-1 gap-1">
         {sorted.map((p) => {
           const status = [
             p.id === selfId && "you",

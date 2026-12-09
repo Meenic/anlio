@@ -32,6 +32,7 @@ Limits of the layout today ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-
 - There are four avatar colours, so from the fifth player on, colours repeat. The initial and the name tell players apart.
 - The phone reveal fits a 375×667 screen with three players only when the question, the banner and every option take one line each. Each extra line pushes the last score row further below the fold.
 - From 9 players the strip takes two rows at 375 px. With a full room the sidebar is taller than an 800 px window, so the page scrolls.
+- Long names end in "…" in the lists. In the sidebar during a reveal, the host's row with "+803" and "2609" leaves the name about 50 px, so most names show their first four or five letters. The phone reveal leaves about 145 px.
 
 Limits of seats today ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)):
 
