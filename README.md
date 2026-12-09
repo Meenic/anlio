@@ -1,6 +1,6 @@
 # Anlio
 
-A free trivia game you play live with friends in the browser.
+A free trivia game you play live with friends in the browser. It's live at https://anlio.meenic.workers.dev.
 
 A whole game works today, with 500 questions from Open Trivia DB. See the [roadmap](docs/ROADMAP.md) for what comes next.
 

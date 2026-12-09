@@ -234,7 +234,7 @@ gh run list --limit 5
 
 ## Deploying
 
-Only the owner deploys ([D16](DECISIONS.md#d16-the-owner-deploys)). Anlio goes to `https://anlio.<subdomain>.workers.dev`, where `<subdomain>` is the Cloudflare account's workers.dev subdomain ([D40](DECISIONS.md#d40-anlio-runs-on-workersdev)). The dashboard shows it, and can change it, under Workers & Pages. It hasn't been deployed yet; that is milestone 5.
+Only the owner deploys ([D16](DECISIONS.md#d16-the-owner-deploys)). Anlio is live at https://anlio.meenic.workers.dev, deployed on 2026-12-09. The address is `https://anlio.<subdomain>.workers.dev`, where `<subdomain>` is the Cloudflare account's workers.dev subdomain, `meenic` here ([D40](DECISIONS.md#d40-anlio-runs-on-workersdev)). The dashboard shows it, and can change it, under Workers & Pages.
 
 ### Log in once
 
@@ -268,7 +268,29 @@ pnpm deploy
 
 pnpm has a built-in `deploy` command, but for `deploy` a script with the same name wins ([pnpm docs](https://pnpm.io/cli/pm)), so this runs `wrangler deploy` from `package.json`.
 
-The output should show the same upload size and the Room binding as the dry run, and no errors. The first deploy also creates the Room's Durable Object namespace ([Cloudflare docs](https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/)). Then open the workers.dev URL and play a game.
+The first deploy also creates the Room's Durable Object namespace ([Cloudflare docs](https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/)). Its output wasn't kept. A re-deploy of unchanged code on 2026-12-09 printed this, with the build and asset-listing lines left out and with the same upload size and Room binding as the dry run and no errors:
+
+```text
+No updated asset files to upload. Proceeding with deployment...
+Total Upload: 172.04 KiB / gzip: 47.49 KiB
+Worker Startup Time: 5 ms
+Your Worker has access to the following bindings:
+Binding              Resource
+env.Room (Room)      Durable Object
+
+Uploaded anlio (7.78 sec)
+Deployed anlio triggers (1.73 sec)
+  https://anlio.meenic.workers.dev
+Current Version ID: 2f70ae5a-5034-45ab-af32-a4543aa520a1
+```
+
+Then open the workers.dev URL and play a game.
+
+To read past deploys, list the Worker's 10 most recent deployments with their versions and times (needs the login above):
+
+```sh
+pnpm exec wrangler deployments list
+```
 
 - The Room is declared in `exports`, not `migrations`. The two can't be mixed, and once a deploy has used `exports`, later deploys must keep using it.
 - workers.dev runs Browser Integrity Check on every request, and it can't be turned off there ([workers.dev docs](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)). Browsers pass. A script that opens raw WebSockets with a library's default user agent can get error 1010.

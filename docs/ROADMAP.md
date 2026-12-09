@@ -41,11 +41,12 @@ Decided before milestone 2: hand-written questions until milestone 3 ([D19](DECI
 
 ## Milestone 5: Ship
 
-- [ ] The owner deploys with `pnpm deploy` and tests with friends on phones and desktops, following [Deploying](DEVELOPMENT.md#deploying). 2026-12-09: checks and a dry run pass; the steps and the test plan are written, on workers.dev ([D40](DECISIONS.md#d40-anlio-runs-on-workersdev)).
+- [x] The owner deploys with `pnpm deploy` and tests with friends on phones and desktops, following [Deploying](DEVELOPMENT.md#deploying). 2026-12-09: checks and a dry run pass; the steps and the test plan are written, on workers.dev ([D40](DECISIONS.md#d40-anlio-runs-on-workersdev)). Deployed and tested with friends the same day; the owner reports everything runs smoothly apart from the list below. Nobody used an iPhone or switched apps mid-game, so those checks below stay open.
+- [ ] The players list overflows its card with four-digit scores. In the reveal's list a score like 2609 touches the card's right edge, and the "you" row's highlight runs past it. Seen in the friends test on 2026-12-09; the window width wasn't noted. The likely cause is the list's `grid` column growing with its widest row in [`PlayerList.tsx`](../src/client/ui/PlayerList.tsx); not reproduced yet.
 
 Only a real deploy can show these. Each gets its answer in the docs, or a fix as its own item:
 
-- [ ] Write down what `pnpm deploy` prints on the first deploy and the live URL in [Deploying](DEVELOPMENT.md#deploying), and put the URL in the README.
+- [x] Write down what `pnpm deploy` prints and the live URL in [Deploying](DEVELOPMENT.md#deploying), and put the URL in the README. 2026-12-09: the first deploy's output was lost, so the page shows a re-deploy's.
 - [ ] iPhone silent switch: whether the sounds play with it on and off, and whether music from another app keeps playing. A dated note on [D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted).
 - [ ] Phones on mobile data, and a phone that switches apps or locks mid-game: does it get back to its seat in time to answer.
 - [ ] A deploy during a game: do the players reconnect, and does the game carry on.
@@ -61,5 +62,7 @@ Sounds, then animations.
 
 ## Later
 
+- 2026-12-09: Friends found the questions too hard. The owner's idea is more categories, and categories inside categories. Another option is a difficulty setting: every question has a `difficulty` (160 easy, 228 medium, 112 hard of the 500). The owner picks.
+- 2026-12-09: A chat with only preset phrases and a fixed set of emojis, from the friends test.
 - 2026-12-08: Switch to pull requests with required CI once someone else contributes or deploys run from `main`. Until then, commits go straight to `main` ([D14](DECISIONS.md#d14-commit-straight-to-main)).
 - 2026-12-08: Tests that run the Room Durable Object, once a bug gets past the unit tests ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
