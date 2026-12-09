@@ -36,6 +36,14 @@ export function CrossIcon() {
   );
 }
 
+export function ChevronDownIcon({ size }: IconProps) {
+  return (
+    <Icon size={size}>
+      <path d="M6 9l6 6 6-6" />
+    </Icon>
+  );
+}
+
 export function ClockIcon() {
   return (
     <Icon>

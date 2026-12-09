@@ -6,6 +6,7 @@ import {
   type Settings,
   TIME_LIMITS_MS,
 } from "../../../shared/protocol";
+import { ChevronDownIcon } from "../../ui/icons";
 
 type Props = { settings: Settings; onChange: (settings: Settings) => void };
 
@@ -70,10 +71,15 @@ function Select({ label, ...props }: SelectProps) {
   return (
     <label className="grid gap-1.5 text-sm font-semibold text-muted">
       {label}
-      <select
-        className="rounded-2xl border-2 border-transparent bg-mist px-4 py-3 text-lg font-medium text-ink outline-none focus:border-sky"
-        {...props}
-      />
+      <span className="grid">
+        <select
+          className="col-start-1 row-start-1 cursor-pointer appearance-none rounded-2xl border-2 border-transparent bg-mist py-3 pr-12 pl-4 text-lg font-medium text-ink outline-none focus:border-sky"
+          {...props}
+        />
+        <span className="pointer-events-none col-start-1 row-start-1 mr-4 self-center justify-self-end">
+          <ChevronDownIcon size="size-5" />
+        </span>
+      </span>
     </label>
   );
 }
