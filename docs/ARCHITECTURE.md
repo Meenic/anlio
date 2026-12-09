@@ -78,7 +78,7 @@ Milestone 4 adds a players sidebar on wide screens: avatars that keep their colo
 
 ## Questions
 
-Built: 30 hand-written questions in `data/questions.json`, in the shape the fetch script will write ([D19](DECISIONS.md#d19-hand-written-questions-until-milestone-3)). Each game picks 10 at random and shuffles each question's options.
+Built: 500 questions from Open Trivia DB in `data/questions.json`, downloaded by `scripts/fetch-questions.ts` ([D33](DECISIONS.md#d33-the-question-script-runs-on-node-and-asks-for-base64)). Each game picks 10 at random and shuffles each question's options.
 
 One entry in `data/questions.json`:
 
@@ -92,7 +92,7 @@ One entry in `data/questions.json`:
 }
 ```
 
-Milestone 3. `scripts/fetch-questions.ts` downloads a few hundred multiple-choice questions from Open Trivia DB once, with a session token so none repeat. It waits at least 5 seconds between requests, decodes HTML entities and saves `data/questions.json`. The Worker bundles that file, so the game never calls Open Trivia DB while running. The footer shows "Questions from Open Trivia DB, CC BY-SA 4.0", and the question file stays under that licence.
+`scripts/fetch-questions.ts` downloads multiple-choice questions from Open Trivia DB once, with a session token so none repeat. It waits at least 5 seconds between requests, asks for base64 text and decodes it, keeps only questions with 1 correct and 3 incorrect answers, and replaces `data/questions.json`. Built. The Worker bundles that file, so the game never calls Open Trivia DB while running. Milestone 3: the footer shows "Questions from Open Trivia DB, CC BY-SA 4.0", and the question file stays under that licence.
 
 ## Limits we design around
 

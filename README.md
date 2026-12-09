@@ -2,7 +2,7 @@
 
 A free trivia game you play live with friends in the browser.
 
-A whole game works today, with 30 hand-written questions for now. See the [roadmap](docs/ROADMAP.md) for what comes next.
+A whole game works today, with 500 questions from Open Trivia DB. See the [roadmap](docs/ROADMAP.md) for what comes next.
 
 ## Run it locally
 

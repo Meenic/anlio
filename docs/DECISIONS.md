@@ -130,6 +130,8 @@ Milestone 2 uses about 30 hand-written questions in `data/questions.json`, in th
 
 2026-12-08: Written: 30 questions across 11 categories, mostly easy. The file is a list of `{ category, difficulty, question, correct, incorrect }`, where `incorrect` holds the 3 wrong answers. Open Trivia DB returns the same data as `correct_answer` and `incorrect_answers`, plus a `type` field, and the category names here are its own. So the fetch script renames two fields, drops `type`, decodes HTML entities and keeps only multiple-choice questions.
 
+2026-12-09: Replaced by 500 downloaded questions. The script decodes base64 instead of HTML entities ([D33](#d33-the-question-script-runs-on-node-and-asks-for-base64)).
+
 ## D20. Players who join mid-game watch
 
 2026-12-08
@@ -223,3 +225,16 @@ Details such as how long an away player stays listed in the lobby are settled wh
 2026-12-08
 
 Today you only see the other players in the lobby, the reveal and the results. From milestone 4, a sidebar on wide screens lists them with their avatar, the host badge, score, a ✓ once they have answered, and an away mark. It takes over the lobby's player list and the reveal's scores there. Phones have no room beside the card, so they get a strip of avatars during the game and keep the lobby list in the card. The share link stays in the lobby card, where people need it. Avatar colours stay with the player instead of following their place in the list. `state` gains who has answered, which revises [D29](#d29-the-server-says-who-is-watching-and-what-each-answer-scored).
+
+## D33. The question script runs on Node and asks for base64
+
+2026-12-09
+
+`scripts/fetch-questions.ts` downloads 500 multiple-choice questions from any category and difficulty and replaces `data/questions.json`. The 30 hand-written questions stay in git history, and every question now comes from one source under one licence. Run it again for a fresh set.
+
+- It runs with `node` directly. Node 26 strips TypeScript types without a flag or a warning, so no runner such as tsx is needed ([Node docs](https://nodejs.org/docs/latest-v26.x/api/typescript.html)). Imports inside `scripts/` carry the `.ts` extension, as Node requires, and `tsconfig.scripts.json` type-checks the folder with `@types/node`. That config uses `bundler` resolution, not the `nodenext` Node suggests: the script imports the `SourceQuestion` type from `game.ts`, whose own imports fail under `nodenext` (no extension, JSON without an import attribute).
+- It asks for `encode=base64`, which encodes every field, and decodes it as UTF-8 with `Buffer`. The default encoding uses HTML entities, which would need a decoding library or a hand-made entity table.
+- It uses a session token, waits 5.5 seconds before each call because the API allows one call per IP every 5 seconds, and retries a rate-limited call 3 times. When the token runs out of questions it keeps what it has ([Open Trivia DB API](https://opentdb.com/api_config.php)).
+- It keeps a question only with 1 correct and 3 incorrect answers, no empty or repeated option, and text not seen before, ignoring case.
+
+The first run gave 500 questions in all 24 categories, about a quarter of them about video games. The host's category setting in milestone 4 is the way to narrow it.

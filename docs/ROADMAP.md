@@ -25,7 +25,7 @@ Decided before milestone 2: hand-written questions until milestone 3 ([D19](DECI
 
 ## Milestone 3: Questions
 
-- [ ] `scripts/fetch-questions.ts`: download a few hundred multiple-choice questions from Open Trivia DB into `data/questions.json`
+- [x] `scripts/fetch-questions.ts`: download a few hundred multiple-choice questions from Open Trivia DB into `data/questions.json`. 500 questions, base64 decoded, run with Node's type stripping ([D33](DECISIONS.md#d33-the-question-script-runs-on-node-and-asks-for-base64)).
 - [ ] Bundle the questions into the Worker and add the credit line to the footer
 
 ## Milestone 4: Polish

@@ -36,16 +36,17 @@ Open http://localhost:8787 in two tabs. Create a room in one, then join it from 
 
 ## Scripts
 
-| Script           | What it does                                                                  |
-| ---------------- | ----------------------------------------------------------------------------- |
-| `pnpm dev`       | Runs `wrangler dev --live-reload` on port 8787                                |
-| `pnpm build`     | Builds the client into `dist/client`                                          |
-| `pnpm typecheck` | Regenerates the Worker types, then type-checks client, Worker and Vite config |
-| `pnpm lint`      | Runs oxlint                                                                   |
-| `pnpm fmt`       | Formats everything with oxfmt                                                 |
-| `pnpm fmt:check` | Checks formatting without writing                                             |
-| `pnpm test`      | Runs the Vitest tests once                                                    |
-| `pnpm deploy`    | Builds and deploys with `wrangler deploy` (the owner runs this)               |
+| Script           | What it does                                                                            |
+| ---------------- | --------------------------------------------------------------------------------------- |
+| `pnpm dev`       | Runs `wrangler dev --live-reload` on port 8787                                          |
+| `pnpm build`     | Builds the client into `dist/client`                                                    |
+| `pnpm typecheck` | Regenerates the Worker types, then type-checks client, Worker, Vite config and scripts  |
+| `pnpm lint`      | Runs oxlint                                                                             |
+| `pnpm fmt`       | Formats everything with oxfmt                                                           |
+| `pnpm fmt:check` | Checks formatting without writing                                                       |
+| `pnpm test`      | Runs the Vitest tests once                                                              |
+| `pnpm questions` | Downloads 500 questions from Open Trivia DB into `data/questions.json` (about a minute) |
+| `pnpm deploy`    | Builds and deploys with `wrangler deploy` (the owner runs this)                         |
 
 ## How dev works
 
@@ -100,8 +101,12 @@ src/server/
   *.test.ts             Vitest tests for the file of the same name
 src/shared/
   protocol.ts           message types and constants for both sides
+scripts/
+  fetch-questions.ts    downloads the questions (pnpm questions)
+  opentdb.ts            decodes and filters Open Trivia DB results
+  opentdb.test.ts       its Vitest tests
 data/
-  questions.json        the question set
+  questions.json        the question set, from Open Trivia DB under CC BY-SA 4.0
 wrangler.jsonc          Worker, static files, Durable Object and build settings
 .github/workflows/      CI
 docs/                   these docs
@@ -153,7 +158,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring, the answer rules, message validation and nickname cleaning. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring, the answer rules, message validation, nickname cleaning, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 
