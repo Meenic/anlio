@@ -13,7 +13,28 @@ export type SourceQuestion = {
 // A question as the room asks it: options shuffled, `correct` is an index into them.
 export type GameQuestion = { text: string; options: string[]; correct: number };
 
+// The running game, as the room stores it.
+export type Game = {
+  phase: "question" | "reveal" | "results";
+  questions: GameQuestion[];
+  index: number;
+  // The current question's deadline, in ms since the epoch.
+  deadline: number;
+  // When the current phase ends; the alarm is set for it.
+  endsAt: number;
+  // Players at start, in join order. Only they answer (D20), and leavers stay.
+  players: PlayerScore[];
+  // Answers to the current question, with the server time each arrived.
+  answers: { id: string; choice: number; at: number }[];
+};
+
 export const QUESTIONS: readonly SourceQuestion[] = questions;
+
+// One answer per player per question, before the deadline, from players in the game.
+export function canAnswer(game: Game, id: string, index: number, now: number): boolean {
+  if (game.phase !== "question" || index !== game.index || now > game.deadline) return false;
+  return game.players.some((p) => p.id === id) && !game.answers.some((a) => a.id === id);
+}
 
 // `count` random questions, each with its options in random order.
 export function pickQuestions(source: readonly SourceQuestion[], count: number): GameQuestion[] {

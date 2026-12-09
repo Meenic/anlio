@@ -1,10 +1,6 @@
 import { type Connection, Server, type WSMessage } from "partyserver";
 import {
-  type ClientMessage,
-  NAME_MAX_LENGTH,
-  OPTION_COUNT,
   type Player,
-  type PlayerScore,
   QUESTION_COUNT,
   QUESTION_TIME_MS,
   type QuestionMessage,
@@ -12,29 +8,15 @@ import {
   type RevealMessage,
   type ServerMessage,
 } from "../shared/protocol";
-import { answerPoints, type GameQuestion, pickQuestions, QUESTIONS, sortScores } from "./game";
+import { answerPoints, canAnswer, type Game, pickQuestions, QUESTIONS, sortScores } from "./game";
+import { cleanName, parseClientMessage } from "./messages";
 
 // Stored on the WebSocket attachment, so it survives hibernation.
 type PlayerState = { name: string; joinedAt: number };
 
-// The running game, stored under GAME_KEY. No game means the room is in the lobby.
-type Game = {
-  phase: "question" | "reveal" | "results";
-  questions: GameQuestion[];
-  index: number;
-  // The current question's deadline, in ms since the epoch.
-  deadline: number;
-  // When the current phase ends; the alarm is set for it.
-  endsAt: number;
-  // Players at start, in join order. Only they answer (D20), and leavers stay.
-  players: PlayerScore[];
-  // Answers to the current question, with the server time each arrived.
-  answers: { id: string; choice: number; at: number }[];
-};
-
+// The running game is stored under GAME_KEY. No game means the room is in the lobby.
 const GAME_KEY = "game";
 const REVEAL_TIME_MS = 4_000;
-const MAX_MESSAGE_LENGTH = 1024;
 
 export class Room extends Server {
   static options = { hibernate: true };
@@ -166,12 +148,10 @@ export class Room extends Server {
     if (phase !== "results") await this.ctx.storage.setAlarm(game.endsAt);
   }
 
-  // One answer per player per question, before the deadline, from players in the game.
   private async answer(id: string, index: number, choice: number) {
     const game = this.game;
     const now = Date.now();
-    if (game?.phase !== "question" || index !== game.index || now > game.deadline) return;
-    if (!game.players.some((p) => p.id === id) || game.answers.some((a) => a.id === id)) return;
+    if (!game || !canAnswer(game, id, index, now)) return;
     game.answers.push({ id, choice, at: now });
     if (this.everyoneAnswered(game)) {
       await this.reveal(game);
@@ -283,47 +263,4 @@ function pointsByPlayer(game: Game): Record<string, number> {
 
 function resultsMessage(game: Game): ResultsMessage {
   return { type: "results", finalScores: sortScores(game.players) };
-}
-
-// Checks type and shape, and keeps only the known fields.
-function parseClientMessage(raw: WSMessage): ClientMessage | null {
-  if (typeof raw !== "string" || raw.length > MAX_MESSAGE_LENGTH) return null;
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return null;
-  }
-  if (typeof data !== "object" || data === null) return null;
-  const msg = data as Record<string, unknown>;
-  switch (msg.type) {
-    case "join":
-      return typeof msg.name === "string" ? { type: "join", name: msg.name } : null;
-    case "start":
-      return { type: "start" };
-    case "answer": {
-      const { questionIndex, choice } = msg;
-      if (!isIntInRange(questionIndex, 0, Number.MAX_SAFE_INTEGER)) return null;
-      if (!isIntInRange(choice, 0, OPTION_COUNT - 1)) return null;
-      return { type: "answer", questionIndex, choice };
-    }
-    case "playAgain":
-      return { type: "playAgain" };
-    default:
-      return null;
-  }
-}
-
-function isIntInRange(value: unknown, min: number, max: number): value is number {
-  return Number.isInteger(value) && (value as number) >= min && (value as number) <= max;
-}
-
-function cleanName(raw: string): string {
-  return raw
-    .replace(/<[^>]*>/g, "") // tags
-    .replace(/[<>\p{Cc}]/gu, "") // stray brackets, control chars
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, NAME_MAX_LENGTH)
-    .trim();
 }

@@ -100,6 +100,8 @@ The owner approves each commit, then it goes straight to `main`. Local branches 
 
 Milestone 2 adds Vitest for pure logic: scoring, message validation and nickname cleaning. Tests that run the Room Durable Object come later, when something breaks that unit tests can't catch.
 
+2026-12-09: Built with plain Vitest in Node, not Cloudflare's `@cloudflare/vitest-plugin`. The tested code uses no Workers API, so Node runs it as is, with one package and no `workerd` start-up. The plugin comes with the Room tests. Test files sit next to the code they test (`game.test.ts`), so `tsconfig.worker.json` type-checks them, and CI runs `pnpm test` as one more step in its job.
+
 ## D16. The owner deploys
 
 2026-12-08

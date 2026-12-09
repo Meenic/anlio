@@ -44,6 +44,7 @@ Open http://localhost:8787 in two tabs. Create a room in one, then join it from 
 | `pnpm lint`      | Runs oxlint                                                                   |
 | `pnpm fmt`       | Formats everything with oxfmt                                                 |
 | `pnpm fmt:check` | Checks formatting without writing                                             |
+| `pnpm test`      | Runs the Vitest tests once                                                    |
 | `pnpm deploy`    | Builds and deploys with `wrangler deploy` (the owner runs this)               |
 
 ## How dev works
@@ -64,7 +65,7 @@ Rooms hibernate locally too. A room that sits idle for a while mid-question leav
 - An answer is stored with `Date.now()` from when the message arrived. Points are added at the reveal.
 - `playAgain` deletes the key. When the last connection closes, `deleteAll()` clears storage and the alarm.
 
-[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking and shuffling questions, points for an answer, and sorting scores.
+[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking and shuffling questions, whether an answer counts, points for an answer, and sorting scores. [messages.ts](../src/server/messages.ts) checks incoming messages and cleans nicknames. Both have tests next to them.
 
 ## How the client follows the game
 
@@ -94,7 +95,9 @@ src/client/             React app
 src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
-  game.ts               question picking, points and score order
+  game.ts               question picking, answer rules, points and score order
+  messages.ts           message validation and nickname cleaning
+  *.test.ts             Vitest tests for the file of the same name
 src/shared/
   protocol.ts           message types and constants for both sides
 data/
@@ -107,7 +110,8 @@ docs/                   these docs
 ### Where does a new file go?
 
 - Code used by both the client and the server, such as message types and limits: `src/shared/`.
-- Game rules and room state: `src/server/`. Keep `index.ts` to routing.
+- Game rules and room state: `src/server/`. Keep `index.ts` to routing. A rule that needs no storage or sockets goes in a plain function outside `room.ts`, so it can be tested.
+- A test: next to the file it tests, named after it, for example `game.test.ts`.
 - A new screen: its own folder in `src/client/screens/`, for example `screens/Question/Question.tsx`. It gets its data as props; `Room.tsx` decides when it shows.
 - A piece used by more than one screen, such as a button: `src/client/ui/`. A piece only one screen uses stays in that screen's folder.
 - Talking to the room: `src/client/useRoom.ts`. Screens never touch the socket.
@@ -145,6 +149,12 @@ pnpm fmt:check
 pnpm build
 ```
 
+```sh
+pnpm test
+```
+
+The tests cover scoring, the answer rules, message validation and nickname cleaning. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 
 ```sh
@@ -157,11 +167,9 @@ Then try it the way a player would: `pnpm dev`, at least two tabs in the same ro
 
 For a change to the game loop or the game screens, play a whole game in at least two tabs, through the results and Play again. Answer from one tab only, let a question time out, and reload a player mid-question: it should come back watching, with its old entry marked "(left)" in the scores.
 
-There are no automated tests yet. Vitest arrives in milestone 2 for scoring, the answer rules, message validation and nickname cleaning ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
-
 ## CI
 
-[`.github/workflows/ci.yaml`](../.github/workflows/ci.yaml) runs on every push to `main`. It installs pnpm and Node 26 with `pnpm/setup`, installs dependencies from the lockfile, then runs `pnpm typecheck`, `pnpm lint`, `pnpm fmt:check` and `pnpm build`. It needs no Cloudflare login and no secrets.
+[`.github/workflows/ci.yaml`](../.github/workflows/ci.yaml) runs on every push to `main`. It installs pnpm and Node 26 with `pnpm/setup`, installs dependencies from the lockfile, then runs `pnpm typecheck`, `pnpm lint`, `pnpm fmt:check`, `pnpm build` and `pnpm test`. It needs no Cloudflare login and no secrets.
 
 A failed run shows a red cross next to the commit on GitHub. It doesn't block anything: there is no branch protection ([D14](DECISIONS.md#d14-commit-straight-to-main)). Fix it in the next commit.
 

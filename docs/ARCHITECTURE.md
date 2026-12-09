@@ -31,7 +31,7 @@ Built.
 
 A correct answer scores 500 plus a speed bonus of up to 500: `500 + 500 × (time left ÷ time limit)`, rounded, using the time the server received the answer. A wrong or missing answer scores 0. Each player gets one answer per question, and answers after the deadline are ignored. Players who leave keep their score on the scoreboard ([D26](DECISIONS.md#d26-players-who-leave-keep-their-score)).
 
-Built. Vitest tests for it come next in milestone 2.
+Built, with Vitest tests ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
 
 ### State and timers
 

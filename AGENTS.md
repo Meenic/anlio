@@ -32,7 +32,7 @@ A free browser trivia game for friends, in the spirit of bloob.io's trivia. It r
 
 ## Checking a change
 
-`pnpm typecheck`, `pnpm lint`, `pnpm fmt:check` and `pnpm build`, then `pnpm dev` with at least two tabs in one room, at phone (375 px) and desktop widths. Details are in [DEVELOPMENT.md](docs/DEVELOPMENT.md#checking-a-change).
+`pnpm typecheck`, `pnpm lint`, `pnpm fmt:check`, `pnpm build` and `pnpm test`, then `pnpm dev` with at least two tabs in one room, at phone (375 px) and desktop widths. Details are in [DEVELOPMENT.md](docs/DEVELOPMENT.md#checking-a-change).
 
 ## Git
 
