@@ -30,7 +30,7 @@ export function Avatar({ name, colour, small, hollow, self, answered }: Props) {
     >
       {name.slice(0, 1).toUpperCase()}
       {answered && (
-        <span className="absolute -right-1 -bottom-1 grid size-4 place-items-center rounded-full bg-mint-edge text-white ring-2 ring-night">
+        <span className="absolute -right-1 -bottom-1 grid size-4 place-items-center rounded-full bg-mint-edge text-white ring-2 ring-night motion-safe:animate-grow">
           <CheckIcon size="size-3" />
         </span>
       )}

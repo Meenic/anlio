@@ -49,7 +49,7 @@ export function Lobby({
       {error && <p className="mt-3 text-danger">{error}</p>}
 
       {joined && (
-        <>
+        <div className="motion-safe:animate-enter">
           {/* In the sidebar from md. */}
           <div className="mt-6 md:hidden">
             <PlayerList players={players} selfId={selfId} />
@@ -72,7 +72,7 @@ export function Lobby({
               )
             )}
           </div>
-        </>
+        </div>
       )}
     </Card>
   );

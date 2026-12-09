@@ -326,3 +326,25 @@ After Create, the lobby showed only the title and the link until the server's fi
 - The server sends `welcome` and then `state` for a join, so a settings change held until `welcome` reaches it after that `state`. The picker shows the default again until the server's reply, like the crossed `state` in [D35](#d35-the-hosts-settings-live-in-the-lobby).
 - A name made only of markup, such as `<b></b>`, cleans to nothing. The server answers "Pick a nickname" and sends no `welcome`, so the stand-in lobby stays with that error and Start does nothing. Before, the lobby stayed empty with the same error.
 - Joiners don't know the phase before `state`: a reload mid-game is in a question, not the lobby. So they wait one round trip as before. A short fade from the Animations item can soften that.
+
+2026-12-09: The joiner's lobby now fades in its list, settings and Start when `state` arrives ([D38](#d38-short-css-animations-when-something-appears)). On desktop the sidebar still appears beside the card at the same moment and pushes it left.
+
+## D38. Short CSS animations when something appears
+
+2026-12-09
+
+Every change of state was a jump, so a new question or a reveal was easy to miss. Now the moments that matter move, using CSS keyframe animations that play when an element appears:
+
+- Screen changes: the card's contents fade in and rise 4 px over 200 ms. The white card stays still, so a reveal every few seconds doesn't flash. Each screen draws its own `Card`, so a new phase mounts it fresh and the fade plays with no extra code. A joiner's lobby fades in the player list, settings and Start when `state` arrives, which softens the round trip in [D37](#d37-the-rooms-creator-sees-their-lobby-before-the-server-answers).
+- The reveal: the banner scales in from 90% with the spring easing, and the right answer grows to 104% and back once.
+- Scores: in the reveal, the "+N" and the new score of each player who scored pop in. This follows the points scored, not a change seen between renders, because game screens remount the sidebar every phase.
+- The lobby's list fades in new rows. Only the lobby: in the game the list remounts every phase, and every row would fade in again.
+- The ✓ for an answer grows in, in the sidebar and on the strip.
+- The timer bar turns `danger` for the last 5 seconds. It's a colour change, not motion, so it stays with reduced motion.
+
+These stay instant: rows changing order in the sidebar, the away mark, players leaving, the title, the results rows and a wrong pick. Reordering needs each row's old position and leaving needs the old element kept on screen, which takes JavaScript or React's `<ViewTransition>`.
+
+- `<ViewTransition>` is stable from React 19.3 ([release post](https://react.dev/blog/2026/09/09/react-19-3)), but it animates only updates inside a Transition, Suspense or `useDeferredValue` ([React docs](https://react.dev/reference/react/ViewTransition)). Every update here comes from the socket, so `useRoom` would have to wrap them all in `startTransition`, which marks them as not urgent, in a timed game. It can come later for the sidebar's reordering alone.
+- Only transforms and opacity move, so the animations never shift the layout. The longest animation is 300 ms, half the button's 600 ms settle ([D13](#d13-tailwind-css-without-a-component-library)).
+- Each animation is an `--animate-*` token in `@theme` with its keyframes, duration and easing, reusing `ease-settle` and `ease-spring`. The durations live in those tokens: every motion here is a keyframe animation, not a transition. Tailwind's docs list no theme namespace for `duration-*` ([Tailwind docs](https://tailwindcss.com/docs/transition-duration)), though the 4.3.5 source reads `--transition-duration-*` tokens, if a transition ever needs one.
+- Every animation class has `motion-safe:`, so with reduced motion things appear without moving, as the buttons already do.

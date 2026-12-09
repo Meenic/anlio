@@ -35,8 +35,8 @@ Decided before milestone 2: hand-written questions until milestone 3 ([D19](DECI
 - [x] Room layout: a players sidebar on desktop and a strip of avatars on phones, with scores, who has answered and who is away. Avatar colours stay with the player ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)). The sidebar shows from 768 px in the lobby, questions and reveals; the strip shows above the title on phones during the game. `state` gained `answered`, `score` and `colour` per player, with no new storage writes.
 - [x] Host settings: question count, time per question, category. The host picks 5 to 20 questions, 10 to 30 seconds and "any" or one of seven category groups in the lobby, and everyone sees them change. They come in their own `settings` message instead of `start` and stay for Play again ([D35](DECISIONS.md#d35-the-hosts-settings-live-in-the-lobby)). One row written per change.
 - [x] Instant lobby for the room's creator: Create draws the full lobby straight away instead of growing it when the server answers ([D37](DECISIONS.md#d37-the-rooms-creator-sees-their-lobby-before-the-server-answers)). Joiners still wait one round trip.
-- [ ] Phone layout pass on real devices
-- [ ] Animations
+- [ ] Phone layout pass on real devices. 2026-12-09: on hold until the owner says otherwise; sessions skip it.
+- [x] Animations: CSS keyframes when something appears: screen changes, the reveal's banner and right answer, points scored, lobby joins and answer ✓ marks, all skipped with reduced motion. The timer bar turns red for the last 5 seconds. Reordering and leaving stay instant ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)).
 - [ ] Sounds
 
 ## Milestone 5: Ship

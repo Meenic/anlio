@@ -41,7 +41,7 @@ export function Reveal({ question, reveal, players, selfId, watching, strip, sid
 
       {!watching && (
         <div
-          className={`${banner.look} mt-3 flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xl font-bold text-white`}
+          className={`${banner.look} mt-3 flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xl font-bold text-white motion-safe:animate-pop`}
         >
           {banner.icon}
           <span className="min-w-0 text-center">{banner.text}</span>

@@ -19,7 +19,10 @@ export function Card({ title, strip, sidebar, children }: Props) {
       <div className="mx-auto w-full max-w-97 md:mx-0">
         {strip && <div className="mb-3 md:hidden">{strip}</div>}
         <h1 className="mb-6 text-center text-4xl font-bold text-white">{title}</h1>
-        <main className="rounded-3xl bg-white p-6">{children}</main>
+        {/* Each screen mounts its own Card, so the contents fade in on every screen change. */}
+        <main className="rounded-3xl bg-white p-6">
+          <div className="motion-safe:animate-enter">{children}</div>
+        </main>
         <footer className="mt-6 text-center text-xs text-mist">
           Questions from{" "}
           <a className="underline" href="https://opentdb.com/" target="_blank" rel="noreferrer">

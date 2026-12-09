@@ -19,6 +19,7 @@ type Props = {
 export function AnswerTile({ index, mark, plain, compact, children }: Props) {
   let look = plain ? "bg-mist" : BACKGROUNDS[index];
   if (mark === "wrong") look = "bg-mist ring-2 ring-danger ring-inset";
+  if (mark === "right") look += " motion-safe:animate-bump";
   return (
     <div
       className={`${look} ${compact ? "py-2" : "py-3"} flex items-center gap-2 rounded-2xl px-4 text-center text-lg font-bold text-ink`}

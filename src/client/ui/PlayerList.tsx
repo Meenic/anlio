@@ -26,10 +26,11 @@ export function PlayerList({ players, selfId, scores, points }: Props) {
             p.watching && "watching",
           ].filter(Boolean);
           const gained = points?.[p.id] ?? 0;
+          // Rows fade in only in the lobby: game screens remount the list every phase.
           return (
             <li
               key={p.id}
-              className={`flex items-center gap-3 rounded-2xl px-2 py-1.5 ${p.id === selfId ? "bg-mist" : ""}`}
+              className={`flex items-center gap-3 rounded-2xl px-2 py-1.5 ${p.id === selfId ? "bg-mist" : ""} ${scores ? "" : "motion-safe:animate-enter"}`}
             >
               <Avatar name={p.name} colour={p.colour} />
               <div className="min-w-0 flex-1">
@@ -46,15 +47,23 @@ export function PlayerList({ players, selfId, scores, points }: Props) {
                 )}
               </div>
               {scores && p.answered && (
-                <span className="flex text-mint-edge">
+                <span className="flex text-mint-edge motion-safe:animate-grow">
                   <CheckIcon />
                   <span className="sr-only">answered</span>
                 </span>
               )}
               {scores && gained > 0 && (
-                <span className="text-sm font-semibold text-muted">+{gained}</span>
+                <span className="text-sm font-semibold text-muted motion-safe:animate-pop">
+                  +{gained}
+                </span>
               )}
-              {scores && !p.watching && <span className="font-bold tabular-nums">{p.score}</span>}
+              {scores && !p.watching && (
+                <span
+                  className={`font-bold tabular-nums ${gained > 0 ? "motion-safe:animate-pop" : ""}`}
+                >
+                  {p.score}
+                </span>
+              )}
             </li>
           );
         })}

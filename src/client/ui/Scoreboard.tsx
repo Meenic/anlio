@@ -30,8 +30,16 @@ export function Scoreboard({ scores, players, selfId, points }: Props) {
               {p.id === selfId && <span className="text-muted"> (you)</span>}
               {!present.has(p.id) && <span className="text-muted"> (away)</span>}
             </span>
-            {gained > 0 && <span className="text-sm font-semibold text-muted">+{gained}</span>}
-            <span className="font-bold tabular-nums">{p.score}</span>
+            {gained > 0 && (
+              <span className="text-sm font-semibold text-muted motion-safe:animate-pop">
+                +{gained}
+              </span>
+            )}
+            <span
+              className={`font-bold tabular-nums ${gained > 0 ? "motion-safe:animate-pop" : ""}`}
+            >
+              {p.score}
+            </span>
           </li>
         );
       })}

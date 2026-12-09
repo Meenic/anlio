@@ -19,6 +19,8 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - The host starts a game from the lobby, even alone. Everyone else sees who will start it.
 - In the lobby the host picks the number of questions (5, 10, 15 or 20), the seconds per question (10, 15, 20 or 30) and the category: any, or one of seven groups such as video games or geography. Everyone else sees a line like "10 questions · 15 s each · Any category" change as the host picks. The settings stay for Play again and when the host role moves on, and go back to 10, 15 and any when an empty room clears.
 - A game is the host's number of questions and seconds each: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
+- The timer bar turns red for the last 5 seconds.
+- Short animations show what changed ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)). Each screen's contents fade in, the reveal's banner pops in and the right answer bumps once, the "+N" and new score of each player who scored pop in, new players fade into the lobby list, and the ✓ for an answer grows in. Players changing places in the sidebar and players leaving still jump. With reduced motion none of these play.
 - A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores (in the sidebar on wide screens).
 - The results show the final scores, including players who left. The host's Play again takes everyone back to the lobby.
 - Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
@@ -112,6 +114,7 @@ The game itself:
 - Answering locks the buttons straight away. The server can still ignore the answer, for example when it arrives after the deadline; the reveal shows what the server counted.
 - A player marked `watching` in `state` gets the options as flat tiles instead of buttons, and no result banner or ✗ in the reveal.
 - `Room.tsx` builds the players sidebar (`PlayerList`) and the phone strip (`PlayerStrip`) from `state` and hands them to the screens, which pass them to `Card`. `Card` shows the strip above the title below `md` and the sidebar beside the card from `md`. The lobby card reuses `PlayerList` on phones.
+- Each screen draws its own `Card`, so a phase change mounts a new card, sidebar and strip. The animations play on mount, which makes the card's fade free, but also means anything that animates on mount in the sidebar plays again every phase. So `PlayerList` fades rows in only in the lobby, and score pops follow `pointsByPlayer` ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)).
 
 ## Project layout
 
@@ -170,6 +173,7 @@ docs/                   these docs
 - LF line endings, set by `.gitattributes`.
 - Style with Tailwind classes and the tokens from `@theme` (`bg-night`, `text-pop`), not new CSS files. oxfmt sorts the classes.
 - Colours come only from the tokens in `@theme`. Tailwind's default palette is off (`--color-*: initial`), so a class like `bg-red-500` produces no CSS at all. A see-through colour gets its own token with the alpha built in, such as `shadow`, instead of an opacity modifier like `/25`. `transparent` and `current` still work ([D13](DECISIONS.md#d13-tailwind-css-without-a-component-library)).
+- Motion is an `--animate-*` token in `@theme`, used as `motion-safe:animate-*` so reduced-motion settings skip it. Move only transforms and opacity, and stay under the button's 600 ms ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)).
 - oxfmt decides formatting, and oxlint uses create-vite's React rules. With the recommended VS Code extension, files format on save.
 
 ## Checking a change
