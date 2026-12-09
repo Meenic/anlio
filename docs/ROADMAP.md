@@ -32,7 +32,7 @@ Decided before milestone 2: hand-written questions until milestone 3 ([D19](DECI
 
 - [x] Players keep their seat: a secret token per tab and a public id from the server. Reloads and dropped connections keep the name, score and host role. A dropped player stays, marked away, until the game ends, and a closed tab can come back from the same browser. An empty room waits about 2 minutes before clearing. This closes the hole where anyone can use another player's id, so it lands before milestone 5 ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)). About 15 more rows written per 12-player game.
 - [x] Room limits: at most 12 players, with a "room is full" message, and repeated names get a number ("Ana 2") ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)). Away seats and watchers count; a full room closes a new joiner with 4002 and still lets seated players back.
-- [ ] Room layout: a players sidebar on desktop and a strip of avatars on phones, with scores, who has answered and who is away. Avatar colours stay with the player ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
+- [x] Room layout: a players sidebar on desktop and a strip of avatars on phones, with scores, who has answered and who is away. Avatar colours stay with the player ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)). The sidebar shows from 768 px in the lobby, questions and reveals; the strip shows above the title on phones during the game. `state` gained `answered`, `score` and `colour` per player, with no new storage writes.
 - [ ] Host settings: question count, time per question, category
 - [ ] Phone layout pass on real devices
 - [ ] Animations

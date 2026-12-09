@@ -1,6 +1,8 @@
+import type { ReactNode } from "react";
 import type { Player } from "../../../shared/protocol";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
+import { PlayerList } from "../../ui/PlayerList";
 
 type Props = {
   room: string;
@@ -9,19 +11,17 @@ type Props = {
   error: string | null;
   selfId: string;
   onStart: () => void;
+  sidebar: ReactNode;
 };
 
-// By position in the list, so the first four players never share a colour.
-const AVATAR_COLOURS = ["bg-pop", "bg-sun", "bg-mint", "bg-sky"];
-
-export function Lobby({ room, connected, players, error, selfId, onStart }: Props) {
+export function Lobby({ room, connected, players, error, selfId, onStart, sidebar }: Props) {
   const shareLink = `${window.location.origin}/${room}`;
   // The server's list always includes this player, so empty means it hasn't arrived yet.
   const joined = players.length > 0;
   const host = players.find((p) => p.isHost);
 
   return (
-    <Card title={`Room ${room}`}>
+    <Card title={`Room ${room}`} sidebar={sidebar}>
       <p className="text-sm font-semibold text-muted">Share this link</p>
       <a
         href={shareLink}
@@ -34,26 +34,10 @@ export function Lobby({ room, connected, players, error, selfId, onStart }: Prop
 
       {joined && (
         <>
-          <h2 className="mt-6 mb-3 text-lg font-bold">Players ({players.length})</h2>
-          <ul className="grid gap-3">
-            {players.map((p, i) => (
-              <li key={p.id} className="flex items-center gap-3">
-                <span
-                  className={`${AVATAR_COLOURS[i % AVATAR_COLOURS.length]} grid size-10 shrink-0 place-items-center rounded-full font-bold text-ink`}
-                >
-                  {p.name.slice(0, 1).toUpperCase()}
-                </span>
-                <span className="min-w-0 flex-1 truncate font-medium">
-                  {p.name}
-                  {p.id === selfId && <span className="text-muted"> (you)</span>}
-                  {p.away && <span className="text-muted"> (away)</span>}
-                </span>
-                {p.isHost && (
-                  <span className="rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold">host</span>
-                )}
-              </li>
-            ))}
-          </ul>
+          {/* In the sidebar from md. */}
+          <div className="mt-6 md:hidden">
+            <PlayerList players={players} selfId={selfId} />
+          </div>
           <div className="mt-6 grid">
             {host?.id === selfId ? (
               <Button onClick={onStart}>Start game</Button>

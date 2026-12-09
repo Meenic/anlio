@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { type Player, QUESTION_COUNT, type RevealMessage } from "../../../shared/protocol";
 import { AnswerTile } from "../../ui/AnswerTile";
 import { Card } from "../../ui/Card";
@@ -11,9 +12,11 @@ type Props = {
   players: Player[];
   selfId: string;
   watching: boolean;
+  strip: ReactNode;
+  sidebar: ReactNode;
 };
 
-export function Reveal({ question, reveal, players, selfId, watching }: Props) {
+export function Reveal({ question, reveal, players, selfId, watching, strip, sidebar }: Props) {
   const choice = reveal.answersByPlayer[selfId];
   const points = reveal.pointsByPlayer[selfId] ?? 0;
 
@@ -29,7 +32,11 @@ export function Reveal({ question, reveal, players, selfId, watching }: Props) {
   }
 
   return (
-    <Card title={`Question ${question.index + 1} of ${QUESTION_COUNT}`}>
+    <Card
+      title={`Question ${question.index + 1} of ${QUESTION_COUNT}`}
+      strip={strip}
+      sidebar={sidebar}
+    >
       <p className="font-semibold text-muted">{question.text}</p>
 
       {!watching && (
@@ -58,13 +65,16 @@ export function Reveal({ question, reveal, players, selfId, watching }: Props) {
         })}
       </div>
 
-      <h2 className="mt-6 mb-2 text-lg font-bold">Scores</h2>
-      <Scoreboard
-        scores={reveal.scores}
-        players={players}
-        selfId={selfId}
-        points={reveal.pointsByPlayer}
-      />
+      {/* In the sidebar from md. */}
+      <div className="md:hidden">
+        <h2 className="mt-6 mb-2 text-lg font-bold">Scores</h2>
+        <Scoreboard
+          scores={reveal.scores}
+          players={players}
+          selfId={selfId}
+          points={reveal.pointsByPlayer}
+        />
+      </div>
     </Card>
   );
 }

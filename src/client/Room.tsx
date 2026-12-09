@@ -4,6 +4,8 @@ import { Question } from "./screens/Question/Question";
 import { Results } from "./screens/Results/Results";
 import { Reveal } from "./screens/Reveal/Reveal";
 import { Card } from "./ui/Card";
+import { PlayerList } from "./ui/PlayerList";
+import { PlayerStrip } from "./ui/PlayerStrip";
 import { useRoom } from "./useRoom";
 
 type Props = { room: string; name: string };
@@ -13,6 +15,16 @@ export function Room({ room, name }: Props) {
   const state = useRoom(room, name);
   const { phase, players, question, reveal, results, selfId } = state;
   const watching = players.find((p) => p.id === selfId)?.watching ?? false;
+  const playing = phase === "question" || phase === "reveal";
+  const sidebar = players.length > 0 && (
+    <PlayerList
+      players={players}
+      selfId={selfId}
+      scores={playing}
+      points={phase === "reveal" ? reveal?.pointsByPlayer : undefined}
+    />
+  );
+  const strip = <PlayerStrip players={players} selfId={selfId} />;
 
   if (state.replaced) {
     return (
@@ -46,6 +58,8 @@ export function Room({ room, name }: Props) {
         choice={state.choice}
         watching={watching}
         onAnswer={state.answer}
+        strip={strip}
+        sidebar={sidebar}
       />
     );
   }
@@ -57,6 +71,8 @@ export function Room({ room, name }: Props) {
         players={players}
         selfId={selfId}
         watching={watching}
+        strip={strip}
+        sidebar={sidebar}
       />
     );
   }
@@ -73,6 +89,7 @@ export function Room({ room, name }: Props) {
       error={state.error}
       selfId={selfId}
       onStart={state.start}
+      sidebar={sidebar}
     />
   );
 }

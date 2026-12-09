@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { MAX_PLAYERS } from "../shared/protocol";
-import { dropAway, hostId, type Seat, takeSeat, uniqueName } from "./players";
+import { AVATAR_COLOURS, MAX_PLAYERS } from "../shared/protocol";
+import { dropAway, freeColour, hostId, type Seat, takeSeat, uniqueName } from "./players";
 
 const A = "a".repeat(32);
 const B = "b".repeat(32);
 const C = "c".repeat(32);
 
-const ana: Seat = { id: "p1", token: A, name: "Ana" };
-const bo: Seat = { id: "p2", token: B, name: "Bo" };
+const ana: Seat = { id: "p1", token: A, name: "Ana", colour: 0 };
+const bo: Seat = { id: "p2", token: B, name: "Bo", colour: 1 };
 
 const newId = () => "new";
 const none = new Set<string>();
@@ -27,13 +27,14 @@ const fullRoom: Seat[] = [
     id: `p${i + 3}`,
     token: (i + 1).toString(16).padStart(32, "0"),
     name: `P${i + 3}`,
+    colour: (i + 2) % AVATAR_COLOURS,
   })),
 ];
 
 describe("takeSeat", () => {
   it("gives a new token a new seat at the end", () => {
     const result = take([ana], { token: B, name: "Bo" }, none, newId);
-    expect(result.seat).toEqual({ id: "new", token: B, name: "Bo" });
+    expect(result.seat).toEqual({ id: "new", token: B, name: "Bo", colour: 1 });
     expect(result.seats).toEqual([ana, result.seat]);
     expect(result.changed).toBe(true);
   });
@@ -52,14 +53,14 @@ describe("takeSeat", () => {
 
   it("renames a seat in place", () => {
     const result = take([ana, bo], { token: A, name: "Anna" }, none, newId);
-    expect(result.seat).toEqual({ id: "p1", token: A, name: "Anna" });
+    expect(result.seat).toEqual({ id: "p1", token: A, name: "Anna", colour: 0 });
     expect(result.seats[0]).toBe(result.seat);
     expect(result.changed).toBe(true);
   });
 
   it("moves an away seat to the new token when resumed", () => {
     const result = take([ana, bo], { token: C, resume: A, name: "Ana" }, none, newId);
-    expect(result.seat).toEqual({ id: "p1", token: C, name: "Ana" });
+    expect(result.seat).toEqual({ id: "p1", token: C, name: "Ana", colour: 0 });
     expect(result.seats).toEqual([result.seat, bo]);
     expect(result.changed).toBe(true);
   });
@@ -100,7 +101,7 @@ describe("takeSeat", () => {
 
   it("lets resume take an away seat in a full room", () => {
     const result = take(fullRoom, { token: C, resume: A, name: "Ana" }, new Set(["p2"]), newId);
-    expect(result.seat).toEqual({ id: "p1", token: C, name: "Ana" });
+    expect(result.seat).toEqual({ id: "p1", token: C, name: "Ana", colour: 0 });
     expect(result.seats).toHaveLength(MAX_PLAYERS);
   });
 
@@ -116,7 +117,7 @@ describe("takeSeat", () => {
   });
 
   it("keeps a numbered name when the seat comes back", () => {
-    const ana2: Seat = { id: "p3", token: C, name: "Ana 2" };
+    const ana2: Seat = { id: "p3", token: C, name: "Ana 2", colour: 2 };
     const result = take([ana, bo, ana2], { token: C, name: "Ana" }, none, newId);
     expect(result.seat).toBe(ana2);
     expect(result.changed).toBe(false);
@@ -124,7 +125,7 @@ describe("takeSeat", () => {
 
   it("numbers a rename that clashes", () => {
     const result = take([ana, bo], { token: B, name: "Ana" }, none, newId);
-    expect(result.seat).toEqual({ id: "p2", token: B, name: "Ana 2" });
+    expect(result.seat).toEqual({ id: "p2", token: B, name: "Ana 2", colour: 1 });
     expect(result.changed).toBe(true);
   });
 });
@@ -198,7 +199,27 @@ describe("hostId", () => {
 
 describe("dropAway", () => {
   it("keeps connected seats in join order", () => {
-    const cy: Seat = { id: "p3", token: C, name: "Cy" };
+    const cy: Seat = { id: "p3", token: C, name: "Cy", colour: 2 };
     expect(dropAway([ana, bo, cy], new Set(["p3", "p1"]))).toEqual([ana, cy]);
+  });
+});
+
+describe("freeColour", () => {
+  it("gives the first four seats four colours", () => {
+    let seats: Seat[] = [];
+    for (const token of [A, B, C, "d".repeat(32)]) {
+      seats = take(seats, { token, name: "Ana" }, none, newId).seats;
+    }
+    expect(seats.map((s) => s.colour)).toEqual([0, 1, 2, 3]);
+  });
+
+  it("reuses a colour freed by a seat that left", () => {
+    const cy: Seat = { id: "p3", token: C, name: "Cy", colour: 2 };
+    expect(freeColour([ana, cy])).toBe(1);
+  });
+
+  it("spreads colours evenly past four seats", () => {
+    expect(freeColour(fullRoom.slice(0, 4))).toBe(0);
+    expect(freeColour(fullRoom.slice(0, 5))).toBe(1);
   });
 });

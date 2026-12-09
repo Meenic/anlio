@@ -195,6 +195,7 @@ export class Room extends Server {
       await this.reveal(game);
     } else {
       this.save(game);
+      this.broadcastState();
     }
   }
 
@@ -243,13 +244,19 @@ export class Room extends Server {
     const connected = this.connectedIds();
     const host = hostId(this.seats, connected);
     const game = this.game;
-    return this.seats.map(({ id, name }) => ({
-      id,
-      name,
-      isHost: id === host,
-      watching: !!game && !game.players.some((g) => g.id === id),
-      away: !connected.has(id),
-    }));
+    return this.seats.map(({ id, name, colour }) => {
+      const inGame = game?.players.find((g) => g.id === id);
+      return {
+        id,
+        name,
+        isHost: id === host,
+        watching: !!game && !inGame,
+        away: !connected.has(id),
+        answered: game?.phase === "question" && game.answers.some((a) => a.id === id),
+        score: inGame?.score ?? 0,
+        colour,
+      };
+    });
   }
 
   private isHost(connection: Connection<PlayerState>): boolean {

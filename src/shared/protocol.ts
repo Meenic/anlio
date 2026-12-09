@@ -3,6 +3,8 @@ export const ROOM_CODE_PATTERN = /^[A-Z]{4,6}$/;
 export const NAME_MAX_LENGTH = 20;
 // Seats in a room, away ones and watchers included.
 export const MAX_PLAYERS = 12;
+// The client maps each colour number to a token.
+export const AVATAR_COLOURS = 4;
 export const OPTION_COUNT = 4;
 export const QUESTION_COUNT = 10;
 export const QUESTION_TIME_MS = 15_000;
@@ -26,6 +28,12 @@ export type Player = {
   watching: boolean;
   // Has a seat but no open connection.
   away: boolean;
+  // False outside questions.
+  answered: boolean;
+  // 0 in the lobby and for watchers.
+  score: number;
+  // Avatar colour, 0 to AVATAR_COLOURS - 1.
+  colour: number;
 };
 
 // Score lists are sorted by score, highest first.

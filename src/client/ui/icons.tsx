@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
 
+type IconProps = { size?: string };
+
 // Hidden from screen readers: each icon sits next to words that say the same.
-function Icon({ children }: { children: ReactNode }) {
+function Icon({ size = "size-6", children }: IconProps & { children: ReactNode }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -11,16 +13,16 @@ function Icon({ children }: { children: ReactNode }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
-      className="size-6 shrink-0"
+      className={`${size} shrink-0`}
     >
       {children}
     </svg>
   );
 }
 
-export function CheckIcon() {
+export function CheckIcon({ size }: IconProps) {
   return (
-    <Icon>
+    <Icon size={size}>
       <path d="M5 12.5l4.5 4.5L19 7" />
     </Icon>
   );

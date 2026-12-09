@@ -1,8 +1,8 @@
-import { MAX_PLAYERS, NAME_MAX_LENGTH } from "../shared/protocol";
+import { AVATAR_COLOURS, MAX_PLAYERS, NAME_MAX_LENGTH } from "../shared/protocol";
 
 // A player's place in the room. Seats are kept in join order.
 // `token` is the tab's secret and never leaves the server; `id` is public.
-export type Seat = { id: string; token: string; name: string };
+export type Seat = { id: string; token: string; name: string; colour: number };
 
 export type SeatRequest = { token: string; resume?: string; name: string };
 
@@ -27,7 +27,7 @@ export function takeSeat(
       undefined,
       seats.map((s) => s.name),
     );
-    const seat = { id: newId(), token, name: seatName };
+    const seat = { id: newId(), token, name: seatName, colour: freeColour(seats) };
     return { seats: [...seats, seat], seat, changed: true };
   }
   const old = seats[index];
@@ -68,6 +68,13 @@ function isNumberOf(name: string, base: string): boolean {
 function numbered(base: string, n: number): string {
   const suffix = ` ${n}`;
   return base.slice(0, NAME_MAX_LENGTH - suffix.length).trimEnd() + suffix;
+}
+
+// The avatar colour the fewest seats have, lowest first.
+export function freeColour(seats: readonly Seat[]): number {
+  const counts = Array.from({ length: AVATAR_COLOURS }, () => 0);
+  for (const s of seats) counts[s.colour]++;
+  return counts.indexOf(Math.min(...counts));
 }
 
 // The earliest-joined seat that is connected.

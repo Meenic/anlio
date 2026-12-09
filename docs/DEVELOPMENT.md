@@ -6,7 +6,10 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 
 - Create a room or join one with its code or share link.
 - The lobby lists everyone in the room, marks the host, and updates live as people join and leave.
-- Each tab keeps a secret token, so a reload or a dropped connection comes back to the same seat: same name, score and host role. Meanwhile the lobby and the scores show "(away)" next to the name, and the host role goes to the next player who joined until the host is back.
+- From 768 px wide (Tailwind's `md`), a players sidebar sits beside the card in the lobby, the questions and the reveals. Each row has the avatar, the name, the host badge and "you", "away" or "watching". During the game it is sorted by score with watchers last, and shows each player's score, a ✓ for everyone who has answered the current question, and in the reveal the points just scored. It replaces the lobby's player list and the reveal's scores at that width. The results show only the card.
+- On narrower screens, the questions and reveals show a strip of avatars above the title: the players in the game, in join order, with a ✓ badge once they have answered, an outline only while they are away, and a white ring around you. The lobby keeps its list in the card.
+- Every seat keeps its avatar colour from when it joined. A new seat gets the colour the fewest seats have, so the first four players never share one and nobody's colour changes when someone leaves.
+- Each tab keeps a secret token, so a reload or a dropped connection comes back to the same seat: same name, score and host role. Meanwhile the player lists say "away" and the reveal and results scores show "(away)", and the host role goes to the next player who joined until the host is back.
 - A closed tab can come back: open the room again in the same browser, and the new tab takes the seat while it is away.
 - A second tab with the same token takes the seat, and the older tab stops with "Playing in another tab". A tab opened by this one with an opener starts with a copy of its sessionStorage, token included.
 - A room holds 12 seats, away players and watchers included. A 13th player sees "Room ABCD is full" and the page stops trying. Players who already have a seat can still come back, by reloading or by taking back their away seat in a new tab.
@@ -14,12 +17,16 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - An empty room keeps everything for 2 minutes. If nobody comes back by then, it clears.
 - The host starts a game from the lobby, even alone. Everyone else sees who will start it.
 - A game is 10 questions of 15 seconds: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
-- A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores.
+- A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores (in the sidebar on wide screens).
 - The results show the final scores, including players who left. The host's Play again takes everyone back to the lobby.
 - Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
 - Every screen ends with the question credit: Open Trivia DB, changed, under CC BY-SA 4.0, with links. [`data/README.md`](../data/README.md) lists the changes.
 
-Nobody sees how many others have answered; the players sidebar in milestone 4 shows it ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
+Limits of the layout today ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)):
+
+- There are four avatar colours, so from the fifth player on, colours repeat. The initial and the name tell players apart.
+- The phone reveal fits a 375×667 screen with three players only when the question, the banner and every option take one line each. Each extra line pushes the last score row further below the fold.
+- From 9 players the strip takes two rows at 375 px. With a full room the sidebar is taller than an 800 px window, so the page scrolls.
 
 Limits of seats today ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)):
 
@@ -74,7 +81,7 @@ Rooms hibernate locally too. A room that sits idle for a while mid-question leav
 
 Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)):
 
-- `join` carries the tab's token, 32 hex characters, and sometimes `resume`, the browser's last token for the room. [players.ts](../src/server/players.ts) picks the seat: the token's own seat, then an away seat named by `resume`, which moves to the new token, then a new seat with a random public id, unless the room already has 12 seats. It also picks the name: the one asked for, or the lowest free number of it, and a seat keeps its numbered name while nobody else has it. The token stays on the server; everyone sees only the id.
+- `join` carries the tab's token, 32 hex characters, and sometimes `resume`, the browser's last token for the room. [players.ts](../src/server/players.ts) picks the seat: the token's own seat, then an away seat named by `resume`, which moves to the new token, then a new seat with a random public id, unless the room already has 12 seats. It also picks the name: the one asked for, or the lowest free number of it, and a seat keeps its numbered name while nobody else has it. A new seat gets the avatar colour, 0 to 3, that the fewest seats have. The token stays on the server; everyone sees only the id.
 - The socket's state holds just the seat's id. The joining socket gets `welcome {id}`, and any other socket on that seat is closed with code 4001. A join that needs a new seat in a full room is closed with 4002 and gets no `welcome`. The client doesn't reconnect after either code.
 - A seat with no open socket is away. That comes from the open sockets, so a drop writes nothing. The host is the earliest-joined seat that is connected.
 - `start` and `playAgain` drop away seats.
@@ -85,7 +92,8 @@ The game itself:
 - `start` picks 10 questions, shuffles their options, records who is playing and sends question 0.
 - Each phase change saves the game, sends the phase's message, then `state`. A question or a reveal then sets an alarm for when it ends; results wait for `playAgain`.
 - `onAlarm()` moves question to reveal, then reveal to the next question or to results. An alarm that fires before the stored end time sets itself again.
-- An answer is stored with `Date.now()` from when the message arrived. Points are added at the reveal.
+- An answer is stored with `Date.now()` from when the message arrived. Points are added at the reveal. An answer that doesn't end the question sends `state`, so everyone sees who has answered.
+- `state` works out each player's `answered` and `score` from the stored game, so they add no writes.
 - `playAgain` deletes the key.
 
 [game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking and shuffling questions, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens included, and cleans nicknames. All three have tests next to them.
@@ -97,6 +105,7 @@ The game itself:
 - When a `question` arrives, `useRoom` adds `timeLeft` to `performance.now()` ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). The timer bar draws towards that point with `requestAnimationFrame`, which most browsers pause in background tabs, so a tab you come back to jumps to the right place. With reduced motion it moves once a second.
 - Answering locks the buttons straight away. The server can still ignore the answer, for example when it arrives after the deadline; the reveal shows what the server counted.
 - A player marked `watching` in `state` gets the options as flat tiles instead of buttons, and no result banner or ✗ in the reveal.
+- `Room.tsx` builds the players sidebar (`PlayerList`) and the phone strip (`PlayerStrip`) from `state` and hands them to the screens, which pass them to `Card`. `Card` shows the strip above the title below `md` and the sidebar beside the card from `md`. The lobby card reuses `PlayerList` on phones.
 
 ## Project layout
 
@@ -114,7 +123,7 @@ src/client/             React app
   screens/Question/     question, timer bar and answer buttons
   screens/Reveal/       result banner, marked options and the scores
   screens/Results/      final scores and Play again
-  ui/                   AnswerTile, Button, Card, Field, Scoreboard, icons
+  ui/                   AnswerTile, Avatar, Button, Card, Field, PlayerList, PlayerStrip, Scoreboard, icons
 src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
@@ -181,7 +190,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring, the answer rules, the seat rules with the cap and numbered names, message validation with tokens, nickname cleaning, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, nickname cleaning, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 

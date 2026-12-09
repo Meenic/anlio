@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { QUESTION_COUNT } from "../../../shared/protocol";
 import { AnswerTile } from "../../ui/AnswerTile";
 import { Button, type ButtonVariant } from "../../ui/Button";
@@ -14,11 +15,17 @@ type Props = {
   choice: number | null;
   watching: boolean;
   onAnswer: (choice: number) => void;
+  strip: ReactNode;
+  sidebar: ReactNode;
 };
 
-export function Question({ question, choice, watching, onAnswer }: Props) {
+export function Question({ question, choice, watching, onAnswer, strip, sidebar }: Props) {
   return (
-    <Card title={`Question ${question.index + 1} of ${QUESTION_COUNT}`}>
+    <Card
+      title={`Question ${question.index + 1} of ${QUESTION_COUNT}`}
+      strip={strip}
+      sidebar={sidebar}
+    >
       <TimerBar endsAt={question.endsAt} />
       <h2 className="mt-5 text-xl font-bold">{question.text}</h2>
 
