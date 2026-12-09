@@ -6,10 +6,12 @@ import {
   type Phase,
   type Player,
   type QuestionMessage,
+  REPLACED_CLOSE_CODE,
   type ResultsMessage,
   type RevealMessage,
   type ServerMessage,
 } from "../shared/protocol";
+import { rememberToken, tabToken } from "./storage";
 
 // A question and when it ends on this page's performance.now() clock.
 export type TimedQuestion = QuestionMessage & { endsAt: number };
@@ -25,14 +27,22 @@ export type RoomState = {
   // This player's choice for the current question, or null.
   choice: number | null;
   error: string | null;
+  // A newer connection took this seat, so this page stopped.
+  replaced: boolean;
+  // This player's public id, or "" until the server sends it.
   selfId: string;
   start: () => void;
   answer: (choice: number) => void;
   playAgain: () => void;
 };
 
+const shouldReconnectOnClose = (event: CloseEvent) => event.code !== REPLACED_CLOSE_CODE;
+
 // Owns the room's socket and keeps the latest state the server sent.
 export function useRoom(room: string, name: string): RoomState {
+  const [seat] = useState(() => tabToken(room));
+  const [selfId, setSelfId] = useState("");
+  const [replaced, setReplaced] = useState(false);
   const [phase, setPhase] = useState<Phase>("lobby");
   const [players, setPlayers] = useState<Player[]>([]);
   const [question, setQuestion] = useState<TimedQuestion | null>(null);
@@ -45,17 +55,23 @@ export function useRoom(room: string, name: string): RoomState {
   const socket = usePartySocket({
     party: PARTY,
     room,
+    shouldReconnectOnClose,
     onOpen() {
       setConnected(true);
       // Sent on every (re)connect, so the server always knows this player.
-      send({ type: "join", name });
+      send({ type: "join", name, ...seat });
     },
-    onClose() {
+    onClose(event) {
       setConnected(false);
+      if (event.code === REPLACED_CLOSE_CODE) setReplaced(true);
     },
     onMessage(event) {
       const msg = JSON.parse(event.data as string) as ServerMessage;
       switch (msg.type) {
+        case "welcome":
+          setSelfId(msg.id);
+          rememberToken(room, seat.token);
+          break;
         case "state":
           setPhase(msg.phase);
           setPlayers(msg.players);
@@ -93,7 +109,8 @@ export function useRoom(room: string, name: string): RoomState {
     results,
     choice,
     error,
-    selfId: socket.id,
+    replaced,
+    selfId,
     start: () => send({ type: "start" }),
     answer(c) {
       if (!question || choice !== null) return;

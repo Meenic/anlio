@@ -46,6 +46,7 @@ export function Lobby({ room, connected, players, error, selfId, onStart }: Prop
                 <span className="min-w-0 flex-1 truncate font-medium">
                   {p.name}
                   {p.id === selfId && <span className="text-muted"> (you)</span>}
+                  {p.away && <span className="text-muted"> (away)</span>}
                 </span>
                 {p.isHost && (
                   <span className="rounded-full bg-sun px-2.5 py-0.5 text-xs font-bold">host</span>

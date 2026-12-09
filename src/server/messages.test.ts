@@ -3,10 +3,22 @@ import { NAME_MAX_LENGTH } from "../shared/protocol";
 import { cleanName, MAX_MESSAGE_LENGTH, parseClientMessage } from "./messages";
 
 const parse = (value: unknown) => parseClientMessage(JSON.stringify(value));
+const TOKEN = "0123456789abcdef0123456789abcdef";
+const OTHER = "fedcba9876543210fedcba9876543210";
 
 describe("parseClientMessage", () => {
   it("accepts every client message in its right shape", () => {
-    expect(parse({ type: "join", name: "Ana" })).toEqual({ type: "join", name: "Ana" });
+    expect(parse({ type: "join", name: "Ana", token: TOKEN })).toEqual({
+      type: "join",
+      name: "Ana",
+      token: TOKEN,
+    });
+    expect(parse({ type: "join", name: "Ana", token: TOKEN, resume: OTHER })).toEqual({
+      type: "join",
+      name: "Ana",
+      token: TOKEN,
+      resume: OTHER,
+    });
     expect(parse({ type: "start" })).toEqual({ type: "start" });
     expect(parse({ type: "answer", questionIndex: 3, choice: 2 })).toEqual({
       type: "answer",
@@ -18,9 +30,10 @@ describe("parseClientMessage", () => {
 
   it("drops unknown fields", () => {
     expect(parse({ type: "start", settings: { count: 99 } })).toEqual({ type: "start" });
-    expect(parse({ type: "join", name: "Ana", isHost: true })).toEqual({
+    expect(parse({ type: "join", name: "Ana", token: TOKEN, isHost: true })).toEqual({
       type: "join",
       name: "Ana",
+      token: TOKEN,
     });
   });
 
@@ -35,7 +48,7 @@ describe("parseClientMessage", () => {
 
   it("refuses a message over the length cap", () => {
     const name = "a".repeat(MAX_MESSAGE_LENGTH);
-    expect(parse({ type: "join", name })).toBeNull();
+    expect(parse({ type: "join", name, token: TOKEN })).toBeNull();
   });
 
   it("refuses a missing or unknown type", () => {
@@ -45,9 +58,23 @@ describe("parseClientMessage", () => {
   });
 
   it("refuses a join without a string name", () => {
-    expect(parse({ type: "join" })).toBeNull();
-    expect(parse({ type: "join", name: 7 })).toBeNull();
-    expect(parse({ type: "join", name: null })).toBeNull();
+    expect(parse({ type: "join", token: TOKEN })).toBeNull();
+    expect(parse({ type: "join", name: 7, token: TOKEN })).toBeNull();
+    expect(parse({ type: "join", name: null, token: TOKEN })).toBeNull();
+  });
+
+  it("refuses a join with a missing or malformed token", () => {
+    expect(parse({ type: "join", name: "Ana" })).toBeNull();
+    expect(parse({ type: "join", name: "Ana", token: 7 })).toBeNull();
+    expect(parse({ type: "join", name: "Ana", token: TOKEN.slice(1) })).toBeNull();
+    expect(parse({ type: "join", name: "Ana", token: `${TOKEN}0` })).toBeNull();
+    expect(parse({ type: "join", name: "Ana", token: TOKEN.toUpperCase() })).toBeNull();
+    expect(parse({ type: "join", name: "Ana", token: "g".repeat(32) })).toBeNull();
+  });
+
+  it("refuses a join with a malformed resume token", () => {
+    expect(parse({ type: "join", name: "Ana", token: TOKEN, resume: null })).toBeNull();
+    expect(parse({ type: "join", name: "Ana", token: TOKEN, resume: "abc" })).toBeNull();
   });
 
   it("refuses an answer with a bad question index", () => {

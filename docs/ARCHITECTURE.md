@@ -37,36 +37,40 @@ Built, with Vitest tests ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
 
 The room keeps its phase (lobby, question, reveal, results), the question order, the current question, the deadline, the answers and the scores in Durable Object storage ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). Each question and each reveal sets an alarm for when it ends, and the alarm moves the game to the next phase. Results wait for the host's "Play again". Because both live in storage, a room that hibernates mid-question picks up where it left off. Timers never use `setTimeout`, which is lost on hibernation and keeps the object awake.
 
-A room clears its storage when the last player leaves. An alarm that fires with nobody connected clears it too.
+When the last player leaves, the room keeps its seats and game for 2 minutes. If nobody comes back by then, it clears its storage. That wait uses the same alarm as the game timer, since a Durable Object has one alarm. The first player back puts the game's alarm back ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
 
 Built.
 
 ### Players and the host
 
-Built: each connection is one player, and the connection id is the player id until milestone 4 ([D21](DECISIONS.md#d21-connection-ids-until-milestone-4)). The nickname and join time live on the connection ([D6](DECISIONS.md#d6-player-state-lives-on-the-websocket)). The earliest-joined player still connected is the host, so the host role moves on when the host leaves.
+Built: each tab makes a secret token and sends it in `join`. The room keeps its seats in storage, each with the token, a public id from the server and the name, in join order. Other players only ever see the public id ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
 
-Limitation: a player's id lasts as long as the page. After a dropped connection, the page rejoins with the same id but a new join time, so it can lose the host role, but it keeps playing with its score. A page reload joins with a new id, so mid-game it watches until the next game, and the old entry keeps its points on the scoreboard. The id also comes from the client, and every player sees everyone's id, so anyone in the room can connect with another player's id and act as them, host included ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
+- A reload or a dropped connection comes back to the same seat, with its name, score and host role.
+- A seat with no open connection is away. It stays until the next game starts or the host presses Play again.
+- A new tab in the same browser can take back an away seat with `resume`, the browser's last token for the room.
+- A second connection on a seat replaces the first, which stops reconnecting.
+- The host is the earliest-joined seat that is connected, so the role moves on while the host is away and comes back with them.
 
-Milestone 4 replaces the id with a secret token per tab, sent on join, and a public id from the server. A reload or a dropped connection keeps the player's name, score and host role. A dropped player stays, marked away, until the game ends, and a closed tab can come back from the same browser. An empty room waits about 2 minutes before clearing. A room holds at most 12 players, and repeated names get a number ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
+Planned for milestone 4: a room holds at most 12 players, and repeated names get a number ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
 
 Someone who joins while a game runs watches it and plays from the next game ([D20](DECISIONS.md#d20-players-who-join-mid-game-watch)). The room records who is playing when the game starts and ignores answers from anyone else. `state` marks everyone else as watching, so their screen shows the question without answer buttons ([D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)). Built.
 
 ## Message protocol
 
-The types live in [protocol.ts](../src/shared/protocol.ts), and the server validates every incoming message: its type, its shape and a 1,024-character cap. Nicknames are trimmed to 20 characters with markup removed. In `answer`, `questionIndex` is a whole number from 0 and `choice` a whole number from 0 to 3. Only the host may send `start` and `playAgain`; anyone else gets an `error`.
+The types live in [protocol.ts](../src/shared/protocol.ts), and the server validates every incoming message: its type, its shape and a 1,024-character cap. A token, and `resume` when present, must be 32 lowercase hex characters. Nicknames are trimmed to 20 characters with markup removed. In `answer`, `questionIndex` is a whole number from 0 and `choice` a whole number from 0 to 3. Only the host may send `start` and `playAgain`; anyone else gets an `error`.
 
-| Direction        | Built                                                                                                                                                                                    |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Client to server | `join {name}`, `start`, `answer {questionIndex, choice}`, `playAgain`                                                                                                                    |
-| Server to client | `state {roomCode, phase, players}`, `question {index, text, options, timeLeft}`, `reveal {correct, scores, answersByPlayer, pointsByPlayer}`, `results {finalScores}`, `error {message}` |
+| Direction        | Built                                                                                                                                                                                                    |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Client to server | `join {name, token, resume?}`, `start`, `answer {questionIndex, choice}`, `playAgain`                                                                                                                    |
+| Server to client | `welcome {id}`, `state {roomCode, phase, players}`, `question {index, text, options, timeLeft}`, `reveal {correct, scores, answersByPlayer, pointsByPlayer}`, `results {finalScores}`, `error {message}` |
 
 `phase` is `lobby`, `question`, `reveal` or `results`, so the client can pick a screen from it. When the room moves to a question, a reveal or the results, it sends that phase's message first and `state` second, so a new screen finds its data already there. Going back to the lobby sends only `state`. A player who joins mid-game gets what the others already have: the current `question` with the time it has left, the `question` and `reveal` during a reveal, or `results`. The client keeps the latest of each message.
 
 Messages that don't fit the moment are ignored without an error: a second answer, a late answer, an answer for another question or from someone watching, and, from the host, `start` outside the lobby and `playAgain` outside the results.
 
-`scores` and `finalScores` are lists of `{id, name, score}`, highest score first ([D24](DECISIONS.md#d24-scores-are-a-sorted-list)). Each entry in `players` is `{id, name, isHost, watching}`, where `watching` is true for someone who isn't in the running game ([D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)). `timeLeft` is the milliseconds left when the server sent the question ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). `answersByPlayer` maps a player id to their choice and leaves out players who didn't answer. `pointsByPlayer` maps the same players to the points their answer scored. `start` carries no settings until the host settings in milestone 4 ([D23](DECISIONS.md#d23-start-carries-no-settings-until-milestone-4)).
+`scores` and `finalScores` are lists of `{id, name, score}`, highest score first ([D24](DECISIONS.md#d24-scores-are-a-sorted-list)). `welcome` goes only to the socket that joined and tells it its public id. Each entry in `players` is `{id, name, isHost, watching, away}`, where `watching` is true for someone who isn't in the running game ([D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)) and `away` for a seat with no open connection. `timeLeft` is the milliseconds left when the server sent the question ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). `answersByPlayer` maps a player id to their choice and leaves out players who didn't answer. `pointsByPlayer` maps the same players to the points their answer scored. `start` carries no settings until the host settings in milestone 4 ([D23](DECISIONS.md#d23-start-carries-no-settings-until-milestone-4)).
 
-Milestone 4 adds the tab's secret token to `join` ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)) and who has answered to `state` ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
+Milestone 4 adds who has answered to `state` ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
 
 ## Client
 
@@ -109,4 +113,4 @@ One entry in `data/questions.json`:
 
 Daily limits reset at 00:00 UTC. For the design, that means: keep message handlers small, count storage writes against the 100,000 rows a day, and keep page loads on static files.
 
-Key-value writes, deletes and each `setAlarm()` count as rows written. A game writes about one row per answer, plus the game and its alarm at each phase change: about 160 rows for 12 players over 10 questions, or roughly 600 such games a day.
+Key-value writes, deletes and each `setAlarm()` count as rows written. A game writes about one row per answer, plus the game and its alarm at each phase change: about 160 rows for 12 players over 10 questions. Seats add a row when a player first joins, takes a seat back or changes name, one when the room empties, one when the first player comes back, and one each time `start` or `playAgain` drops away seats; reconnecting writes nothing. That makes about 175 rows, or roughly 570 such games a day. The pricing page doesn't say how many rows `deleteAll()` counts when a room clears.

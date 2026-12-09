@@ -27,6 +27,7 @@ export function App() {
     setName(nickname);
   }
 
-  if (room && name) return <Room room={room} name={name} />;
+  // Keyed so another room starts with its own token and state.
+  if (room && name) return <Room key={room} room={room} name={name} />;
   return <Home room={room} onEnter={enter} />;
 }

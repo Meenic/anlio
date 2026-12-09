@@ -4,6 +4,10 @@ export const NAME_MAX_LENGTH = 20;
 export const OPTION_COUNT = 4;
 export const QUESTION_COUNT = 10;
 export const QUESTION_TIME_MS = 15_000;
+// A tab's secret token: 16 random bytes as hex.
+export const TOKEN_PATTERN = /^[0-9a-f]{32}$/;
+// Close code for a socket whose seat a newer connection took.
+export const REPLACED_CLOSE_CODE = 4001;
 
 // PartyServer routes /parties/<party>/<room>; "room" is the kebab-cased `Room` binding.
 export const PARTY = "room";
@@ -16,6 +20,8 @@ export type Player = {
   isHost: boolean;
   // Joined while a game runs; plays from the next one.
   watching: boolean;
+  // Has a seat but no open connection.
+  away: boolean;
 };
 
 // Score lists are sorted by score, highest first.
@@ -26,7 +32,8 @@ export type PlayerScore = {
 };
 
 export type ClientMessage =
-  | { type: "join"; name: string }
+  // `resume`: this browser's last token for the room, to take back an away seat.
+  | { type: "join"; name: string; token: string; resume?: string }
   | { type: "start" }
   | { type: "answer"; questionIndex: number; choice: number }
   | { type: "playAgain" };
@@ -53,6 +60,8 @@ export type RevealMessage = {
 export type ResultsMessage = { type: "results"; finalScores: PlayerScore[] };
 
 export type ServerMessage =
+  // Sent only to the joining connection: its public player id.
+  | { type: "welcome"; id: string }
   | { type: "state"; roomCode: string; phase: Phase; players: Player[] }
   | QuestionMessage
   | RevealMessage

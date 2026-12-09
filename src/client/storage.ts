@@ -1,7 +1,11 @@
+import { TOKEN_PATTERN } from "../shared/protocol";
+
 // localStorage: the last nickname used, to prefill the form in new tabs.
 // sessionStorage: this tab's nickname, so a reload rejoins the room.
 const SAVED_NAME_KEY = "anlio.name";
 const TAB_NAME_KEY = "anlio.tabName";
+// Per room. sessionStorage: this tab's token. localStorage: the browser's last one.
+const tokenKey = (room: string) => `anlio.token.${room}`;
 
 export function savedName(): string {
   return read(() => localStorage, SAVED_NAME_KEY) ?? "";
@@ -14,6 +18,28 @@ export function tabName(): string | null {
 export function saveName(name: string) {
   write(() => localStorage, SAVED_NAME_KEY, name);
   write(() => sessionStorage, TAB_NAME_KEY, name);
+}
+
+// This tab's token for the room, made on first use, and the browser's last
+// token as `resume` when it differs, to take back that seat if it is away.
+export function tabToken(room: string): { token: string; resume?: string } {
+  let token = read(() => sessionStorage, tokenKey(room));
+  if (!token || !TOKEN_PATTERN.test(token)) {
+    token = newToken();
+    write(() => sessionStorage, tokenKey(room), token);
+  }
+  const last = read(() => localStorage, tokenKey(room));
+  return last && last !== token && TOKEN_PATTERN.test(last) ? { token, resume: last } : { token };
+}
+
+export function rememberToken(room: string, token: string) {
+  write(() => localStorage, tokenKey(room), token);
+}
+
+// getRandomValues works outside secure contexts too, e.g. a LAN address in dev.
+function newToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 // Storage access can throw (private mode, blocked site data); treat that as empty.

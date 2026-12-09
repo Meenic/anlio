@@ -38,6 +38,8 @@ The Worker answers plain HTTP requests to `/parties/*` with 404 and rejects room
 
 Each player's nickname and join time are stored on their connection (`connection.setState`), which survives hibernation. The earliest-joined player who is still connected is the host, so the host role moves on by itself when the host leaves.
 
+2026-12-09: Superseded by seats in storage ([D31](#d31-players-get-a-secret-token-and-a-public-id)). The connection now holds only the seat's public id.
+
 ## D7. Nicknames are remembered in the browser
 
 2026-12-08
@@ -176,6 +178,8 @@ A question moves to the reveal as soon as every player in the game who is still 
 
 A player who leaves mid-game stays on the scoreboard with their score and the name they had at the start ([D24](#d24-scores-are-a-sorted-list)). The room keeps the list of players from the start of each game anyway, because only they answer ([D20](#d20-players-who-join-mid-game-watch)). With connection ids ([D21](#d21-connection-ids-until-milestone-4)), a page reload mid-game leaves the old entry on the board while the reloaded page watches.
 
+2026-12-09: With seats ([D31](#d31-players-get-a-secret-token-and-a-public-id)), a reload keeps the entry and goes on playing. Scoreboards mark a player who isn't connected "(away)" instead of "(left)".
+
 ## D27. The game is one storage key
 
 2026-12-08
@@ -219,6 +223,18 @@ From milestone 4:
 - A room holds at most 12 players, and a repeated name gets a number ("Ana 2").
 
 Details such as how long an away player stays listed in the lobby are settled when the item is built. It must land before milestone 5.
+
+2026-12-09: Built, except the 12-player cap and numbered names, which are the next roadmap item. Settled while building:
+
+- The token is 16 random bytes as 32 hex characters, made with `crypto.getRandomValues`. `crypto.randomUUID` exists only in secure contexts ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/randomUUID)), and a phone testing over a LAN `http://` address isn't one. The server refuses any other shape as an invalid message.
+- A new tab sends the browser's last token for the room as `resume`. If that seat is away, it moves to the new tab's token, so the old token stops working. If the seat is connected, the tab gets a seat of its own. The browser remembers only the last tab's token per room.
+- A second socket on a seat wins, and the older one is closed with code 4001, which the client doesn't reconnect after (partysocket's `shouldReconnectOnClose`). The server can't tell a second tab with the same token from a real reconnect, and a page with an opener starts with a copy of the opener's sessionStorage ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage)). The older tab says "Playing in another tab" and a reload takes the seat back.
+- The joining socket gets `welcome {id}`. `state` gains `away` per player. Until the players sidebar comes ([D32](#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)), "away" is a muted "(away)" after the name in the lobby and the scores.
+- The host role moves at once to the earliest-joined connected player and comes back when the host reconnects. There is no grace timer, so a room never waits on an away host, and no second timer competes for the alarm. A host's reload flickers the role for a moment.
+- Away seats stay until the next `start` or `playAgain`, or until the room clears.
+- Seats live under their own storage key, `players`, beside `game` ([D27](#d27-the-game-is-one-storage-key)). Away is worked out from the open sockets, so a drop or a plain reconnect writes nothing.
+- When the room empties, the alarm moves to 2 minutes later and the game's deadline stays. The first player back sets the alarm to the game's end again, and an overdue phase ends at once.
+- A question still ends once every connected player has answered ([D25](#d25-a-question-ends-when-everyone-has-answered)), so a player caught reloading at that moment misses it. Waiting for away players would make every question run its full time once someone has really gone.
 
 ## D32. A players sidebar on desktop and a strip on phones
 

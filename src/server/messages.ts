@@ -1,5 +1,10 @@
 import type { WSMessage } from "partyserver";
-import { type ClientMessage, NAME_MAX_LENGTH, OPTION_COUNT } from "../shared/protocol";
+import {
+  type ClientMessage,
+  NAME_MAX_LENGTH,
+  OPTION_COUNT,
+  TOKEN_PATTERN,
+} from "../shared/protocol";
 
 export const MAX_MESSAGE_LENGTH = 1024;
 
@@ -15,8 +20,12 @@ export function parseClientMessage(raw: WSMessage): ClientMessage | null {
   if (typeof data !== "object" || data === null) return null;
   const msg = data as Record<string, unknown>;
   switch (msg.type) {
-    case "join":
-      return typeof msg.name === "string" ? { type: "join", name: msg.name } : null;
+    case "join": {
+      const { name, token, resume } = msg;
+      if (typeof name !== "string" || !isToken(token)) return null;
+      if (resume === undefined) return { type: "join", name, token };
+      return isToken(resume) ? { type: "join", name, token, resume } : null;
+    }
     case "start":
       return { type: "start" };
     case "answer": {
@@ -30,6 +39,10 @@ export function parseClientMessage(raw: WSMessage): ClientMessage | null {
     default:
       return null;
   }
+}
+
+function isToken(value: unknown): value is string {
+  return typeof value === "string" && TOKEN_PATTERN.test(value);
 }
 
 function isIntInRange(value: unknown, min: number, max: number): value is number {

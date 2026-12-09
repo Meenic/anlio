@@ -6,8 +6,10 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 
 - Create a room or join one with its code or share link.
 - The lobby lists everyone in the room, marks the host, and updates live as people join and leave.
-- When the host leaves, the next player who joined becomes host.
-- Reloading a tab rejoins the room with the same nickname.
+- Each tab keeps a secret token, so a reload or a dropped connection comes back to the same seat: same name, score and host role. Meanwhile the lobby and the scores show "(away)" next to the name, and the host role goes to the next player who joined until the host is back.
+- A closed tab can come back: open the room again in the same browser, and the new tab takes the seat while it is away.
+- A second tab with the same token takes the seat, and the older tab stops with "Playing in another tab". A tab opened by this one with an opener starts with a copy of its sessionStorage, token included.
+- An empty room keeps everything for 2 minutes. If nobody comes back by then, it clears.
 - The host starts a game from the lobby, even alone. Everyone else sees who will start it.
 - A game is 10 questions of 15 seconds: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
 - A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores.
@@ -15,7 +17,14 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
 - Every screen ends with the question credit: Open Trivia DB, changed, under CC BY-SA 4.0, with links. [`data/README.md`](../data/README.md) lists the changes.
 
-Nobody sees how many others have answered; the players sidebar in milestone 4 shows it ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)). A player who reconnects goes to the back of the line for host. A page reload joins as a new player, so mid-game it watches, and the old entry stays on the scoreboard marked "(left)". Anyone in a room can also connect with another player's id, which every player receives, and act as that player, host included. Milestone 4 fixes these three ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
+Nobody sees how many others have answered; the players sidebar in milestone 4 shows it ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
+
+Limits of seats today ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)):
+
+- A question ends once every connected player has answered ([D25](DECISIONS.md#d25-a-question-ends-when-everyone-has-answered)). A player who is reloading counts as away for that moment, so if everyone else has answered, they miss the question.
+- The browser remembers one token per room, the last tab's that joined. With two tabs open, closing the other one loses its seat to new tabs.
+- Away players stay until the host starts the next game or presses Play again. A name changed when taking a seat back shows in the player list, but the running game's scoreboard keeps the name from its start ([D24](DECISIONS.md#d24-scores-are-a-sorted-list)).
+- Nothing caps the number of seats yet. Every join with a new token adds one; the 12-player limit is the next roadmap item.
 
 ## Setup
 
@@ -59,19 +68,29 @@ Rooms hibernate locally too. A room that sits idle for a while mid-question leav
 
 ## How the room runs a game
 
-[room.ts](../src/server/room.ts) keeps the whole game under one storage key, `game`, with the synchronous KV API ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). No key means the room is in the lobby. `onStart()` loads the key after every wake, and every change writes it back straight away.
+[room.ts](../src/server/room.ts) keeps the whole game under one storage key, `game`, with the synchronous KV API ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). No key means the room is in the lobby. The seats live under a second key, `players`. `onStart()` loads both after every wake, and every change writes back straight away.
+
+Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)):
+
+- `join` carries the tab's token, 32 hex characters, and sometimes `resume`, the browser's last token for the room. [players.ts](../src/server/players.ts) picks the seat: the token's own seat, then an away seat named by `resume`, which moves to the new token, then a new seat with a random public id. The token stays on the server; everyone sees only the id.
+- The socket's state holds just the seat's id. The joining socket gets `welcome {id}`, and any other socket on that seat is closed with code 4001. The client doesn't reconnect after 4001.
+- A seat with no open socket is away. That comes from the open sockets, so a drop writes nothing. The host is the earliest-joined seat that is connected.
+- `start` and `playAgain` drop away seats.
+- When the last player leaves, the alarm moves to 2 minutes later. The game's deadline stays as it was. The first player back sets the alarm to the game's end again, so an overdue question or reveal ends at once. An alarm that finds nobody connected clears the room with `deleteAll()`.
+
+The game itself:
 
 - `start` picks 10 questions, shuffles their options, records who is playing and sends question 0.
 - Each phase change saves the game, sends the phase's message, then `state`. A question or a reveal then sets an alarm for when it ends; results wait for `playAgain`.
 - `onAlarm()` moves question to reveal, then reveal to the next question or to results. An alarm that fires before the stored end time sets itself again.
 - An answer is stored with `Date.now()` from when the message arrived. Points are added at the reveal.
-- `playAgain` deletes the key. When the last connection closes, `deleteAll()` clears storage and the alarm.
+- `playAgain` deletes the key.
 
-[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking and shuffling questions, whether an answer counts, points for an answer, and sorting scores. [messages.ts](../src/server/messages.ts) checks incoming messages and cleans nicknames. Both have tests next to them.
+[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking and shuffling questions, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens included, and cleans nicknames. All three have tests next to them.
 
 ## How the client follows the game
 
-[useRoom.ts](../src/client/useRoom.ts) keeps the phase and players from `state`, the latest `question`, `reveal` and `results`, and this player's answer to the current question, which it clears when the room goes back to the lobby. [Room.tsx](../src/client/Room.tsx) picks the screen from the phase in `state` and passes each screen props and callbacks.
+[useRoom.ts](../src/client/useRoom.ts) keeps the phase and players from `state`, the latest `question`, `reveal` and `results`, and this player's answer to the current question, which it clears when the room goes back to the lobby. It sends the tab's token from [storage.ts](../src/client/storage.ts) in every `join`, and takes this player's id from `welcome`. [Room.tsx](../src/client/Room.tsx) picks the screen from the phase in `state` and passes each screen props and callbacks.
 
 - When a `question` arrives, `useRoom` adds `timeLeft` to `performance.now()` ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). The timer bar draws towards that point with `requestAnimationFrame`, which most browsers pause in background tabs, so a tab you come back to jumps to the right place. With reduced motion it moves once a second.
 - Answering locks the buttons straight away. The server can still ignore the answer, for example when it arrives after the deadline; the reveal shows what the server counted.
@@ -87,7 +106,7 @@ src/client/             React app
   App.tsx               picks Home or Room from the URL
   Room.tsx              connects with useRoom and picks the screen from the phase
   useRoom.ts            owns the socket, the latest server state and this player's answer
-  storage.ts            nickname in localStorage and sessionStorage
+  storage.ts            nickname and room tokens in localStorage and sessionStorage
   screens/Home/         create or join a room
   screens/Lobby/        share link, player list and Start button
   screens/Question/     question, timer bar and answer buttons
@@ -98,6 +117,7 @@ src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
   game.ts               question picking, answer rules, points and score order
+  players.ts            seats: rejoining, taking an away seat back, the host
   messages.ts           message validation and nickname cleaning
   *.test.ts             Vitest tests for the file of the same name
 src/shared/
@@ -159,7 +179,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring, the answer rules, message validation, nickname cleaning, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring, the answer rules, the seat rules, message validation with tokens, nickname cleaning, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 
@@ -171,7 +191,9 @@ Every hit needs a reason. Today there are two, both in `Card.tsx`: `pt-[8vh]`, a
 
 Then try it the way a player would: `pnpm dev`, at least two tabs in the same room, at phone width (375 px) and desktop width. For a server change, also send a broken message and check that it gets an `error` reply instead of breaking the room.
 
-For a change to the game loop or the game screens, play a whole game in at least two tabs, through the results and Play again. Answer from one tab only, let a question time out, and reload a player mid-question: it should come back watching, with its old entry marked "(left)" in the scores.
+For a change to the game loop or the game screens, play a whole game in at least two tabs, through the results and Play again. Answer from one tab only, let a question time out, and reload a player mid-question: it should come back in its seat with its score and answer buttons.
+
+For a change to players or seats, also close a tab mid-game and open the room again in a new tab: it should take the seat back. Leave the room empty for over 2 minutes: rejoining should give a fresh lobby. And send a `join` with a broken token from a raw WebSocket: it should get `Invalid message`.
 
 ## CI
 

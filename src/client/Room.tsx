@@ -2,6 +2,7 @@ import { Lobby } from "./screens/Lobby/Lobby";
 import { Question } from "./screens/Question/Question";
 import { Results } from "./screens/Results/Results";
 import { Reveal } from "./screens/Reveal/Reveal";
+import { Card } from "./ui/Card";
 import { useRoom } from "./useRoom";
 
 type Props = { room: string; name: string };
@@ -11,6 +12,16 @@ export function Room({ room, name }: Props) {
   const state = useRoom(room, name);
   const { phase, players, question, reveal, results, selfId } = state;
   const watching = players.find((p) => p.id === selfId)?.watching ?? false;
+
+  if (state.replaced) {
+    return (
+      <Card title="Playing in another tab">
+        <p className="font-medium">
+          This seat is open in another tab. Reload this page to play here.
+        </p>
+      </Card>
+    );
+  }
 
   // The server sends a phase's message before the state that enters it.
   if (phase === "question" && question) {

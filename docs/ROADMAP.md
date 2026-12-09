@@ -30,7 +30,7 @@ Decided before milestone 2: hand-written questions until milestone 3 ([D19](DECI
 
 ## Milestone 4: Polish
 
-- [ ] Players keep their seat: a secret token per tab and a public id from the server. Reloads and dropped connections keep the name, score and host role. A dropped player stays, marked away, until the game ends, and a closed tab can come back from the same browser. An empty room waits about 2 minutes before clearing. This closes the hole where anyone can use another player's id, so it lands before milestone 5 ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
+- [x] Players keep their seat: a secret token per tab and a public id from the server. Reloads and dropped connections keep the name, score and host role. A dropped player stays, marked away, until the game ends, and a closed tab can come back from the same browser. An empty room waits about 2 minutes before clearing. This closes the hole where anyone can use another player's id, so it lands before milestone 5 ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)). About 15 more rows written per 12-player game.
 - [ ] Room limits: at most 12 players, with a "room is full" message, and repeated names get a number ("Ana 2") ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id))
 - [ ] Room layout: a players sidebar on desktop and a strip of avatars on phones, with scores, who has answered and who is away. Avatar colours stay with the player ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
 - [ ] Host settings: question count, time per question, category

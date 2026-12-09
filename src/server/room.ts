@@ -4,28 +4,36 @@ import {
   QUESTION_COUNT,
   QUESTION_TIME_MS,
   type QuestionMessage,
+  REPLACED_CLOSE_CODE,
   type ResultsMessage,
   type RevealMessage,
   type ServerMessage,
 } from "../shared/protocol";
 import { answerPoints, canAnswer, type Game, pickQuestions, QUESTIONS, sortScores } from "./game";
 import { cleanName, parseClientMessage } from "./messages";
+import { dropAway, hostId, type Seat, type SeatRequest, takeSeat } from "./players";
 
-// Stored on the WebSocket attachment, so it survives hibernation.
-type PlayerState = { name: string; joinedAt: number };
+// Stored on the WebSocket attachment, so it survives hibernation: the seat's public id.
+type PlayerState = { id: string };
 
 // The running game is stored under GAME_KEY. No game means the room is in the lobby.
 const GAME_KEY = "game";
+// The seats, in join order.
+const SEATS_KEY = "players";
 const REVEAL_TIME_MS = 4_000;
+// How long an empty room waits before clearing.
+const EMPTY_ROOM_MS = 120_000;
 
 export class Room extends Server {
   static options = { hibernate: true };
 
   // Copy of the stored game, reloaded after hibernation.
   private game: Game | null = null;
+  private seats: Seat[] = [];
 
   onStart() {
     this.game = this.ctx.storage.kv.get<Game>(GAME_KEY) ?? null;
+    this.seats = this.ctx.storage.kv.get<Seat[]>(SEATS_KEY) ?? [];
   }
 
   async onMessage(connection: Connection<PlayerState>, message: WSMessage) {
@@ -42,12 +50,7 @@ export class Room extends Server {
           send(connection, { type: "error", message: "Pick a nickname" });
           return;
         }
-        connection.setState((prev) => ({
-          name,
-          joinedAt: prev?.joinedAt ?? Date.now(),
-        }));
-        if (this.game) catchUp(connection, this.game);
-        this.broadcastState();
+        await this.join(connection, { token: msg.token, resume: msg.resume, name });
         return;
       }
       case "start": {
@@ -59,7 +62,9 @@ export class Room extends Server {
         return;
       }
       case "answer": {
-        await this.answer(connection.id, msg.questionIndex, msg.choice);
+        if (connection.state) {
+          await this.answer(connection.state.id, msg.questionIndex, msg.choice);
+        }
         return;
       }
       case "playAgain": {
@@ -69,6 +74,7 @@ export class Room extends Server {
         }
         if (this.game?.phase === "results") {
           this.save(null);
+          this.dropAwaySeats();
           this.broadcastState();
         }
         return;
@@ -77,10 +83,11 @@ export class Room extends Server {
   }
 
   // getConnections() only yields open sockets, so the closed one is already gone.
+  // An empty room keeps its seats and game until the alarm clears it.
   async onClose() {
     const game = this.game;
     if (this.connectedIds().size === 0) {
-      await this.clear();
+      await this.ctx.storage.setAlarm(Date.now() + EMPTY_ROOM_MS);
     } else if (game?.phase === "question" && this.everyoneAnswered(game)) {
       await this.reveal(game);
     } else {
@@ -89,12 +96,12 @@ export class Room extends Server {
   }
 
   async onAlarm() {
-    const game = this.game;
-    if (!game || game.phase === "results") return;
     if (this.connectedIds().size === 0) {
       await this.clear();
       return;
     }
+    const game = this.game;
+    if (!game || game.phase === "results") return;
     // Early or stale: the current phase hasn't ended yet.
     if (Date.now() < game.endsAt) {
       await this.ctx.storage.setAlarm(game.endsAt);
@@ -109,7 +116,33 @@ export class Room extends Server {
     }
   }
 
+  // The seat for this token, with any other socket on it closed.
+  private async join(connection: Connection<PlayerState>, request: SeatRequest) {
+    // Unjoined first, so the checks below never count this socket.
+    connection.setState(null);
+    const connected = this.connectedIds();
+    const { seats, seat, changed } = takeSeat(this.seats, request, connected, () =>
+      crypto.randomUUID(),
+    );
+    if (changed) this.saveSeats(seats);
+    for (const other of this.getConnections<PlayerState>()) {
+      if (other.state?.id === seat.id) {
+        other.close(REPLACED_CLOSE_CODE, "Playing in another tab");
+      }
+    }
+    connection.setState({ id: seat.id });
+    send(connection, { type: "welcome", id: seat.id });
+    const game = this.game;
+    if (game) catchUp(connection, game);
+    // The room was empty, so its alarm is the clearing one: put the game's back.
+    if (connected.size === 0 && game && game.phase !== "results") {
+      await this.ctx.storage.setAlarm(game.endsAt);
+    }
+    this.broadcastState();
+  }
+
   private async startGame() {
+    this.dropAwaySeats();
     await this.ask(
       {
         phase: "question",
@@ -174,34 +207,49 @@ export class Room extends Server {
     else this.ctx.storage.kv.delete(GAME_KEY);
   }
 
+  private saveSeats(seats: Seat[]) {
+    this.seats = seats;
+    this.ctx.storage.kv.put(SEATS_KEY, seats);
+  }
+
+  private dropAwaySeats() {
+    const seats = dropAway(this.seats, this.connectedIds());
+    if (seats.length !== this.seats.length) this.saveSeats(seats);
+  }
+
   // With a compatibility date from 2026-02-24, deleteAll() also removes the alarm.
   private async clear() {
     this.game = null;
+    this.seats = [];
     await this.ctx.storage.deleteAll();
   }
 
+  // Seat ids with an open, joined connection.
   private connectedIds(): Set<string> {
-    return new Set(Array.from(this.getConnections(), (c) => c.id));
+    const ids = new Set<string>();
+    for (const conn of this.getConnections<PlayerState>()) {
+      if (conn.state) ids.add(conn.state.id);
+    }
+    return ids;
   }
 
-  // Joined players in join order. The first one is the host.
+  // Every seat in join order, away ones included.
   private players(): Player[] {
-    const joined: { id: string; state: PlayerState }[] = [];
-    for (const conn of this.getConnections<PlayerState>()) {
-      if (conn.state) joined.push({ id: conn.id, state: conn.state });
-    }
-    joined.sort((a, b) => a.state.joinedAt - b.state.joinedAt);
+    const connected = this.connectedIds();
+    const host = hostId(this.seats, connected);
     const game = this.game;
-    return joined.map((p, i) => ({
-      id: p.id,
-      name: p.state.name,
-      isHost: i === 0,
-      watching: !!game && !game.players.some((g) => g.id === p.id),
+    return this.seats.map(({ id, name }) => ({
+      id,
+      name,
+      isHost: id === host,
+      watching: !!game && !game.players.some((g) => g.id === id),
+      away: !connected.has(id),
     }));
   }
 
-  private isHost(connection: Connection): boolean {
-    return this.players()[0]?.id === connection.id;
+  private isHost(connection: Connection<PlayerState>): boolean {
+    const id = connection.state?.id;
+    return id !== undefined && id === hostId(this.seats, this.connectedIds());
   }
 
   private broadcastState() {
