@@ -1,5 +1,6 @@
 import questions from "../../data/questions.json";
 import type { CategoryId, DifficultyId, PlayerScore } from "../shared/protocol";
+import { BROAD_CATEGORIES } from "./broad";
 
 // One entry in data/questions.json.
 export type SourceQuestion = {
@@ -54,13 +55,14 @@ export const CATEGORY_SOURCES: Record<Exclude<CategoryId, "any">, string[]> = {
   geography: ["Geography"],
 };
 
-// The questions in a category.
+// The questions in a category. Easy on "any" keeps only the broad categories.
 export function questionsIn(
   source: readonly SourceQuestion[],
   category: CategoryId,
+  difficulty: DifficultyId,
 ): readonly SourceQuestion[] {
-  if (category === "any") return source;
-  const names = CATEGORY_SOURCES[category];
+  if (category === "any" && difficulty === "mixed") return source;
+  const names = category === "any" ? BROAD_CATEGORIES : CATEGORY_SOURCES[category];
   return source.filter((q) => names.includes(q.category));
 }
 

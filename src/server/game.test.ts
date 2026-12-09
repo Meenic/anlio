@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES, DIFFICULTIES, QUESTION_COUNTS } from "../shared/protocol";
+import { BROAD_CATEGORIES } from "./broad";
 import {
   answerPoints,
   CATEGORY_SOURCES,
@@ -193,14 +194,24 @@ describe("questionsIn", () => {
   }));
   const texts = (qs: readonly SourceQuestion[]) => qs.map((q) => q.question);
 
-  it("keeps every question for any category", () => {
-    expect(questionsIn(source, "any")).toHaveLength(5);
+  it("keeps every question for any category on mixed", () => {
+    expect(questionsIn(source, "any", "mixed")).toHaveLength(5);
   });
 
-  it("keeps only the group's categories", () => {
-    expect(texts(questionsIn(source, "history"))).toEqual(["History", "Mythology"]);
-    expect(texts(questionsIn(source, "screen"))).toEqual(["Entertainment: Film"]);
-    expect(questionsIn(source, "games")).toEqual([]);
+  it("keeps only the broad categories for any category on easy", () => {
+    expect(texts(questionsIn(source, "any", "easy"))).toEqual([
+      "Geography",
+      "History",
+      "Mythology",
+    ]);
+  });
+
+  it("keeps only the group's categories at either difficulty", () => {
+    for (const { id: difficulty } of DIFFICULTIES) {
+      expect(texts(questionsIn(source, "history", difficulty))).toEqual(["History", "Mythology"]);
+      expect(texts(questionsIn(source, "screen", difficulty))).toEqual(["Entertainment: Film"]);
+      expect(questionsIn(source, "games", difficulty)).toEqual([]);
+    }
   });
 
   it("maps every group to categories in the question file", () => {
@@ -208,13 +219,21 @@ describe("questionsIn", () => {
     for (const names of Object.values(CATEGORY_SOURCES)) {
       for (const name of names) expect(inFile).toContain(name);
     }
+    for (const name of BROAD_CATEGORIES) expect(inFile).toContain(name);
+  });
+
+  it("plays only easy questions on easy with any category", () => {
+    const easy = new Set(QUESTIONS.filter((q) => q.difficulty === "easy").map((q) => q.question));
+    const longest = Math.max(...QUESTION_COUNTS);
+    const picked = pickQuestions(questionsIn(QUESTIONS, "any", "easy"), longest, "easy");
+    for (const q of picked) expect(easy).toContain(q.text);
   });
 
   it("has enough questions in every category and difficulty for the longest game", () => {
     const longest = Math.max(...QUESTION_COUNTS);
     for (const { id } of CATEGORIES) {
       for (const { id: difficulty } of DIFFICULTIES) {
-        const picked = pickQuestions(questionsIn(QUESTIONS, id), longest, difficulty);
+        const picked = pickQuestions(questionsIn(QUESTIONS, id, difficulty), longest, difficulty);
         expect(picked, `${id}, ${difficulty}`).toHaveLength(longest);
       }
     }

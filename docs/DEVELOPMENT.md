@@ -18,7 +18,8 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - An empty room keeps everything for 2 minutes. If nobody comes back by then, it clears.
 - The host starts a game from the lobby, even alone. Everyone else sees who will start it.
 - In the lobby the host picks the number of questions (5, 10, 15 or 20), the seconds per question (10, 15, 20 or 30), the category: any, or one of seven groups such as video games or geography, and the difficulty: Easy or Mixed. Everyone else sees a line like "10 questions · 15 s each · Any category · Easy" change as the host picks. The settings stay for Play again and when the host role moves on, and go back to 10, 15, any and Easy when an empty room clears.
-- Easy plays easy questions, and fills up with medium ones when the category has too few easy ones, never hard ones. Geography has 9 easy questions, so a 20-question Easy game there has 11 medium ones. Mixed plays every level, as before ([D41](DECISIONS.md#d41-an-easy-or-mixed-difficulty-easy-by-default)).
+- Easy plays easy questions, and fills up with medium ones when the category has too few easy ones, never hard ones. Music & theatre has 12 easy questions, so a 20-question Easy game there has 8 medium ones. Mixed plays every level, as before ([D41](DECISIONS.md#d41-an-easy-or-mixed-difficulty-easy-by-default)).
+- Easy with any category plays only nine broad categories, such as general knowledge, geography and history: 503 easy questions. Games, TV and music come up on Easy only when the host picks their group, and sports, books, comics, board games, vehicles and celebrities only on Mixed with any category ([D42](DECISIONS.md#d42-easy-on-any-category-plays-only-broad-categories)).
 - A game is the host's number of questions and seconds each: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
 - The timer bar turns red for the last 5 seconds.
 - Short animations show what changed ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)). Each screen's contents fade in, the reveal's banner pops in and the right answer bumps once, the "+N" and new score of each player who scored pop in, new players fade into the lobby list, and the ✓ for an answer grows in. Players changing places in the sidebar and players leaving still jump. With reduced motion none of these play.
@@ -62,17 +63,17 @@ Open http://localhost:8787 in two tabs. Create a room in one, then join it from 
 
 ## Scripts
 
-| Script           | What it does                                                                            |
-| ---------------- | --------------------------------------------------------------------------------------- |
-| `pnpm dev`       | Runs `wrangler dev --live-reload` on port 8787                                          |
-| `pnpm build`     | Builds the client into `dist/client`                                                    |
-| `pnpm typecheck` | Regenerates the Worker types, then type-checks client, Worker, Vite config and scripts  |
-| `pnpm lint`      | Runs oxlint                                                                             |
-| `pnpm fmt`       | Formats everything with oxfmt                                                           |
-| `pnpm fmt:check` | Checks formatting without writing                                                       |
-| `pnpm test`      | Runs the Vitest tests once                                                              |
-| `pnpm questions` | Downloads 500 questions from Open Trivia DB into `data/questions.json` (about a minute) |
-| `pnpm deploy`    | Builds and deploys with `wrangler deploy` (the owner runs this)                         |
+| Script           | What it does                                                                             |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm dev`       | Runs `wrangler dev --live-reload` on port 8787                                           |
+| `pnpm build`     | Builds the client into `dist/client`                                                     |
+| `pnpm typecheck` | Regenerates the Worker types, then type-checks client, Worker, Vite config and scripts   |
+| `pnpm lint`      | Runs oxlint                                                                              |
+| `pnpm fmt`       | Formats everything with oxfmt                                                            |
+| `pnpm fmt:check` | Checks formatting without writing                                                        |
+| `pnpm test`      | Runs the Vitest tests once                                                               |
+| `pnpm questions` | Downloads the questions from Open Trivia DB into `data/questions.json` (about 4 minutes) |
+| `pnpm deploy`    | Builds and deploys with `wrangler deploy` (the owner runs this)                          |
 
 ## How dev works
 
@@ -143,6 +144,7 @@ src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
   game.ts               question picking, answer rules, points and score order
+  broad.ts              the broad Open Trivia DB categories, shared with the question script
   players.ts            seats: rejoining, taking an away seat back, the cap, names, the host
   messages.ts           message validation and nickname cleaning
   *.test.ts             Vitest tests for the file of the same name

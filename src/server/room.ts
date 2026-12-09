@@ -174,7 +174,7 @@ export class Room extends Server {
     await this.ask(
       {
         phase: "question",
-        questions: pickQuestions(questionsIn(QUESTIONS, category), count, difficulty),
+        questions: pickQuestions(questionsIn(QUESTIONS, category, difficulty), count, difficulty),
         timeLimit,
         index: 0,
         deadline: 0,

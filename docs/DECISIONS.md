@@ -275,6 +275,8 @@ Today you only see the other players in the lobby, the reveal and the results. F
 
 The first run gave 500 questions in all 24 categories, about a quarter of them about video games. The host's category setting in milestone 4 is the way to narrow it.
 
+2026-12-09: After the 500, the script now downloads every easy question in nine broad categories, and the file holds 951 questions ([D42](#d42-easy-on-any-category-plays-only-broad-categories)).
+
 ## D34. The question credit sits under every card
 
 2026-12-09
@@ -394,7 +396,23 @@ Friends found the questions too hard in the first test. The host now picks a dif
 - Mixed plays every level, as games did before.
 - No Medium or Hard choice. Of the seven groups, hard questions alone would fill a 20-question game only in Video games; in General knowledge, with 5 hard questions, a "hard" game would be mostly medium ones. Nobody asked for harder questions.
 - Easy is the default because a Mixed default is the game friends found too hard.
-- The levels are Open Trivia DB's, set by the people who wrote the questions. An easy video game question can still stump someone who doesn't play.
+- The levels are Open Trivia DB's. An easy video game question can still stump someone who doesn't play.
 - More categories, and categories inside categories, were the other option. With 500 questions, 16 of the 24 Open Trivia DB categories have fewer than 20, so smaller categories need a new download, one category at a time. That is a Later item on the roadmap.
 - The room stores the difficulty in the same `settings` key, so it adds no rows. Settings stored before this change get the default Easy when the room loads them.
 - A tab that loaded the page before a deploy with this change shows no difficulty until it reloads. Read from the code, not tried: its host can still change the other settings, because the lobby sends back the whole settings object from the last `state`, difficulty included.
+
+2026-12-09: Easy with "Any category" now plays only broad categories, from a bigger question file ([D42](#d42-easy-on-any-category-plays-only-broad-categories)).
+
+## D42. Easy on "Any category" plays only broad categories
+
+2026-12-09
+
+Playing on Easy ([D41](#d41-an-easy-or-mixed-difficulty-easy-by-default)), the owner still found many questions hard. 99 of the 160 easy questions in the old file came from the entertainment, sports and celebrity categories, many about one game or show, such as the name of a dog in _Postal 2_. Now Easy with "Any category" plays only nine broad Open Trivia DB categories: General Knowledge, Geography, Science & Nature, History, Mythology, Art, Animals, Mathematics and Gadgets. [broad.ts](../src/server/broad.ts) lists them, and the question script reads the same list.
+
+- The script keeps its pass of 500 questions from any category and difficulty. Then, with a new session token, it asks `api_count.php` how many easy questions each broad category has and downloads them, at most 50 a call ([Open Trivia DB API](https://opentdb.com/api_config.php)). The count includes true/false questions, so those calls ask for every type and the script drops the true/false ones, as it drops any question without 3 wrong answers.
+- The run on 2026-12-09 gave 951 questions, 503 of them easy and broad: General Knowledge 174, Geography 91, History 79, Science & Nature 70, Mathematics 22, Animals 19, Mythology 18, Art 16 and Gadgets 14. `wrangler deploy --dry-run` reports a total upload of 269.48 KiB, up from 172.04 KiB; the limit is 64 MiB.
+- Politics stays out: both its easy questions in the old file were about US presidents. Computers stays out too: a question like "What language does Node.js use?" needs the topic.
+- A group keeps its own questions on Easy. Picking Video games asks for video game questions. Every group but Music & theatre now has at least 30 easy questions, so Easy there plays only easy ones even in a 20-question game. Music & theatre, with 12, still fills up with medium ones.
+- Sports, books, comics, board games, vehicles and celebrities belong to no group and aren't broad, so they now come up only on Mixed with "Any category".
+- Mixed with "Any category" plays the whole file, where 610 of the 951 questions are easy, so it got easier too.
+- The levels and categories are still Open Trivia DB's. In a sample of 30 easy broad questions, a few were still hard, such as who was behind the South Sea Bubble, and a test game asked "What is the name of the company in Lethal Company?", a video game question filed under General Knowledge. If Easy still feels hard, the next step is a hand-picked list.
