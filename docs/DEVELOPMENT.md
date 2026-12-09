@@ -16,7 +16,8 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - No two players share a name. The server adds a number, ignoring case: "Ana", then "Ana 2", cutting a long name so the number fits 20 characters. A player keeps their number on reload, even after the first Ana leaves.
 - An empty room keeps everything for 2 minutes. If nobody comes back by then, it clears.
 - The host starts a game from the lobby, even alone. Everyone else sees who will start it.
-- A game is 10 questions of 15 seconds: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
+- In the lobby the host picks the number of questions (5, 10, 15 or 20), the seconds per question (10, 15, 20 or 30) and the category: any, or one of seven groups such as video games or geography. Everyone else sees a line like "10 questions · 15 s each · Any category" change as the host picks. The settings stay for Play again and when the host role moves on, and go back to 10, 15 and any when an empty room clears.
+- A game is the host's number of questions and seconds each: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
 - A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores (in the sidebar on wide screens).
 - The results show the final scores, including players who left. The host's Play again takes everyone back to the lobby.
 - Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
@@ -77,7 +78,7 @@ Rooms hibernate locally too. A room that sits idle for a while mid-question leav
 
 ## How the room runs a game
 
-[room.ts](../src/server/room.ts) keeps the whole game under one storage key, `game`, with the synchronous KV API ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). No key means the room is in the lobby. The seats live under a second key, `players`. `onStart()` loads both after every wake, and every change writes back straight away.
+[room.ts](../src/server/room.ts) keeps the whole game under one storage key, `game`, with the synchronous KV API ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). No key means the room is in the lobby. The seats live under a second key, `players`, and the host's settings under a third, `settings`. `onStart()` loads all three after every wake, and every change writes back straight away.
 
 Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)):
 
@@ -89,19 +90,22 @@ Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-publi
 
 The game itself:
 
-- `start` picks 10 questions, shuffles their options, records who is playing and sends question 0.
+- `settings` from the host in the lobby is stored, unless nothing changed, and sent to everyone in `state`. No key means the defaults.
+- `start` picks the set number of questions from the set category, shuffles their options, stores the time limit with the game, records who is playing and sends question 0.
 - Each phase change saves the game, sends the phase's message, then `state`. A question or a reveal then sets an alarm for when it ends; results wait for `playAgain`.
 - `onAlarm()` moves question to reveal, then reveal to the next question or to results. An alarm that fires before the stored end time sets itself again.
 - An answer is stored with `Date.now()` from when the message arrived. Points are added at the reveal. An answer that doesn't end the question sends `state`, so everyone sees who has answered.
 - `state` works out each player's `answered` and `score` from the stored game, so they add no writes.
 - `playAgain` deletes the key.
 
-[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking and shuffling questions, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens included, and cleans nicknames. All three have tests next to them.
+[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: which Open Trivia DB categories each category group holds, picking and shuffling questions, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens included, and cleans nicknames. All three have tests next to them.
 
 ## How the client follows the game
 
-[useRoom.ts](../src/client/useRoom.ts) keeps the phase and players from `state`, the latest `question`, `reveal` and `results`, and this player's answer to the current question, which it clears when the room goes back to the lobby. It sends the tab's token from [storage.ts](../src/client/storage.ts) in every `join`, and takes this player's id from `welcome`. [Room.tsx](../src/client/Room.tsx) picks the screen from the phase in `state` and passes each screen props and callbacks.
+[useRoom.ts](../src/client/useRoom.ts) keeps the phase, players and settings from `state`, the latest `question`, `reveal` and `results`, and this player's answer to the current question, which it clears when the room goes back to the lobby. It sends the tab's token from [storage.ts](../src/client/storage.ts) in every `join`, and takes this player's id from `welcome`. [Room.tsx](../src/client/Room.tsx) picks the screen from the phase in `state` and passes each screen props and callbacks.
 
+- The host's lobby has three `<select>`s ([SettingsPicker.tsx](../src/client/screens/Lobby/SettingsPicker.tsx)). A change shows straight away and goes to the server as `settings`; the next `state` confirms it.
+- "Question n of N" and the timer bar's full length come from `total` and `timeLimit` in `question`.
 - When a `question` arrives, `useRoom` adds `timeLeft` to `performance.now()` ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). The timer bar draws towards that point with `requestAnimationFrame`, which most browsers pause in background tabs, so a tab you come back to jumps to the right place. With reduced motion it moves once a second.
 - Answering locks the buttons straight away. The server can still ignore the answer, for example when it arrives after the deadline; the reveal shows what the server counted.
 - A player marked `watching` in `state` gets the options as flat tiles instead of buttons, and no result banner or ✗ in the reveal.
@@ -119,7 +123,7 @@ src/client/             React app
   useRoom.ts            owns the socket, the latest server state and this player's answer
   storage.ts            nickname and room tokens in localStorage and sessionStorage
   screens/Home/         create or join a room
-  screens/Lobby/        share link, player list and Start button
+  screens/Lobby/        share link, player list, settings and Start button
   screens/Question/     question, timer bar and answer buttons
   screens/Reveal/       result banner, marked options and the scores
   screens/Results/      final scores and Play again
@@ -190,7 +194,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, nickname cleaning, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring with different time limits, the category groups against the question file, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens and settings, nickname cleaning, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 

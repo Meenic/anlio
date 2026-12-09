@@ -1,16 +1,24 @@
 import { type Connection, Server, type WSMessage } from "partyserver";
 import {
+  DEFAULT_SETTINGS,
   type Player,
-  QUESTION_COUNT,
-  QUESTION_TIME_MS,
   type QuestionMessage,
   REPLACED_CLOSE_CODE,
   type ResultsMessage,
   type RevealMessage,
   ROOM_FULL_CLOSE_CODE,
   type ServerMessage,
+  type Settings,
 } from "../shared/protocol";
-import { answerPoints, canAnswer, type Game, pickQuestions, QUESTIONS, sortScores } from "./game";
+import {
+  answerPoints,
+  canAnswer,
+  type Game,
+  pickQuestions,
+  QUESTIONS,
+  questionsIn,
+  sortScores,
+} from "./game";
 import { cleanName, parseClientMessage } from "./messages";
 import { dropAway, hostId, type Seat, type SeatRequest, takeSeat } from "./players";
 
@@ -21,6 +29,8 @@ type PlayerState = { id: string };
 const GAME_KEY = "game";
 // The seats, in join order.
 const SEATS_KEY = "players";
+// The host's settings for the next game. None means the defaults.
+const SETTINGS_KEY = "settings";
 const REVEAL_TIME_MS = 4_000;
 // How long an empty room waits before clearing.
 const EMPTY_ROOM_MS = 120_000;
@@ -31,10 +41,12 @@ export class Room extends Server {
   // Copy of the stored game, reloaded after hibernation.
   private game: Game | null = null;
   private seats: Seat[] = [];
+  private settings: Settings = DEFAULT_SETTINGS;
 
   onStart() {
     this.game = this.ctx.storage.kv.get<Game>(GAME_KEY) ?? null;
     this.seats = this.ctx.storage.kv.get<Seat[]>(SEATS_KEY) ?? [];
+    this.settings = this.ctx.storage.kv.get<Settings>(SETTINGS_KEY) ?? DEFAULT_SETTINGS;
   }
 
   async onMessage(connection: Connection<PlayerState>, message: WSMessage) {
@@ -52,6 +64,15 @@ export class Room extends Server {
           return;
         }
         await this.join(connection, { token: msg.token, resume: msg.resume, name });
+        return;
+      }
+      case "settings": {
+        if (!this.isHost(connection)) {
+          send(connection, { type: "error", message: "Only the host can change the settings" });
+          return;
+        }
+        const { count, timeLimit, category } = msg;
+        if (!this.game) this.saveSettings({ count, timeLimit, category });
         return;
       }
       case "start": {
@@ -148,10 +169,12 @@ export class Room extends Server {
 
   private async startGame() {
     this.dropAwaySeats();
+    const { count, timeLimit, category } = this.settings;
     await this.ask(
       {
         phase: "question",
-        questions: pickQuestions(QUESTIONS, QUESTION_COUNT),
+        questions: pickQuestions(questionsIn(QUESTIONS, category), count),
+        timeLimit,
         index: 0,
         deadline: 0,
         endsAt: 0,
@@ -164,7 +187,7 @@ export class Room extends Server {
 
   private async ask(game: Game, index: number) {
     game.index = index;
-    game.deadline = Date.now() + QUESTION_TIME_MS;
+    game.deadline = Date.now() + game.timeLimit;
     game.endsAt = game.deadline;
     game.answers = [];
     await this.enter(game, "question");
@@ -218,6 +241,20 @@ export class Room extends Server {
     this.ctx.storage.kv.put(SEATS_KEY, seats);
   }
 
+  private saveSettings(settings: Settings) {
+    const old = this.settings;
+    if (
+      settings.count === old.count &&
+      settings.timeLimit === old.timeLimit &&
+      settings.category === old.category
+    ) {
+      return;
+    }
+    this.settings = settings;
+    this.ctx.storage.kv.put(SETTINGS_KEY, settings);
+    this.broadcastState();
+  }
+
   private dropAwaySeats() {
     const seats = dropAway(this.seats, this.connectedIds());
     if (seats.length !== this.seats.length) this.saveSeats(seats);
@@ -227,6 +264,7 @@ export class Room extends Server {
   private async clear() {
     this.game = null;
     this.seats = [];
+    this.settings = DEFAULT_SETTINGS;
     await this.ctx.storage.deleteAll();
   }
 
@@ -270,6 +308,7 @@ export class Room extends Server {
       roomCode: this.name,
       phase: this.game?.phase ?? "lobby",
       players: this.players(),
+      settings: this.settings,
     };
     this.broadcast(JSON.stringify(msg));
   }
@@ -300,7 +339,15 @@ function phaseMessage(game: Game): ServerMessage {
 function questionMessage(game: Game): QuestionMessage {
   const { text, options } = game.questions[game.index];
   const timeLeft = Math.max(game.deadline - Date.now(), 0);
-  return { type: "question", index: game.index, text, options, timeLeft };
+  return {
+    type: "question",
+    index: game.index,
+    text,
+    options,
+    total: game.questions.length,
+    timeLimit: game.timeLimit,
+    timeLeft,
+  };
 }
 
 function revealMessage(game: Game): RevealMessage {
@@ -317,7 +364,10 @@ function revealMessage(game: Game): RevealMessage {
 function pointsByPlayer(game: Game): Record<string, number> {
   const { correct } = game.questions[game.index];
   return Object.fromEntries(
-    game.answers.map((a) => [a.id, answerPoints(a.choice === correct, game.deadline - a.at)]),
+    game.answers.map((a) => [
+      a.id,
+      answerPoints(a.choice === correct, game.deadline - a.at, game.timeLimit),
+    ]),
   );
 }
 

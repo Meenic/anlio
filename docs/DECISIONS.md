@@ -160,6 +160,8 @@ The host can start with only themself in the room. That makes solo testing and s
 
 The `start` message is only `{ type: "start" }` in milestone 2. Milestone 4 adds a `settings` field with the host settings and checks it then. An empty object now would have nothing to check, and no deployed client depends on the message yet.
 
+2026-12-09: Superseded by [D35](#d35-the-hosts-settings-live-in-the-lobby). `start` stays empty, and the settings come in their own message, so the others see them in the lobby.
+
 ## D24. Scores are a sorted list
 
 2026-12-08
@@ -171,6 +173,8 @@ The `start` message is only `{ type: "start" }` in milestone 2. Milestone 4 adds
 2026-12-08
 
 A question moves to the reveal as soon as every player in the game who is still connected has answered. The room checks on each answer and when a player leaves. Otherwise the question runs its full 15 seconds. Waiting out the clock after everyone has answered drags with a few friends. Points still count from the full deadline, so ending early changes nobody's score.
+
+2026-12-09: The full time is now the host's choice of 10 to 30 seconds ([D35](#d35-the-hosts-settings-live-in-the-lobby)).
 
 ## D26. Players who leave keep their score
 
@@ -281,3 +285,18 @@ Every screen ends with "Questions from Open Trivia DB, changed, under CC BY-SA 4
 - Open Trivia DB asks for no particular wording. Its [API page](https://opentdb.com/api_config.php) only says the data is under CC BY-SA 4.0.
 - "changed" is in the footer even though the wording only lost the spaces around it: it costs one word and covers the licence's "indicate if changes were made".
 - The questions stay inside the Worker. `wrangler deploy --dry-run --outdir <folder>` reports a total upload of about 165 KiB, and the Free plan allows 64 MiB uncompressed ([Workers limits](https://developers.cloudflare.com/workers/platform/limits/)).
+
+## D35. The host's settings live in the lobby
+
+2026-12-09
+
+The host picks the question count, the time per question and the category in the lobby, and everyone sees them change. This supersedes [D23](#d23-start-carries-no-settings-until-milestone-4): `start` stays `{ type: "start" }`, and a new `settings {count, timeLimit, category}` message carries the choices.
+
+- The room stores the settings under their own key, `settings`, and sends them in `state`. Only the host may send `settings`; anyone else gets an `error`, and outside the lobby the message is ignored, like `start`. A change to the same values writes nothing. Each change writes one row, a few per game next to the roughly 175 a game writes. A host could send changes in a loop, but a rejoin with another name already writes a row the same way, so this adds no new kind of hole.
+- Keeping them in storage means a new host, after the old one leaves, starts from the same settings, and Play again keeps them. A room that empties and clears goes back to the defaults: 10 questions, 15 seconds, any category. Sending them with `start` would hide them from the others until the game began, and a new host would start from the defaults.
+- The choices are fixed lists: 5, 10, 15 or 20 questions, and 10, 15, 20 or 30 seconds. The server accepts only those exact numbers. Times are in milliseconds, like `timeLeft`.
+- The category is "any" or one of seven groups of Open Trivia DB categories: video games, film, TV and anime, music and theatre, science and nature, history and myth, general knowledge, and geography. Of the 24 categories in `data/questions.json`, 12 have fewer than 10 questions and 16 fewer than 20, so most couldn't fill a game on their own. Each group has at least 37, so even 20 questions fit; a test checks every category against the file for at least 20. Sports, books, comics, board games, vehicles, celebrities and art, 57 questions, come up only under "any". [game.ts](../src/server/game.ts) maps the groups, so the client bundle carries only the ids and labels.
+- If a category ever has fewer questions than the count, for example after a fresh `pnpm questions`, the game plays all it has. A category with none would break `start`; the tests fail first, since they want at least 20 in each.
+- The game stores its own time limit, which sets each deadline and the speed bonus: `500 + 500 × (time left ÷ time limit)`. So a correct answer still scores 500 to 1000 at any length.
+- `question` gains `total` and `timeLimit`: the running game's question count and time, for "Question n of N" and the timer bar. A player who reloads mid-game gets them with the `question` they catch up on. `state.settings` is the next game's settings, which can differ.
+- On the host's page the picked value shows straight away, before the server's `state` confirms it, since React's controlled `<select>` needs its value updated in `onChange` ([React docs](https://react.dev/reference/react-dom/components/select)). A `state` sent for something else in that moment can show the old value until the server's reply arrives.

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { type Player, QUESTION_COUNT, type RevealMessage } from "../../../shared/protocol";
+import type { Player, RevealMessage } from "../../../shared/protocol";
 import { AnswerTile } from "../../ui/AnswerTile";
 import { Card } from "../../ui/Card";
 import { CheckIcon, ClockIcon, CrossIcon } from "../../ui/icons";
@@ -33,7 +33,7 @@ export function Reveal({ question, reveal, players, selfId, watching, strip, sid
 
   return (
     <Card
-      title={`Question ${question.index + 1} of ${QUESTION_COUNT}`}
+      title={`Question ${question.index + 1} of ${question.total}`}
       strip={strip}
       sidebar={sidebar}
     >

@@ -6,8 +6,20 @@ export const MAX_PLAYERS = 12;
 // The client maps each colour number to a token.
 export const AVATAR_COLOURS = 4;
 export const OPTION_COUNT = 4;
-export const QUESTION_COUNT = 10;
-export const QUESTION_TIME_MS = 15_000;
+// The host's choices, in the lobby's order.
+export const QUESTION_COUNTS = [5, 10, 15, 20];
+export const TIME_LIMITS_MS = [10_000, 15_000, 20_000, 30_000];
+// Groups of Open Trivia DB categories; game.ts maps them. "any" plays every question.
+export const CATEGORIES = [
+  { id: "any", label: "Any category" },
+  { id: "games", label: "Video games" },
+  { id: "screen", label: "Film, TV & anime" },
+  { id: "music", label: "Music & theatre" },
+  { id: "science", label: "Science & nature" },
+  { id: "history", label: "History & myth" },
+  { id: "general", label: "General knowledge" },
+  { id: "geography", label: "Geography" },
+] as const;
 // A tab's secret token: 16 random bytes as hex.
 export const TOKEN_PATTERN = /^[0-9a-f]{32}$/;
 // Close code for a socket whose seat a newer connection took.
@@ -19,6 +31,13 @@ export const ROOM_FULL_CLOSE_CODE = 4002;
 export const PARTY = "room";
 
 export type Phase = "lobby" | "question" | "reveal" | "results";
+
+export type CategoryId = (typeof CATEGORIES)[number]["id"];
+
+// The next game's settings. `timeLimit` is in ms.
+export type Settings = { count: number; timeLimit: number; category: CategoryId };
+
+export const DEFAULT_SETTINGS: Settings = { count: 10, timeLimit: 15_000, category: "any" };
 
 export type Player = {
   id: string;
@@ -46,6 +65,7 @@ export type PlayerScore = {
 export type ClientMessage =
   // `resume`: this browser's last token for the room, to take back an away seat.
   | { type: "join"; name: string; token: string; resume?: string }
+  | ({ type: "settings" } & Settings)
   | { type: "start" }
   | { type: "answer"; questionIndex: number; choice: number }
   | { type: "playAgain" };
@@ -55,6 +75,10 @@ export type QuestionMessage = {
   index: number;
   text: string;
   options: string[];
+  // Questions in this game.
+  total: number;
+  // The game's ms per question.
+  timeLimit: number;
   // Ms left when the server sent it.
   timeLeft: number;
 };
@@ -74,7 +98,7 @@ export type ResultsMessage = { type: "results"; finalScores: PlayerScore[] };
 export type ServerMessage =
   // Sent only to the joining connection: its public player id.
   | { type: "welcome"; id: string }
-  | { type: "state"; roomCode: string; phase: Phase; players: Player[] }
+  | { type: "state"; roomCode: string; phase: Phase; players: Player[]; settings: Settings }
   | QuestionMessage
   | RevealMessage
   | ResultsMessage

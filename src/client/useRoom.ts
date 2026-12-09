@@ -2,6 +2,7 @@ import usePartySocket from "partysocket/react";
 import { useState } from "react";
 import {
   type ClientMessage,
+  DEFAULT_SETTINGS,
   PARTY,
   type Phase,
   type Player,
@@ -11,6 +12,7 @@ import {
   type RevealMessage,
   ROOM_FULL_CLOSE_CODE,
   type ServerMessage,
+  type Settings,
 } from "../shared/protocol";
 import { rememberToken, tabToken } from "./storage";
 
@@ -21,6 +23,8 @@ export type RoomState = {
   connected: boolean;
   phase: Phase;
   players: Player[];
+  // The next game's settings.
+  settings: Settings;
   // The latest of each, or null before the first one arrives.
   question: TimedQuestion | null;
   reveal: RevealMessage | null;
@@ -34,6 +38,7 @@ export type RoomState = {
   full: boolean;
   // This player's public id, or "" until the server sends it.
   selfId: string;
+  changeSettings: (settings: Settings) => void;
   start: () => void;
   answer: (choice: number) => void;
   playAgain: () => void;
@@ -50,6 +55,7 @@ export function useRoom(room: string, name: string): RoomState {
   const [full, setFull] = useState(false);
   const [phase, setPhase] = useState<Phase>("lobby");
   const [players, setPlayers] = useState<Player[]>([]);
+  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [question, setQuestion] = useState<TimedQuestion | null>(null);
   const [reveal, setReveal] = useState<RevealMessage | null>(null);
   const [results, setResults] = useState<ResultsMessage | null>(null);
@@ -81,6 +87,7 @@ export function useRoom(room: string, name: string): RoomState {
         case "state":
           setPhase(msg.phase);
           setPlayers(msg.players);
+          setSettings(msg.settings);
           setError(null);
           if (msg.phase === "lobby") setAnswered(null);
           break;
@@ -110,6 +117,7 @@ export function useRoom(room: string, name: string): RoomState {
     connected,
     phase,
     players,
+    settings,
     question,
     reveal,
     results,
@@ -118,6 +126,11 @@ export function useRoom(room: string, name: string): RoomState {
     replaced,
     full,
     selfId,
+    // Shown straight away; the next state confirms or undoes it.
+    changeSettings(s) {
+      setSettings(s);
+      send({ type: "settings", ...s });
+    },
     start: () => send({ type: "start" }),
     answer(c) {
       if (!question || choice !== null) return;

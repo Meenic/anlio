@@ -1,5 +1,5 @@
 import questions from "../../data/questions.json";
-import { type PlayerScore, QUESTION_TIME_MS } from "../shared/protocol";
+import type { CategoryId, PlayerScore } from "../shared/protocol";
 
 // One entry in data/questions.json.
 export type SourceQuestion = {
@@ -17,6 +17,8 @@ export type GameQuestion = { text: string; options: string[]; correct: number };
 export type Game = {
   phase: "question" | "reveal" | "results";
   questions: GameQuestion[];
+  // Ms per question.
+  timeLimit: number;
   index: number;
   // The current question's deadline, in ms since the epoch.
   deadline: number;
@@ -30,13 +32,45 @@ export type Game = {
 
 export const QUESTIONS: readonly SourceQuestion[] = questions;
 
+// The Open Trivia DB categories in each group. The rest come up only under "any".
+export const CATEGORY_SOURCES: Record<Exclude<CategoryId, "any">, string[]> = {
+  games: ["Entertainment: Video Games"],
+  screen: [
+    "Entertainment: Film",
+    "Entertainment: Television",
+    "Entertainment: Japanese Anime & Manga",
+    "Entertainment: Cartoon & Animations",
+  ],
+  music: ["Entertainment: Music", "Entertainment: Musicals & Theatres"],
+  science: [
+    "Science & Nature",
+    "Science: Computers",
+    "Science: Mathematics",
+    "Science: Gadgets",
+    "Animals",
+  ],
+  history: ["History", "Mythology", "Politics"],
+  general: ["General Knowledge"],
+  geography: ["Geography"],
+};
+
+// The questions in a category.
+export function questionsIn(
+  source: readonly SourceQuestion[],
+  category: CategoryId,
+): readonly SourceQuestion[] {
+  if (category === "any") return source;
+  const names = CATEGORY_SOURCES[category];
+  return source.filter((q) => names.includes(q.category));
+}
+
 // One answer per player per question, before the deadline, from players in the game.
 export function canAnswer(game: Game, id: string, index: number, now: number): boolean {
   if (game.phase !== "question" || index !== game.index || now > game.deadline) return false;
   return game.players.some((p) => p.id === id) && !game.answers.some((a) => a.id === id);
 }
 
-// `count` random questions, each with its options in random order.
+// Up to `count` random questions, each with its options in random order.
 export function pickQuestions(source: readonly SourceQuestion[], count: number): GameQuestion[] {
   return shuffle(source)
     .slice(0, count)
@@ -48,10 +82,10 @@ export function pickQuestions(source: readonly SourceQuestion[], count: number):
 }
 
 // 500 for a correct answer plus up to 500 for speed; 0 for a wrong one.
-export function answerPoints(correct: boolean, timeLeftMs: number): number {
+export function answerPoints(correct: boolean, timeLeftMs: number, timeLimitMs: number): number {
   if (!correct) return 0;
-  const left = Math.min(Math.max(timeLeftMs, 0), QUESTION_TIME_MS);
-  return Math.round(500 + (500 * left) / QUESTION_TIME_MS);
+  const left = Math.min(Math.max(timeLeftMs, 0), timeLimitMs);
+  return Math.round(500 + (500 * left) / timeLimitMs);
 }
 
 // Highest score first; ties keep the given order (join order).

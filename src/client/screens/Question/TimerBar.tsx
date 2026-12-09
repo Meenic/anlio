@@ -1,11 +1,10 @@
 import { useEffect, useRef } from "react";
-import { QUESTION_TIME_MS } from "../../../shared/protocol";
 
-// endsAt is on the performance.now() clock.
-type Props = { endsAt: number };
+// endsAt is on the performance.now() clock; timeLimit is the full time in ms.
+type Props = { endsAt: number; timeLimit: number };
 
 // Shrinks to nothing at endsAt. With reduced motion it moves once a second.
-export function TimerBar({ endsAt }: Props) {
+export function TimerBar({ endsAt, timeLimit }: Props) {
   const bar = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -16,12 +15,12 @@ export function TimerBar({ endsAt }: Props) {
     const draw = () => {
       const left = Math.max(endsAt - performance.now(), 0);
       const shown = stepped ? Math.ceil(left / 1000) * 1000 : left;
-      el.style.transform = `scaleX(${shown / QUESTION_TIME_MS})`;
+      el.style.transform = `scaleX(${shown / timeLimit})`;
       if (left > 0) frame = requestAnimationFrame(draw);
     };
     draw();
     return () => cancelAnimationFrame(frame);
-  }, [endsAt]);
+  }, [endsAt, timeLimit]);
 
   return (
     <div className="h-3 overflow-hidden rounded-full bg-mist">

@@ -1,8 +1,12 @@
 import type { WSMessage } from "partyserver";
 import {
+  CATEGORIES,
+  type CategoryId,
   type ClientMessage,
   NAME_MAX_LENGTH,
   OPTION_COUNT,
+  QUESTION_COUNTS,
+  TIME_LIMITS_MS,
   TOKEN_PATTERN,
 } from "../shared/protocol";
 
@@ -26,6 +30,12 @@ export function parseClientMessage(raw: WSMessage): ClientMessage | null {
       if (resume === undefined) return { type: "join", name, token };
       return isToken(resume) ? { type: "join", name, token, resume } : null;
     }
+    case "settings": {
+      const { count, timeLimit, category } = msg;
+      if (!isOneOf(count, QUESTION_COUNTS) || !isOneOf(timeLimit, TIME_LIMITS_MS)) return null;
+      if (!isCategory(category)) return null;
+      return { type: "settings", count, timeLimit, category };
+    }
     case "start":
       return { type: "start" };
     case "answer": {
@@ -39,6 +49,14 @@ export function parseClientMessage(raw: WSMessage): ClientMessage | null {
     default:
       return null;
   }
+}
+
+function isOneOf(value: unknown, list: readonly number[]): value is number {
+  return typeof value === "number" && list.includes(value);
+}
+
+function isCategory(value: unknown): value is CategoryId {
+  return CATEGORIES.some((c) => c.id === value);
 }
 
 function isToken(value: unknown): value is string {

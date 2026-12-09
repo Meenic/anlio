@@ -5,6 +5,7 @@ import { cleanName, MAX_MESSAGE_LENGTH, parseClientMessage } from "./messages";
 const parse = (value: unknown) => parseClientMessage(JSON.stringify(value));
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const OTHER = "fedcba9876543210fedcba9876543210";
+const SETTINGS = { count: 5, timeLimit: 10_000, category: "geography" };
 
 describe("parseClientMessage", () => {
   it("accepts every client message in its right shape", () => {
@@ -20,6 +21,7 @@ describe("parseClientMessage", () => {
       resume: OTHER,
     });
     expect(parse({ type: "start" })).toEqual({ type: "start" });
+    expect(parse({ type: "settings", ...SETTINGS })).toEqual({ type: "settings", ...SETTINGS });
     expect(parse({ type: "answer", questionIndex: 3, choice: 2 })).toEqual({
       type: "answer",
       questionIndex: 3,
@@ -30,6 +32,10 @@ describe("parseClientMessage", () => {
 
   it("drops unknown fields", () => {
     expect(parse({ type: "start", settings: { count: 99 } })).toEqual({ type: "start" });
+    expect(parse({ type: "settings", ...SETTINGS, rounds: 3 })).toEqual({
+      type: "settings",
+      ...SETTINGS,
+    });
     expect(parse({ type: "join", name: "Ana", token: TOKEN, isHost: true })).toEqual({
       type: "join",
       name: "Ana",
@@ -90,6 +96,24 @@ describe("parseClientMessage", () => {
     expect(parse({ type: "answer", questionIndex: 0, choice: 4 })).toBeNull();
     expect(parse({ type: "answer", questionIndex: 0, choice: 0.5 })).toBeNull();
     expect(parse({ type: "answer", questionIndex: 0, choice: "2" })).toBeNull();
+  });
+
+  it("refuses settings with a count that isn't one of the choices", () => {
+    for (const count of [undefined, 0, 7, 10.5, 100, "10", null]) {
+      expect(parse({ type: "settings", ...SETTINGS, count })).toBeNull();
+    }
+  });
+
+  it("refuses settings with a time limit that isn't one of the choices", () => {
+    for (const timeLimit of [undefined, 0, 15, 12_000, 15_000.5, "15000"]) {
+      expect(parse({ type: "settings", ...SETTINGS, timeLimit })).toBeNull();
+    }
+  });
+
+  it("refuses settings with an unknown category", () => {
+    for (const category of [undefined, "", "Geography", "ANY", "toString", 3]) {
+      expect(parse({ type: "settings", ...SETTINGS, category })).toBeNull();
+    }
   });
 });
 

@@ -86,8 +86,10 @@ export function Room({ room, name }: Props) {
       room={room}
       connected={state.connected}
       players={players}
+      settings={state.settings}
       error={state.error}
       selfId={selfId}
+      onSettings={state.changeSettings}
       onStart={state.start}
       sidebar={sidebar}
     />

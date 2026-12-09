@@ -1,35 +1,49 @@
 import { describe, expect, it } from "vitest";
-import { QUESTION_TIME_MS } from "../shared/protocol";
+import { CATEGORIES, QUESTION_COUNTS } from "../shared/protocol";
 import {
   answerPoints,
+  CATEGORY_SOURCES,
   canAnswer,
   type Game,
   pickQuestions,
+  QUESTIONS,
+  questionsIn,
   type SourceQuestion,
   sortScores,
 } from "./game";
 
 describe("answerPoints", () => {
+  const LIMIT = 15_000;
+
   it("gives 1000 for a correct answer with the full time left", () => {
-    expect(answerPoints(true, QUESTION_TIME_MS)).toBe(1000);
+    expect(answerPoints(true, LIMIT, LIMIT)).toBe(1000);
   });
 
   it("gives 750 for a correct answer halfway", () => {
-    expect(answerPoints(true, QUESTION_TIME_MS / 2)).toBe(750);
+    expect(answerPoints(true, LIMIT / 2, LIMIT)).toBe(750);
   });
 
   it("gives 500 for a correct answer at the deadline", () => {
-    expect(answerPoints(true, 0)).toBe(500);
+    expect(answerPoints(true, 0, LIMIT)).toBe(500);
   });
 
   it("gives 0 for a wrong answer, however fast", () => {
-    expect(answerPoints(false, QUESTION_TIME_MS)).toBe(0);
-    expect(answerPoints(false, 0)).toBe(0);
+    expect(answerPoints(false, LIMIT, LIMIT)).toBe(0);
+    expect(answerPoints(false, 0, LIMIT)).toBe(0);
   });
 
   it("clamps the time left to the question's length", () => {
-    expect(answerPoints(true, -1000)).toBe(500);
-    expect(answerPoints(true, QUESTION_TIME_MS * 2)).toBe(1000);
+    expect(answerPoints(true, -1000, LIMIT)).toBe(500);
+    expect(answerPoints(true, LIMIT * 2, LIMIT)).toBe(1000);
+  });
+
+  it("scales the speed bonus to another time limit", () => {
+    expect(answerPoints(true, 10_000, 10_000)).toBe(1000);
+    expect(answerPoints(true, 2_500, 10_000)).toBe(625);
+    expect(answerPoints(true, 15_000, 10_000)).toBe(1000);
+    // The same 5 s left is worth less when the question is longer.
+    expect(answerPoints(true, 5_000, 10_000)).toBe(750);
+    expect(answerPoints(true, 5_000, 30_000)).toBe(583);
   });
 });
 
@@ -60,6 +74,7 @@ describe("canAnswer", () => {
     return {
       phase: "question",
       questions: [],
+      timeLimit: 15_000,
       index: 2,
       deadline,
       endsAt: deadline,
@@ -122,6 +137,52 @@ describe("pickQuestions", () => {
       const i = Number(q.text.slice(1));
       expect(q.options.toSorted()).toEqual([`right${i}`, `wrong${i}a`, `wrong${i}b`, `wrong${i}c`]);
       expect(q.options[q.correct]).toBe(`right${i}`);
+    }
+  });
+
+  it("picks all of them when there are fewer than asked", () => {
+    expect(pickQuestions(source, 20)).toHaveLength(5);
+  });
+});
+
+describe("questionsIn", () => {
+  const source: SourceQuestion[] = [
+    "Geography",
+    "History",
+    "Mythology",
+    "Sports",
+    "Entertainment: Film",
+  ].map((category) => ({
+    category,
+    difficulty: "easy",
+    question: category,
+    correct: "a",
+    incorrect: ["b", "c", "d"],
+  }));
+  const texts = (qs: readonly SourceQuestion[]) => qs.map((q) => q.question);
+
+  it("keeps every question for any category", () => {
+    expect(questionsIn(source, "any")).toHaveLength(5);
+  });
+
+  it("keeps only the group's categories", () => {
+    expect(texts(questionsIn(source, "history"))).toEqual(["History", "Mythology"]);
+    expect(texts(questionsIn(source, "screen"))).toEqual(["Entertainment: Film"]);
+    expect(questionsIn(source, "games")).toEqual([]);
+  });
+
+  it("maps every group to categories in the question file", () => {
+    const inFile = new Set(QUESTIONS.map((q) => q.category));
+    for (const names of Object.values(CATEGORY_SOURCES)) {
+      for (const name of names) expect(inFile).toContain(name);
+    }
+  });
+
+  it("has enough questions in every category for the longest game", () => {
+    for (const { id } of CATEGORIES) {
+      expect(questionsIn(QUESTIONS, id).length).toBeGreaterThanOrEqual(
+        Math.max(...QUESTION_COUNTS),
+      );
     }
   });
 });

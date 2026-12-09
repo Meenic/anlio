@@ -1,24 +1,38 @@
 import type { ReactNode } from "react";
-import type { Player } from "../../../shared/protocol";
+import type { Player, Settings } from "../../../shared/protocol";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { PlayerList } from "../../ui/PlayerList";
+import { SettingsPicker, SettingsSummary } from "./SettingsPicker";
 
 type Props = {
   room: string;
   connected: boolean;
   players: Player[];
+  settings: Settings;
   error: string | null;
   selfId: string;
+  onSettings: (settings: Settings) => void;
   onStart: () => void;
   sidebar: ReactNode;
 };
 
-export function Lobby({ room, connected, players, error, selfId, onStart, sidebar }: Props) {
+export function Lobby({
+  room,
+  connected,
+  players,
+  settings,
+  error,
+  selfId,
+  onSettings,
+  onStart,
+  sidebar,
+}: Props) {
   const shareLink = `${window.location.origin}/${room}`;
   // The server's list always includes this player, so empty means it hasn't arrived yet.
   const joined = players.length > 0;
   const host = players.find((p) => p.isHost);
+  const isHost = host?.id === selfId;
 
   return (
     <Card title={`Room ${room}`} sidebar={sidebar}>
@@ -38,8 +52,15 @@ export function Lobby({ room, connected, players, error, selfId, onStart, sideba
           <div className="mt-6 md:hidden">
             <PlayerList players={players} selfId={selfId} />
           </div>
+          <div className="mt-6">
+            {isHost ? (
+              <SettingsPicker settings={settings} onChange={onSettings} />
+            ) : (
+              <SettingsSummary settings={settings} />
+            )}
+          </div>
           <div className="mt-6 grid">
-            {host?.id === selfId ? (
+            {isHost ? (
               <Button onClick={onStart}>Start game</Button>
             ) : (
               host && (
