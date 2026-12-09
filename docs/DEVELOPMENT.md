@@ -234,14 +234,53 @@ gh run list --limit 5
 
 ## Deploying
 
-Not done yet; it is milestone 5. The owner runs it ([D16](DECISIONS.md#d16-the-owner-deploys)). It needs a Cloudflare login once:
+Only the owner deploys ([D16](DECISIONS.md#d16-the-owner-deploys)). Anlio goes to `https://anlio.<subdomain>.workers.dev`, where `<subdomain>` is the Cloudflare account's workers.dev subdomain ([D40](DECISIONS.md#d40-anlio-runs-on-workersdev)). The dashboard shows it, and can change it, under Workers & Pages. It hasn't been deployed yet; that is milestone 5.
+
+### Log in once
+
+Log in to Cloudflare. This opens the browser, and Wrangler saves the login in a plain-text file (add `--use-keyring` to keep it in the system keychain instead):
 
 ```sh
 pnpm exec wrangler login
 ```
 
-Build and deploy to the `*.workers.dev` subdomain:
+Check which account you're logged in to:
+
+```sh
+pnpm exec wrangler whoami
+```
+
+### Deploy
+
+Run every check in [Checking a change](#checking-a-change) first. Then, to see what would upload without uploading anything:
+
+```sh
+pnpm exec wrangler deploy --dry-run --outdir .wrangler/dry-run
+```
+
+It builds the client and prints the upload size and the bindings. On 2026-12-09 that was `Total Upload: 172.04 KiB / gzip: 47.49 KiB`, well under the Free plan's 64 MiB, and one binding, `env.Room (Room)`, a Durable Object. It doesn't print the storage type; SQLite comes from `exports` in `wrangler.jsonc`.
+
+Build and deploy:
 
 ```sh
 pnpm deploy
 ```
+
+pnpm has a built-in `deploy` command, but for `deploy` a script with the same name wins ([pnpm docs](https://pnpm.io/cli/pm)), so this runs `wrangler deploy` from `package.json`.
+
+The output should show the same upload size and the Room binding as the dry run, and no errors. The first deploy also creates the Room's Durable Object namespace ([Cloudflare docs](https://developers.cloudflare.com/durable-objects/reference/durable-objects-migrations/)). Then open the workers.dev URL and play a game.
+
+- The Room is declared in `exports`, not `migrations`. The two can't be mixed, and once a deploy has used `exports`, later deploys must keep using it.
+- workers.dev runs Browser Integrity Check on every request, and it can't be turned off there ([workers.dev docs](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)). Browsers pass. A script that opens raw WebSockets with a library's default user agent can get error 1010.
+
+### Test with friends
+
+After a deploy that changed anything players see, play with at least two phones and a desktop in one room:
+
+1. One player creates the room. One joins from the shared link, another by typing the code.
+2. Play a whole game, through the results and Play again.
+3. Mid-question, reload a phone before it answers. It should come back in its seat, with its score and the answer buttons.
+4. Mid-game, switch a phone to another app or lock it for a few seconds, then come back. It should reconnect to its seat.
+5. Sounds: after the first tap, the lock-in click, the reveal and the results should play. Mute on one phone, reload: it should stay muted.
+6. On an iPhone, play a question with the silent switch on, then off. Write down whether the sounds play each time, and whether music from another app keeps playing ([D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted)).
+7. Write down anything odd with the device, browser and time. Problems become roadmap items.

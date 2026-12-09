@@ -11,7 +11,9 @@ One Cloudflare Worker does two jobs ([D1](DECISIONS.md#d1-run-everything-on-the-
 
 Each room is one Durable Object, created the first time someone connects to its code. `partyserver` handles routing and connections on the server, and `partysocket` connects and reconnects from the browser. The design targets a few rooms at a time, with 2 to 12 players each.
 
-Status: built.
+The Worker is served on the account's workers.dev address, `anlio.<subdomain>.workers.dev` ([D40](DECISIONS.md#d40-anlio-runs-on-workersdev)).
+
+Status: built. The first deploy is milestone 5.
 
 ## The room
 
@@ -109,7 +111,7 @@ One entry in `data/questions.json`:
 | ----------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Worker requests                     | 100,000 a day, then Error 1027                                                    | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
 | Worker CPU time                     | 10 ms per request                                                                 | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
-| Worker size                         | 64 MiB uncompressed; Anlio's is about 165 KiB with the 500 questions              | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
+| Worker size                         | 64 MiB uncompressed; Anlio's is about 172 KiB with the 500 questions              | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
 | Durable Object requests             | 100,000 a day, including alarms and incoming WebSocket messages (counted 20 to 1) | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |
 | Durable Object duration             | 13,000 GB-s a day                                                                 | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |
 | Durable Object storage rows written | 100,000 a day                                                                     | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |

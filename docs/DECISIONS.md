@@ -370,3 +370,14 @@ Each note is a triangle wave with a short fade, at a quiet volume. The longest s
 - Sound is on by default. A speaker button to the right of every screen's title mutes it, and localStorage remembers that per browser. Open tabs pick up a change made in another tab on their next reload. Turning sound on plays the click, so you hear that it works. Below `md` the title is padded on the button's side only: with padding on both sides, "Question 10 of 20" wraps at 375 px.
 - `navigator.audioSession.type` stays at its default. The [Audio Session draft](https://w3c.github.io/audio-session/) gives an `AudioContext` the `ambient` type, which mixes with other audio, so by the draft a friend's music keeps playing. That wasn't tested. Whether the iPhone's silent switch mutes these sounds isn't covered by the docs read, and waits for a test on a real iPhone.
 - Sounds ignore reduced-motion settings: they aren't motion, and the mute button covers players who want quiet.
+
+## D40. Anlio runs on workers.dev
+
+2026-12-09
+
+Anlio is served at `https://anlio.<subdomain>.workers.dev`, the address every Worker gets on the account's workers.dev subdomain ([workers.dev docs](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/)). `wrangler.jsonc` sets no `routes`.
+
+- It costs nothing ([D1](#d1-run-everything-on-the-cloudflare-workers-free-plan)). A custom domain needs a domain on an active Cloudflare zone ([custom domains docs](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)), which means owning one.
+- Cloudflare suggests workers.dev for personal and hobby projects, and routes or custom domains for production. Anlio is a game for friends.
+- Browser Integrity Check runs on every workers.dev request and can't be turned off. Browsers pass; scripts with a library's default user agent can get error 1010.
+- A custom domain can come later: a `routes` entry with `custom_domain: true`. The client needs no change, because `partysocket` connects to the host that served the page. Adding `routes` turns workers.dev off on the next deploy unless `workers_dev` is set.

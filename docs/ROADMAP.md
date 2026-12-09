@@ -41,7 +41,15 @@ Decided before milestone 2: hand-written questions until milestone 3 ([D19](DECI
 
 ## Milestone 5: Ship
 
-- [ ] The owner deploys with `pnpm deploy` and tests with friends on phones and desktops
+- [ ] The owner deploys with `pnpm deploy` and tests with friends on phones and desktops, following [Deploying](DEVELOPMENT.md#deploying). 2026-12-09: checks and a dry run pass; the steps and the test plan are written, on workers.dev ([D40](DECISIONS.md#d40-anlio-runs-on-workersdev)).
+
+Only a real deploy can show these. Each gets its answer in the docs, or a fix as its own item:
+
+- [ ] Write down what `pnpm deploy` prints on the first deploy and the live URL in [Deploying](DEVELOPMENT.md#deploying), and put the URL in the README.
+- [ ] iPhone silent switch: whether the sounds play with it on and off, and whether music from another app keeps playing. A dated note on [D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted).
+- [ ] Phones on mobile data, and a phone that switches apps or locks mid-game: does it get back to its seat in time to answer.
+- [ ] A deploy during a game: do the players reconnect, and does the game carry on.
+- [ ] Free-plan use after a test evening: Worker and Durable Object requests and rows written in the dashboard, against the estimates in [ARCHITECTURE.md](ARCHITECTURE.md#limits-we-design-around), and how many rows `deleteAll()` counts.
 
 ## Owner decisions
 
