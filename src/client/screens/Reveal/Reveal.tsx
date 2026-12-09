@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Player, RevealMessage } from "../../../shared/protocol";
+import { revealResult } from "../../result";
 import { AnswerTile } from "../../ui/AnswerTile";
 import { Card } from "../../ui/Card";
 import { CheckIcon, ClockIcon, CrossIcon } from "../../ui/icons";
@@ -19,15 +20,16 @@ type Props = {
 export function Reveal({ question, reveal, players, selfId, watching, strip, sidebar }: Props) {
   const choice = reveal.answersByPlayer[selfId];
   const points = reveal.pointsByPlayer[selfId] ?? 0;
+  const result = revealResult(reveal, selfId);
 
   let banner = { look: "bg-night", icon: <ClockIcon />, text: "Time's up. +0" };
-  if (choice === reveal.correct) {
+  if (result === "right") {
     banner = { look: "bg-mint-edge", icon: <CheckIcon />, text: `Correct! +${points}` };
-  } else if (choice !== undefined) {
+  } else if (result === "wrong") {
     banner = {
       look: "bg-danger",
       icon: <CrossIcon />,
-      text: `You picked ${question.options[choice]}. +0`,
+      text: `You picked ${question.options[choice!]}. +0`,
     };
   }
 

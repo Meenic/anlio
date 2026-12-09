@@ -6,6 +6,8 @@ const SAVED_NAME_KEY = "anlio.name";
 const TAB_NAME_KEY = "anlio.tabName";
 // Per room. sessionStorage: this tab's token. localStorage: the browser's last one.
 const tokenKey = (room: string) => `anlio.token.${room}`;
+// localStorage: "1" while sounds are muted.
+const MUTED_KEY = "anlio.muted";
 
 export function savedName(): string {
   return read(() => localStorage, SAVED_NAME_KEY) ?? "";
@@ -34,6 +36,14 @@ export function tabToken(room: string): { token: string; resume?: string } {
 
 export function rememberToken(room: string, token: string) {
   write(() => localStorage, tokenKey(room), token);
+}
+
+export function savedMuted(): boolean {
+  return read(() => localStorage, MUTED_KEY) === "1";
+}
+
+export function saveMuted(muted: boolean) {
+  write(() => localStorage, MUTED_KEY, muted ? "1" : "0");
 }
 
 // getRandomValues works outside secure contexts too, e.g. a LAN address in dev.

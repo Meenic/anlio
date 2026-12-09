@@ -14,6 +14,7 @@ import {
   type ServerMessage,
   type Settings,
 } from "../shared/protocol";
+import { playSound } from "./sound";
 import { rememberToken, tabToken } from "./storage";
 
 // A question and when it ends on this page's performance.now() clock.
@@ -166,6 +167,7 @@ export function useRoom(room: string, name: string, created: boolean): RoomState
     start: () => send({ type: "start" }),
     answer(c) {
       if (!question || choice !== null) return;
+      playSound("lockIn");
       setAnswered({ index: question.index, choice: c });
       send({ type: "answer", questionIndex: question.index, choice: c });
     },

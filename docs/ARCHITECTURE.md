@@ -81,6 +81,8 @@ The timer bar counts down from the time left when the question arrived, on the `
 
 Built: short CSS animations mark what appears: each new screen, the reveal's banner and right answer, the points just scored, new players in the lobby and the ✓ for an answer. Only transforms and opacity move, none takes longer than 300 ms, and with reduced motion they don't play. Reordering and leaving stay instant ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)).
 
+Built: short tones made with Web Audio mark an answer locking in, the reveal's right, wrong or time's up, and the results. Audio starts on the player's first click, and a speaker button beside every title mutes it per browser. The tones are made in the page, from oscillators ([D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted)).
+
 Built: from Tailwind's `md` breakpoint (768 px), a players sidebar sits beside the card in the lobby, the questions and the reveals. It shows avatars that keep their colour, the host badge, scores, who has answered and who is away, and takes over the lobby's player list and the reveal's scores there. The results show only the card, whose final scores would repeat it. Narrower screens get a strip of avatars above the title during questions and reveals, and keep the lobby list in the card ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
 
 ## Questions

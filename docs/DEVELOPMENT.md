@@ -21,6 +21,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - A game is the host's number of questions and seconds each: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
 - The timer bar turns red for the last 5 seconds.
 - Short animations show what changed ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)). Each screen's contents fade in, the reveal's banner pops in and the right answer bumps once, the "+N" and new score of each player who scored pop in, new players fade into the lobby list, and the ✓ for an answer grows in. Players changing places in the sidebar and players leaving still jump. With reduced motion none of these play.
+- Short sounds mark your answer locking in, the reveal (right, wrong or time's up) and the results ([D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted)). They start after your first click on the page. The speaker button beside every title mutes them, and the browser remembers it. The last seconds of a question stay silent; the red bar marks them.
 - A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores (in the sidebar on wide screens).
 - The results show the final scores, including players who left. The host's Play again takes everyone back to the lobby.
 - Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
@@ -115,6 +116,7 @@ The game itself:
 - A player marked `watching` in `state` gets the options as flat tiles instead of buttons, and no result banner or ✗ in the reveal.
 - `Room.tsx` builds the players sidebar (`PlayerList`) and the phone strip (`PlayerStrip`) from `state` and hands them to the screens, which pass them to `Card`. `Card` shows the strip above the title below `md` and the sidebar beside the card from `md`. The lobby card reuses `PlayerList` on phones.
 - Each screen draws its own `Card`, so a phase change mounts a new card, sidebar and strip. The animations play on mount, which makes the card's fade free, but also means anything that animates on mount in the sidebar plays again every phase. So `PlayerList` fades rows in only in the lobby, and score pops follow `pointsByPlayer` ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)).
+- [sound.ts](../src/client/sound.ts) makes one `AudioContext` on the page's first `click` and resumes it on any later click while it isn't running. `useRoom`'s `answer` plays the lock-in click. `Room.tsx` plays the reveal and results sounds when the phase changes, so a reconnect that resends a reveal stays quiet, and watchers hear only the results. A sound asked for while the context isn't running is skipped, unless a click's `resume()` starts it within 250 ms ([D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted)). The mute setting lives in `sound.ts` and in localStorage; another open tab sees a change after a reload.
 
 ## Project layout
 
@@ -126,13 +128,15 @@ src/client/             React app
   App.tsx               picks Home or Room from the URL
   Room.tsx              connects with useRoom and picks the screen from the phase
   useRoom.ts            owns the socket, the latest server state and this player's answer
-  storage.ts            nickname and room tokens in localStorage and sessionStorage
+  storage.ts            nickname, room tokens and mute in localStorage and sessionStorage
+  sound.ts              the Web Audio sounds and the mute setting
+  result.ts             right, wrong or time's up for this player in a reveal
   screens/Home/         create or join a room
   screens/Lobby/        share link and button, player list, settings and Start button
   screens/Question/     question, timer bar and answer buttons
   screens/Reveal/       result banner, marked options and the scores
   screens/Results/      final scores and Play again
-  ui/                   AnswerTile, Avatar, Button, Card, Field, PlayerList, PlayerStrip, Scoreboard, icons
+  ui/                   AnswerTile, Avatar, Button, Card, Field, MuteButton, PlayerList, PlayerStrip, Scoreboard, icons
 src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
@@ -200,7 +204,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring with different time limits, the category groups against the question file, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens and settings, nickname cleaning, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring with different time limits, the category groups against the question file, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens and settings, nickname cleaning, the reveal result behind the banner and its sound, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 

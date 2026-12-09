@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { MuteButton } from "./MuteButton";
 
 type Props = {
   title: string;
@@ -18,7 +19,13 @@ export function Card({ title, strip, sidebar, children }: Props) {
     >
       <div className="mx-auto w-full max-w-97 md:mx-0">
         {strip && <div className="mb-3 md:hidden">{strip}</div>}
-        <h1 className="mb-6 text-center text-4xl font-bold text-white">{title}</h1>
+        {/* The title stays clear of the mute button, and is centred from md. */}
+        <div className="relative mb-6">
+          <h1 className="pr-12 text-center text-4xl font-bold text-white md:pl-12">{title}</h1>
+          <div className="absolute -top-0.5 right-0">
+            <MuteButton />
+          </div>
+        </div>
         {/* Each screen mounts its own Card, so the contents fade in on every screen change. */}
         <main className="rounded-3xl bg-white p-6">
           <div className="motion-safe:animate-enter">{children}</div>

@@ -348,3 +348,25 @@ These stay instant: rows changing order in the sidebar, the away mark, players l
 - Only transforms and opacity move, so the animations never shift the layout. The longest animation is 300 ms, half the button's 600 ms settle ([D13](#d13-tailwind-css-without-a-component-library)).
 - Each animation is an `--animate-*` token in `@theme` with its keyframes, duration and easing, reusing `ease-settle` and `ease-spring`. The durations live in those tokens: every motion here is a keyframe animation, not a transition. Tailwind's docs list no theme namespace for `duration-*` ([Tailwind docs](https://tailwindcss.com/docs/transition-duration)), though the 4.3.5 source reads `--transition-duration-*` tokens, if a transition ever needs one.
 - Every animation class has `motion-safe:`, so with reduced motion things appear without moving, as the buttons already do.
+
+## D39. Short generated sounds, on until muted
+
+2026-12-09
+
+Five short sounds mark your answer locking in, the reveal and the results, made with the Web Audio API in [`sound.ts`](../src/client/sound.ts):
+
+- Lock-in: a click when your answer locks in.
+- Right: two rising notes.
+- Wrong: one low note that falls.
+- Time's up: a dull double beep.
+- Results: three rising notes when the final scores show.
+
+Each note is a triangle wave with a short fade, at a quiet volume. The longest sound, the results, lasts 0.7 seconds. There's no background music and no tick in the last seconds: the bar already turns red at 5 seconds ([D38](#d38-short-css-animations-when-something-appears)), and a tick would repeat at the end of every question.
+
+- Generated tones need no sound files, licence or credit line ([D34](#d34-the-question-credit-sits-under-every-card)), and add no downloads. Recorded sounds can replace them later inside `sound.ts`.
+- Browsers start audio only after the player has interacted with the page, by clicking, tapping or pressing a key ([MDN autoplay guide](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)). Chrome says browsers don't yet agree on which events count, and suggests `click` ([Chrome autoplay policy](https://developer.chrome.com/blog/autoplay)). So the page makes its `AudioContext` on the first `click` and calls `resume()` on any later click while it isn't running, which also brings it back after iOS Safari marks it `interrupted` in the background ([MDN `BaseAudioContext.state`](https://developer.mozilla.org/en-US/docs/Web/API/BaseAudioContext/state)). The first tap is usually Create or Join, so nothing plays unasked.
+- A sound plays only while the context is running. One asked for while a click's `resume()` is still pending plays if audio starts within 250 ms. Any other is skipped, and the page tries `resume()` once more, as MDN's iOS example does. So a page coming back from the background doesn't play stale sounds in a burst.
+- Reveal and results sounds play when the phase changes, not when the message arrives. A reconnect resends the reveal ([D29](#d29-the-server-says-who-is-watching-and-what-each-answer-scored)) but not a new phase, so it stays quiet. Watchers get the results sound only, as they get no result banner. `revealResult` decides right, wrong or time's up for both the banner and the sound.
+- Sound is on by default. A speaker button to the right of every screen's title mutes it, and localStorage remembers that per browser. Open tabs pick up a change made in another tab on their next reload. Turning sound on plays the click, so you hear that it works. Below `md` the title is padded on the button's side only: with padding on both sides, "Question 10 of 20" wraps at 375 px.
+- `navigator.audioSession.type` stays at its default. The [Audio Session draft](https://w3c.github.io/audio-session/) gives an `AudioContext` the `ambient` type, which mixes with other audio, so by the draft a friend's music keeps playing. That wasn't tested. Whether the iPhone's silent switch mutes these sounds isn't covered by the docs read, and waits for a test on a real iPhone.
+- Sounds ignore reduced-motion settings: they aren't motion, and the mute button covers players who want quiet.

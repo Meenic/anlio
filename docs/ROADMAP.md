@@ -37,7 +37,7 @@ Decided before milestone 2: hand-written questions until milestone 3 ([D19](DECI
 - [x] Instant lobby for the room's creator: Create draws the full lobby straight away instead of growing it when the server answers ([D37](DECISIONS.md#d37-the-rooms-creator-sees-their-lobby-before-the-server-answers)). Joiners still wait one round trip.
 - [ ] Phone layout pass on real devices. 2026-12-09: on hold until the owner says otherwise; sessions skip it.
 - [x] Animations: CSS keyframes when something appears: screen changes, the reveal's banner and right answer, points scored, lobby joins and answer ✓ marks, all skipped with reduced motion. The timer bar turns red for the last 5 seconds. Reordering and leaving stay instant ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)).
-- [ ] Sounds
+- [x] Sounds: short Web Audio tones for an answer locking in, the reveal (right, wrong, time's up) and the results, after the first click. A speaker button beside every title mutes them per browser. The last seconds stay silent ([D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted)).
 
 ## Milestone 5: Ship
 

@@ -1,8 +1,11 @@
+import { useEffect, useRef } from "react";
 import { MAX_PLAYERS } from "../shared/protocol";
+import { revealResult } from "./result";
 import { Lobby } from "./screens/Lobby/Lobby";
 import { Question } from "./screens/Question/Question";
 import { Results } from "./screens/Results/Results";
 import { Reveal } from "./screens/Reveal/Reveal";
+import { playSound } from "./sound";
 import { Card } from "./ui/Card";
 import { PlayerList } from "./ui/PlayerList";
 import { PlayerStrip } from "./ui/PlayerStrip";
@@ -16,6 +19,15 @@ export function Room({ room, name, created }: Props) {
   const { phase, players, question, reveal, results, selfId } = state;
   const watching = players.find((p) => p.id === selfId)?.watching ?? false;
   const playing = phase === "question" || phase === "reveal";
+  // Once per phase change, not per message.
+  const lastPhase = useRef(phase);
+  useEffect(() => {
+    if (phase === lastPhase.current) return;
+    lastPhase.current = phase;
+    if (phase === "reveal" && reveal && !watching) playSound(revealResult(reveal, selfId));
+    if (phase === "results") playSound("results");
+  }, [phase, reveal, watching, selfId]);
+
   const sidebar = players.length > 0 && (
     <PlayerList
       players={players}

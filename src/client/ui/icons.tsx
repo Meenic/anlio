@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 type IconProps = { size?: string };
 
-// Hidden from screen readers: each icon sits next to words that say the same.
+// Hidden from screen readers: words or a label next to each icon say the same.
 function Icon({ size = "size-6", children }: IconProps & { children: ReactNode }) {
   return (
     <svg
@@ -40,6 +40,24 @@ export function ChevronDownIcon({ size }: IconProps) {
   return (
     <Icon size={size}>
       <path d="M6 9l6 6 6-6" />
+    </Icon>
+  );
+}
+
+export function SoundOnIcon() {
+  return (
+    <Icon>
+      <path d="M4 9.5h3l5-4v13l-5-4H4z" />
+      <path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11" />
+    </Icon>
+  );
+}
+
+export function SoundOffIcon() {
+  return (
+    <Icon>
+      <path d="M4 9.5h3l5-4v13l-5-4H4z" />
+      <path d="M16 9.5l5 5M21 9.5l-5 5" />
     </Icon>
   );
 }
