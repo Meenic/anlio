@@ -1,5 +1,5 @@
 import questions from "../../data/questions.json";
-import type { CategoryId, PlayerScore } from "../shared/protocol";
+import type { CategoryId, DifficultyId, PlayerScore } from "../shared/protocol";
 
 // One entry in data/questions.json.
 export type SourceQuestion = {
@@ -71,14 +71,27 @@ export function canAnswer(game: Game, id: string, index: number, now: number): b
 }
 
 // Up to `count` random questions, each with its options in random order.
-export function pickQuestions(source: readonly SourceQuestion[], count: number): GameQuestion[] {
-  return shuffle(source)
-    .slice(0, count)
-    .map((q) => {
-      const all = [q.correct, ...q.incorrect];
-      const order = shuffle(all.map((_, i) => i));
-      return { text: q.question, options: order.map((i) => all[i]), correct: order.indexOf(0) };
-    });
+export function pickQuestions(
+  source: readonly SourceQuestion[],
+  count: number,
+  difficulty: DifficultyId,
+): GameQuestion[] {
+  return chooseQuestions(source, count, difficulty).map((q) => {
+    const all = [q.correct, ...q.incorrect];
+    const order = shuffle(all.map((_, i) => i));
+    return { text: q.question, options: order.map((i) => all[i]), correct: order.indexOf(0) };
+  });
+}
+
+// "easy": easy questions first, then medium ones, never hard ones.
+function chooseQuestions(
+  source: readonly SourceQuestion[],
+  count: number,
+  difficulty: DifficultyId,
+): SourceQuestion[] {
+  if (difficulty === "mixed") return shuffle(source).slice(0, count);
+  const at = (level: string) => shuffle(source.filter((q) => q.difficulty === level));
+  return shuffle([...at("easy"), ...at("medium")].slice(0, count));
 }
 
 // 500 for a correct answer plus up to 500 for speed; 0 for a wrong one.

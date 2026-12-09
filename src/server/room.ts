@@ -46,7 +46,8 @@ export class Room extends Server {
   onStart() {
     this.game = this.ctx.storage.kv.get<Game>(GAME_KEY) ?? null;
     this.seats = this.ctx.storage.kv.get<Seat[]>(SEATS_KEY) ?? [];
-    this.settings = this.ctx.storage.kv.get<Settings>(SETTINGS_KEY) ?? DEFAULT_SETTINGS;
+    // Settings stored before a field existed get its default.
+    this.settings = { ...DEFAULT_SETTINGS, ...this.ctx.storage.kv.get<Settings>(SETTINGS_KEY) };
   }
 
   async onMessage(connection: Connection<PlayerState>, message: WSMessage) {
@@ -71,8 +72,8 @@ export class Room extends Server {
           send(connection, { type: "error", message: "Only the host can change the settings" });
           return;
         }
-        const { count, timeLimit, category } = msg;
-        if (!this.game) this.saveSettings({ count, timeLimit, category });
+        const { count, timeLimit, category, difficulty } = msg;
+        if (!this.game) this.saveSettings({ count, timeLimit, category, difficulty });
         return;
       }
       case "start": {
@@ -169,11 +170,11 @@ export class Room extends Server {
 
   private async startGame() {
     this.dropAwaySeats();
-    const { count, timeLimit, category } = this.settings;
+    const { count, timeLimit, category, difficulty } = this.settings;
     await this.ask(
       {
         phase: "question",
-        questions: pickQuestions(questionsIn(QUESTIONS, category), count),
+        questions: pickQuestions(questionsIn(QUESTIONS, category), count, difficulty),
         timeLimit,
         index: 0,
         deadline: 0,
@@ -246,7 +247,8 @@ export class Room extends Server {
     if (
       settings.count === old.count &&
       settings.timeLimit === old.timeLimit &&
-      settings.category === old.category
+      settings.category === old.category &&
+      settings.difficulty === old.difficulty
     ) {
       return;
     }

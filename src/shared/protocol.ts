@@ -20,6 +20,11 @@ export const CATEGORIES = [
   { id: "general", label: "General knowledge" },
   { id: "geography", label: "Geography" },
 ] as const;
+// "easy" tops up with medium questions when a category runs short; "mixed" plays every level.
+export const DIFFICULTIES = [
+  { id: "easy", label: "Easy" },
+  { id: "mixed", label: "Mixed" },
+] as const;
 // A tab's secret token: 16 random bytes as hex.
 export const TOKEN_PATTERN = /^[0-9a-f]{32}$/;
 // Close code for a socket whose seat a newer connection took.
@@ -34,10 +39,22 @@ export type Phase = "lobby" | "question" | "reveal" | "results";
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 
-// The next game's settings. `timeLimit` is in ms.
-export type Settings = { count: number; timeLimit: number; category: CategoryId };
+export type DifficultyId = (typeof DIFFICULTIES)[number]["id"];
 
-export const DEFAULT_SETTINGS: Settings = { count: 10, timeLimit: 15_000, category: "any" };
+// The next game's settings. `timeLimit` is in ms.
+export type Settings = {
+  count: number;
+  timeLimit: number;
+  category: CategoryId;
+  difficulty: DifficultyId;
+};
+
+export const DEFAULT_SETTINGS: Settings = {
+  count: 10,
+  timeLimit: 15_000,
+  category: "any",
+  difficulty: "easy",
+};
 
 export type Player = {
   id: string;

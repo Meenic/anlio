@@ -301,6 +301,8 @@ The host picks the question count, the time per question and the category in the
 - `question` gains `total` and `timeLimit`: the running game's question count and time, for "Question n of N" and the timer bar. A player who reloads mid-game gets them with the `question` they catch up on. `state.settings` is the next game's settings, which can differ.
 - On the host's page the picked value shows straight away, before the server's `state` confirms it, since React's controlled `<select>` needs its value updated in `onChange` ([React docs](https://react.dev/reference/react-dom/components/select)). A `state` sent for something else in that moment can show the old value until the server's reply arrives.
 
+2026-12-09: The settings gained a difficulty, Easy or Mixed, and a cleared room goes back to Easy with the other defaults ([D41](#d41-an-easy-or-mixed-difficulty-easy-by-default)).
+
 ## D36. A button copies the room link
 
 2026-12-09
@@ -381,3 +383,18 @@ Anlio is served at `https://anlio.<subdomain>.workers.dev`, the address every Wo
 - Cloudflare suggests workers.dev for personal and hobby projects, and routes or custom domains for production. Anlio is a game for friends.
 - Browser Integrity Check runs on every workers.dev request and can't be turned off. Browsers pass; scripts with a library's default user agent can get error 1010.
 - A custom domain can come later: a `routes` entry with `custom_domain: true`. The client needs no change, because `partysocket` connects to the host that served the page. Adding `routes` turns workers.dev off on the next deploy unless `workers_dev` is set.
+
+## D41. An Easy or Mixed difficulty, Easy by default
+
+2026-12-09
+
+Friends found the questions too hard in the first test. The host now picks a difficulty in the lobby next to the other settings ([D35](#d35-the-hosts-settings-live-in-the-lobby)): Easy or Mixed. A new room starts on Easy. `settings` and `state.settings` gain `difficulty`, `"easy"` or `"mixed"`, and the server refuses any other value.
+
+- Easy plays the category's easy questions. When there are fewer than the count, medium questions fill the rest, never hard ones, and the picked set is shuffled so the medium ones aren't all at the end. Easy questions alone can't fill a 20-question game in four of the seven groups, and not even the default 10 in Geography, which has 9. With medium ones every category has at least 26, so even 20 questions fit, and a test checks every category and difficulty against the file.
+- Mixed plays every level, as games did before.
+- No Medium or Hard choice. Of the seven groups, hard questions alone would fill a 20-question game only in Video games; in General knowledge, with 5 hard questions, a "hard" game would be mostly medium ones. Nobody asked for harder questions.
+- Easy is the default because a Mixed default is the game friends found too hard.
+- The levels are Open Trivia DB's, set by the people who wrote the questions. An easy video game question can still stump someone who doesn't play.
+- More categories, and categories inside categories, were the other option. With 500 questions, 16 of the 24 Open Trivia DB categories have fewer than 20, so smaller categories need a new download, one category at a time. That is a Later item on the roadmap.
+- The room stores the difficulty in the same `settings` key, so it adds no rows. Settings stored before this change get the default Easy when the room loads them.
+- A tab that loaded the page before a deploy with this change shows no difficulty until it reloads. Read from the code, not tried: its host can still change the other settings, because the lobby sends back the whole settings object from the last `state`, difficulty included.

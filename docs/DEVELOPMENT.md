@@ -17,7 +17,8 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - No two players share a name. The server adds a number, ignoring case: "Ana", then "Ana 2", cutting a long name so the number fits 20 characters. A player keeps their number on reload, even after the first Ana leaves.
 - An empty room keeps everything for 2 minutes. If nobody comes back by then, it clears.
 - The host starts a game from the lobby, even alone. Everyone else sees who will start it.
-- In the lobby the host picks the number of questions (5, 10, 15 or 20), the seconds per question (10, 15, 20 or 30) and the category: any, or one of seven groups such as video games or geography. Everyone else sees a line like "10 questions · 15 s each · Any category" change as the host picks. The settings stay for Play again and when the host role moves on, and go back to 10, 15 and any when an empty room clears.
+- In the lobby the host picks the number of questions (5, 10, 15 or 20), the seconds per question (10, 15, 20 or 30), the category: any, or one of seven groups such as video games or geography, and the difficulty: Easy or Mixed. Everyone else sees a line like "10 questions · 15 s each · Any category · Easy" change as the host picks. The settings stay for Play again and when the host role moves on, and go back to 10, 15, any and Easy when an empty room clears.
+- Easy plays easy questions, and fills up with medium ones when the category has too few easy ones, never hard ones. Geography has 9 easy questions, so a 20-question Easy game there has 11 medium ones. Mixed plays every level, as before ([D41](DECISIONS.md#d41-an-easy-or-mixed-difficulty-easy-by-default)).
 - A game is the host's number of questions and seconds each: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
 - The timer bar turns red for the last 5 seconds.
 - Short animations show what changed ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)). Each screen's contents fade in, the reveal's banner pops in and the right answer bumps once, the "+N" and new score of each player who scored pop in, new players fade into the lobby list, and the ✓ for an answer grows in. Players changing places in the sidebar and players leaving still jump. With reduced motion none of these play.
@@ -95,15 +96,15 @@ Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-publi
 
 The game itself:
 
-- `settings` from the host in the lobby is stored, unless nothing changed, and sent to everyone in `state`. No key means the defaults.
-- `start` picks the set number of questions from the set category, shuffles their options, stores the time limit with the game, records who is playing and sends question 0.
+- `settings` from the host in the lobby is stored, unless nothing changed, and sent to everyone in `state`. No key means the defaults, and a stored key without the difficulty gets the default Easy.
+- `start` picks the set number of questions from the set category at the set difficulty, shuffles their options, stores the time limit with the game, records who is playing and sends question 0.
 - Each phase change saves the game, sends the phase's message, then `state`. A question or a reveal then sets an alarm for when it ends; results wait for `playAgain`.
 - `onAlarm()` moves question to reveal, then reveal to the next question or to results. An alarm that fires before the stored end time sets itself again.
 - An answer is stored with `Date.now()` from when the message arrived. Points are added at the reveal. An answer that doesn't end the question sends `state`, so everyone sees who has answered.
 - `state` works out each player's `answered` and `score` from the stored game, so they add no writes.
 - `playAgain` deletes the key.
 
-[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: which Open Trivia DB categories each category group holds, picking and shuffling questions, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens included, and cleans nicknames. All three have tests next to them.
+[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: which Open Trivia DB categories each category group holds, picking questions by difficulty and shuffling them, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens included, and cleans nicknames. All three have tests next to them.
 
 ## How the client follows the game
 
@@ -205,7 +206,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring with different time limits, the category groups against the question file, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens and settings, nickname cleaning, the reveal result behind the banner and its sound, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring with different time limits, the category groups and difficulties against the question file, picking by difficulty, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens and settings, nickname cleaning, the reveal result behind the banner and its sound, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 

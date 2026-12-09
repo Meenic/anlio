@@ -52,6 +52,12 @@ Only a real deploy can show these. Each gets its answer in the docs, or a fix as
 - [ ] A deploy during a game: do the players reconnect, and does the game carry on.
 - [ ] Free-plan use after a test evening: Worker and Durable Object requests and rows written in the dashboard, against the estimates in [ARCHITECTURE.md](ARCHITECTURE.md#limits-we-design-around), and how many rows `deleteAll()` counts.
 
+## Milestone 6: After the friends test
+
+- [x] Easier questions. 2026-12-09: friends found the questions too hard. The owner's idea is more categories, and categories inside categories. Another option is a difficulty setting: every question has a `difficulty` (160 easy, 228 medium, 112 hard of the 500). The owner picks. 2026-12-09: the host picks Easy or Mixed in the lobby, Easy by default. Easy fills up with medium questions when a category has too few easy ones; Mixed is the old game. More categories wait for a bigger question file, below ([D41](DECISIONS.md#d41-an-easy-or-mixed-difficulty-easy-by-default)).
+- [ ] Easy questions anyone can answer. 2026-12-09: playing on Easy, the owner found many questions still hard. Each question's writer sets its level, and 99 of the 160 easy ones are about particular games, shows, sports or celebrities, such as the name of a dog in _Postal 2_. On "Any category", Easy draws only from the broad categories (general knowledge, geography, science, history, myths, art, animals, maths, politics, gadgets: 55 easy questions today), and the question script downloads more easy questions for them so games don't repeat ([D41](DECISIONS.md#d41-an-easy-or-mixed-difficulty-easy-by-default)).
+- [ ] A chat with only preset phrases and a fixed set of emojis. Asked for in the friends test on 2026-12-09.
+
 ## Owner decisions
 
 - [ ] Choose a licence for the code. The repository is public, and without a licence the code is all rights reserved. The question file stays under CC BY-SA 4.0 either way.
@@ -62,7 +68,6 @@ Sounds, then animations.
 
 ## Later
 
-- 2026-12-09: Friends found the questions too hard. The owner's idea is more categories, and categories inside categories. Another option is a difficulty setting: every question has a `difficulty` (160 easy, 228 medium, 112 hard of the 500). The owner picks.
-- 2026-12-09: A chat with only preset phrases and a fixed set of emojis, from the friends test.
+- 2026-12-09: More categories, and categories inside categories. With 500 questions, 16 of the 24 Open Trivia DB categories have fewer than 20, so it needs a download per category first: the API gives one category and at most 50 questions per call, one call every 5 seconds. Up to 100 per category would be about 2,060 questions ([D41](DECISIONS.md#d41-an-easy-or-mixed-difficulty-easy-by-default)).
 - 2026-12-08: Switch to pull requests with required CI once someone else contributes or deploys run from `main`. Until then, commits go straight to `main` ([D14](DECISIONS.md#d14-commit-straight-to-main)).
 - 2026-12-08: Tests that run the Room Durable Object, once a bug gets past the unit tests ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).

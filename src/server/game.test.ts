@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, QUESTION_COUNTS } from "../shared/protocol";
+import { CATEGORIES, DIFFICULTIES, QUESTION_COUNTS } from "../shared/protocol";
 import {
   answerPoints,
   CATEGORY_SOURCES,
@@ -130,7 +130,7 @@ describe("pickQuestions", () => {
   }));
 
   it("picks distinct questions and points correct at the right option", () => {
-    const picked = pickQuestions(source, 3);
+    const picked = pickQuestions(source, 3, "mixed");
     expect(picked).toHaveLength(3);
     expect(new Set(picked.map((q) => q.text)).size).toBe(3);
     for (const q of picked) {
@@ -141,7 +141,39 @@ describe("pickQuestions", () => {
   });
 
   it("picks all of them when there are fewer than asked", () => {
-    expect(pickQuestions(source, 20)).toHaveLength(5);
+    expect(pickQuestions(source, 20, "mixed")).toHaveLength(5);
+  });
+
+  // 2 easy, 3 medium and 4 hard; each question's text is its level.
+  const levels: SourceQuestion[] = [
+    ...Array<string>(2).fill("easy"),
+    ...Array<string>(3).fill("medium"),
+    ...Array<string>(4).fill("hard"),
+  ].map((difficulty) => ({
+    category: "Test",
+    difficulty,
+    question: difficulty,
+    correct: "a",
+    incorrect: ["b", "c", "d"],
+  }));
+  const count = (qs: { text: string }[], level: string) =>
+    qs.filter((q) => q.text === level).length;
+
+  it("picks only easy questions on easy when there are enough", () => {
+    const picked = pickQuestions(levels, 2, "easy");
+    expect(count(picked, "easy")).toBe(2);
+  });
+
+  it("tops up with medium questions on easy, never hard ones", () => {
+    const picked = pickQuestions(levels, 4, "easy");
+    expect(count(picked, "easy")).toBe(2);
+    expect(count(picked, "medium")).toBe(2);
+    expect(pickQuestions(levels, 20, "easy")).toHaveLength(5);
+    expect(count(pickQuestions(levels, 20, "easy"), "hard")).toBe(0);
+  });
+
+  it("picks from every level on mixed", () => {
+    expect(count(pickQuestions(levels, 20, "mixed"), "hard")).toBe(4);
   });
 });
 
@@ -178,11 +210,13 @@ describe("questionsIn", () => {
     }
   });
 
-  it("has enough questions in every category for the longest game", () => {
+  it("has enough questions in every category and difficulty for the longest game", () => {
+    const longest = Math.max(...QUESTION_COUNTS);
     for (const { id } of CATEGORIES) {
-      expect(questionsIn(QUESTIONS, id).length).toBeGreaterThanOrEqual(
-        Math.max(...QUESTION_COUNTS),
-      );
+      for (const { id: difficulty } of DIFFICULTIES) {
+        const picked = pickQuestions(questionsIn(QUESTIONS, id), longest, difficulty);
+        expect(picked, `${id}, ${difficulty}`).toHaveLength(longest);
+      }
     }
   });
 });

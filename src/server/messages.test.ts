@@ -5,7 +5,7 @@ import { cleanName, MAX_MESSAGE_LENGTH, parseClientMessage } from "./messages";
 const parse = (value: unknown) => parseClientMessage(JSON.stringify(value));
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const OTHER = "fedcba9876543210fedcba9876543210";
-const SETTINGS = { count: 5, timeLimit: 10_000, category: "geography" };
+const SETTINGS = { count: 5, timeLimit: 10_000, category: "geography", difficulty: "mixed" };
 
 describe("parseClientMessage", () => {
   it("accepts every client message in its right shape", () => {
@@ -113,6 +113,12 @@ describe("parseClientMessage", () => {
   it("refuses settings with an unknown category", () => {
     for (const category of [undefined, "", "Geography", "ANY", "toString", 3]) {
       expect(parse({ type: "settings", ...SETTINGS, category })).toBeNull();
+    }
+  });
+
+  it("refuses settings with an unknown difficulty", () => {
+    for (const difficulty of [undefined, "", "Easy", "hard", "any", "toString", 0]) {
+      expect(parse({ type: "settings", ...SETTINGS, difficulty })).toBeNull();
     }
   });
 });

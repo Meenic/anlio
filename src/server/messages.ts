@@ -3,6 +3,8 @@ import {
   CATEGORIES,
   type CategoryId,
   type ClientMessage,
+  DIFFICULTIES,
+  type DifficultyId,
   NAME_MAX_LENGTH,
   OPTION_COUNT,
   QUESTION_COUNTS,
@@ -31,10 +33,10 @@ export function parseClientMessage(raw: WSMessage): ClientMessage | null {
       return isToken(resume) ? { type: "join", name, token, resume } : null;
     }
     case "settings": {
-      const { count, timeLimit, category } = msg;
+      const { count, timeLimit, category, difficulty } = msg;
       if (!isOneOf(count, QUESTION_COUNTS) || !isOneOf(timeLimit, TIME_LIMITS_MS)) return null;
-      if (!isCategory(category)) return null;
-      return { type: "settings", count, timeLimit, category };
+      if (!isCategory(category) || !isDifficulty(difficulty)) return null;
+      return { type: "settings", count, timeLimit, category, difficulty };
     }
     case "start":
       return { type: "start" };
@@ -57,6 +59,10 @@ function isOneOf(value: unknown, list: readonly number[]): value is number {
 
 function isCategory(value: unknown): value is CategoryId {
   return CATEGORIES.some((c) => c.id === value);
+}
+
+function isDifficulty(value: unknown): value is DifficultyId {
+  return DIFFICULTIES.some((d) => d.id === value);
 }
 
 function isToken(value: unknown): value is string {
