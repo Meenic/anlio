@@ -14,7 +14,7 @@ function newRoomCode(): string {
 
 type Props = {
   room: string | null; // set when the player opened a share link
-  onEnter: (room: string, name: string) => void;
+  onEnter: (room: string, name: string, created: boolean) => void;
 };
 
 export function Home({ room, onEnter }: Props) {
@@ -26,7 +26,7 @@ export function Home({ room, onEnter }: Props) {
 
   function join(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (nickname && ROOM_CODE_PATTERN.test(joinCode)) onEnter(joinCode, nickname);
+    if (nickname && ROOM_CODE_PATTERN.test(joinCode)) onEnter(joinCode, nickname, false);
   }
 
   return (
@@ -43,7 +43,7 @@ export function Home({ room, onEnter }: Props) {
 
         {!room && (
           <>
-            <Button disabled={!nickname} onClick={() => onEnter(newRoomCode(), nickname)}>
+            <Button disabled={!nickname} onClick={() => onEnter(newRoomCode(), nickname, true)}>
               Create room
             </Button>
             <p className="text-center text-sm font-semibold text-muted">or join with a code</p>

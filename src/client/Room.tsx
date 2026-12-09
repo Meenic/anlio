@@ -8,11 +8,11 @@ import { PlayerList } from "./ui/PlayerList";
 import { PlayerStrip } from "./ui/PlayerStrip";
 import { useRoom } from "./useRoom";
 
-type Props = { room: string; name: string };
+type Props = { room: string; name: string; created: boolean };
 
 // Connects to the room and shows the screen for its current phase.
-export function Room({ room, name }: Props) {
-  const state = useRoom(room, name);
+export function Room({ room, name, created }: Props) {
+  const state = useRoom(room, name, created);
   const { phase, players, question, reveal, results, selfId } = state;
   const watching = players.find((p) => p.id === selfId)?.watching ?? false;
   const playing = phase === "question" || phase === "reveal";
@@ -84,7 +84,7 @@ export function Room({ room, name }: Props) {
   return (
     <Lobby
       room={room}
-      connected={state.connected}
+      connected={state.connected || state.standIn}
       players={players}
       settings={state.settings}
       error={state.error}

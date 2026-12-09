@@ -1,5 +1,5 @@
 import usePartySocket from "partysocket/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   type ClientMessage,
   DEFAULT_SETTINGS,
@@ -38,6 +38,8 @@ export type RoomState = {
   full: boolean;
   // This player's public id, or "" until the server sends it.
   selfId: string;
+  // A stand-in for this player shows until the server's welcome.
+  standIn: boolean;
   changeSettings: (settings: Settings) => void;
   start: () => void;
   answer: (choice: number) => void;
@@ -47,14 +49,30 @@ export type RoomState = {
 const shouldReconnectOnClose = (event: CloseEvent) =>
   event.code !== REPLACED_CLOSE_CODE && event.code !== ROOM_FULL_CLOSE_CODE;
 
+const STAND_IN_ID = "stand-in";
+
+// How the server lists a new room's first seat.
+function standIn(name: string): Player {
+  return {
+    id: STAND_IN_ID,
+    name,
+    isHost: true,
+    watching: false,
+    away: false,
+    answered: false,
+    score: 0,
+    colour: 0,
+  };
+}
+
 // Owns the room's socket and keeps the latest state the server sent.
-export function useRoom(room: string, name: string): RoomState {
+export function useRoom(room: string, name: string, created: boolean): RoomState {
   const [seat] = useState(() => tabToken(room));
-  const [selfId, setSelfId] = useState("");
+  const [selfId, setSelfId] = useState(created ? STAND_IN_ID : "");
   const [replaced, setReplaced] = useState(false);
   const [full, setFull] = useState(false);
   const [phase, setPhase] = useState<Phase>("lobby");
-  const [players, setPlayers] = useState<Player[]>([]);
+  const [players, setPlayers] = useState<Player[]>(() => (created ? [standIn(name)] : []));
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [question, setQuestion] = useState<TimedQuestion | null>(null);
   const [reveal, setReveal] = useState<RevealMessage | null>(null);
@@ -62,6 +80,8 @@ export function useRoom(room: string, name: string): RoomState {
   const [answered, setAnswered] = useState<{ index: number; choice: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
+  // Held until welcome; null once sent.
+  const early = useRef<ClientMessage[] | null>(created ? [] : null);
 
   const socket = usePartySocket({
     party: PARTY,
@@ -70,7 +90,7 @@ export function useRoom(room: string, name: string): RoomState {
     onOpen() {
       setConnected(true);
       // Sent on every (re)connect, so the server always knows this player.
-      send({ type: "join", name, ...seat });
+      sendNow({ type: "join", name, ...seat });
     },
     onClose(event) {
       setConnected(false);
@@ -82,7 +102,13 @@ export function useRoom(room: string, name: string): RoomState {
       switch (msg.type) {
         case "welcome":
           setSelfId(msg.id);
+          setPlayers((ps) => ps.map((p) => (p.id === STAND_IN_ID ? { ...p, id: msg.id } : p)));
           rememberToken(room, seat.token);
+          if (early.current) {
+            const held = early.current;
+            early.current = null;
+            held.forEach(sendNow);
+          }
           break;
         case "state":
           setPhase(msg.phase);
@@ -107,8 +133,13 @@ export function useRoom(room: string, name: string): RoomState {
     },
   });
 
-  function send(msg: ClientMessage) {
+  function sendNow(msg: ClientMessage) {
     socket.send(JSON.stringify(msg));
+  }
+
+  function send(msg: ClientMessage) {
+    if (early.current) early.current.push(msg);
+    else sendNow(msg);
   }
 
   const choice = question && answered?.index === question.index ? answered.choice : null;
@@ -126,6 +157,7 @@ export function useRoom(room: string, name: string): RoomState {
     replaced,
     full,
     selfId,
+    standIn: selfId === STAND_IN_ID,
     // Shown straight away; the next state confirms or undoes it.
     changeSettings(s) {
       setSettings(s);

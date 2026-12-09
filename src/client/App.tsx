@@ -13,21 +13,27 @@ function roomFromPath(): string | null {
 export function App() {
   const [room, setRoom] = useState(roomFromPath);
   const [name, setName] = useState(tabName);
+  const [createdRoom, setCreatedRoom] = useState<string | null>(null);
 
   useEffect(() => {
-    const onPop = () => setRoom(roomFromPath());
+    const onPop = () => {
+      setCreatedRoom(null);
+      setRoom(roomFromPath());
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  function enter(code: string, nickname: string) {
+  function enter(code: string, nickname: string, created: boolean) {
     saveName(nickname);
     window.history.pushState(null, "", `/${code}`);
+    setCreatedRoom(created ? code : null);
     setRoom(code);
     setName(nickname);
   }
 
   // Keyed so another room starts with its own token and state.
-  if (room && name) return <Room key={room} room={room} name={name} />;
+  if (room && name)
+    return <Room key={room} room={room} name={name} created={createdRoom === room} />;
   return <Home room={room} onEnter={enter} />;
 }

@@ -34,6 +34,7 @@ Decided before milestone 2: hand-written questions until milestone 3 ([D19](DECI
 - [x] Room limits: at most 12 players, with a "room is full" message, and repeated names get a number ("Ana 2") ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)). Away seats and watchers count; a full room closes a new joiner with 4002 and still lets seated players back.
 - [x] Room layout: a players sidebar on desktop and a strip of avatars on phones, with scores, who has answered and who is away. Avatar colours stay with the player ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)). The sidebar shows from 768 px in the lobby, questions and reveals; the strip shows above the title on phones during the game. `state` gained `answered`, `score` and `colour` per player, with no new storage writes.
 - [x] Host settings: question count, time per question, category. The host picks 5 to 20 questions, 10 to 30 seconds and "any" or one of seven category groups in the lobby, and everyone sees them change. They come in their own `settings` message instead of `start` and stay for Play again ([D35](DECISIONS.md#d35-the-hosts-settings-live-in-the-lobby)). One row written per change.
+- [x] Instant lobby for the room's creator: Create draws the full lobby straight away instead of growing it when the server answers ([D37](DECISIONS.md#d37-the-rooms-creator-sees-their-lobby-before-the-server-answers)). Joiners still wait one round trip.
 - [ ] Phone layout pass on real devices
 - [ ] Animations
 - [ ] Sounds

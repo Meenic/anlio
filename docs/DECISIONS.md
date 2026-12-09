@@ -309,3 +309,20 @@ Copying the lobby link meant selecting it by hand. A Copy link button under it n
 
 - The device's share menu (`navigator.share`) was left out to keep it simple: MDN marks it "Limited availability", so it would need a check and a fallback to copying anyway.
 - A QR code for friends in the same room would need a library or a hand-written encoder, so it waits too. The room code already shows large in the card's title, for typing on the home page.
+
+## D37. The room's creator sees their lobby before the server answers
+
+2026-12-09
+
+After Create, the lobby showed only the title and the link until the server's first `state`. Then the player list, the settings and the Start button appeared at once, and on desktop the sidebar slid in beside the card and pushed it left. The tab that clicked Create already knows what that `state` will say: the room code, its own name, that it is host as the room's first seat, avatar colour 0 and the default settings. So it now draws that lobby straight away, and the server's `state` replaces it, usually with the same content.
+
+- This follows the host's settings, which already show before the server confirms them ([D35](#d35-the-hosts-settings-live-in-the-lobby)). The server stays the owner of the room; the client only guesses what it will say.
+- The "created" flag lives in React state in `App.tsx`. A reload, back or forward forgets it, so a tab returning to a room that others have joined never shows itself alone. `sessionStorage` was left out because it survives a reload, which is why `storage.ts` keeps the tab's nickname and token there. `history.state` was left out too: MDN says some browsers save it to disk ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/History/pushState)).
+- `useOptimistic` was left out: React shows its value only while an Action runs ([React docs](https://react.dev/reference/react/useOptimistic)), and `state` arrives from the socket with no Action.
+- `welcome` and `state` are separate messages. `welcome` also gives the stand-in the real id, so a render between them still shows this player as host.
+- "Connecting…" stays hidden until `welcome`. It would otherwise show during the first connect and move the card when it goes, which is the jump this removes. It still shows for reconnects.
+- Start and the settings now exist before the server knows this player. partysocket 1.3.0 sends messages queued while closed before its open handlers run, so ahead of `join`, and the room refuses them with "Only the host…". So `useRoom` holds the creator's messages until `welcome` and sends them then. Reconnects send as before: holding there too would fire a Start clicked during a long outage once it ends, which needs its own decision.
+- The guess can be wrong for one message: if the random code hits a room in use, or if the server's cleaning changes the name, such as removing markup or extra spaces. The next `state` corrects it.
+- The server sends `welcome` and then `state` for a join, so a settings change held until `welcome` reaches it after that `state`. The picker shows the default again until the server's reply, like the crossed `state` in [D35](#d35-the-hosts-settings-live-in-the-lobby).
+- A name made only of markup, such as `<b></b>`, cleans to nothing. The server answers "Pick a nickname" and sends no `welcome`, so the stand-in lobby stays with that error and Start does nothing. Before, the lobby stayed empty with the same error.
+- Joiners don't know the phase before `state`: a reload mid-game is in a question, not the lobby. So they wait one round trip as before. A short fade from the Animations item can soften that.
