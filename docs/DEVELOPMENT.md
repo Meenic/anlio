@@ -5,6 +5,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 ## What works today
 
 - Create a room or join one with its code or share link.
+- A Copy link button under the lobby's link copies it and shows "Copied!" for 2 seconds. If copying fails, it says so and the link stays on screen to select by hand.
 - The lobby lists everyone in the room, marks the host, and updates live as people join and leave.
 - From 768 px wide (Tailwind's `md`), a players sidebar sits beside the card in the lobby, the questions and the reveals. Each row has the avatar, the name, the host badge and "you", "away" or "watching". During the game it is sorted by score with watchers last, and shows each player's score, a ✓ for everyone who has answered the current question, and in the reveal the points just scored. It replaces the lobby's player list and the reveal's scores at that width. The results show only the card.
 - On narrower screens, the questions and reveals show a strip of avatars above the title: the players in the game, in join order, with a ✓ badge once they have answered, an outline only while they are away, and a white ring around you. The lobby keeps its list in the card.
@@ -123,7 +124,7 @@ src/client/             React app
   useRoom.ts            owns the socket, the latest server state and this player's answer
   storage.ts            nickname and room tokens in localStorage and sessionStorage
   screens/Home/         create or join a room
-  screens/Lobby/        share link, player list, settings and Start button
+  screens/Lobby/        share link and button, player list, settings and Start button
   screens/Question/     question, timer bar and answer buttons
   screens/Reveal/       result banner, marked options and the scores
   screens/Results/      final scores and Play again

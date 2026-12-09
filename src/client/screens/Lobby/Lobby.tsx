@@ -3,6 +3,7 @@ import type { Player, Settings } from "../../../shared/protocol";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { PlayerList } from "../../ui/PlayerList";
+import { CopyButton } from "./CopyButton";
 import { SettingsPicker, SettingsSummary } from "./SettingsPicker";
 
 type Props = {
@@ -43,6 +44,7 @@ export function Lobby({
       >
         {shareLink}
       </a>
+      <CopyButton link={shareLink} />
       {joined && !connected && <p className="mt-3 text-muted">Connecting…</p>}
       {error && <p className="mt-3 text-danger">{error}</p>}
 

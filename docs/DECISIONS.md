@@ -300,3 +300,12 @@ The host picks the question count, the time per question and the category in the
 - The game stores its own time limit, which sets each deadline and the speed bonus: `500 + 500 × (time left ÷ time limit)`. So a correct answer still scores 500 to 1000 at any length.
 - `question` gains `total` and `timeLimit`: the running game's question count and time, for "Question n of N" and the timer bar. A player who reloads mid-game gets them with the `question` they catch up on. `state.settings` is the next game's settings, which can differ.
 - On the host's page the picked value shows straight away, before the server's `state` confirms it, since React's controlled `<select>` needs its value updated in `onChange` ([React docs](https://react.dev/reference/react-dom/components/select)). A `state` sent for something else in that moment can show the old value until the server's reply arrives.
+
+## D36. A button copies the room link
+
+2026-12-09
+
+Copying the lobby link meant selecting it by hand. A Copy link button under it now copies it with `navigator.clipboard.writeText()`, which MDN marks Baseline "widely available" and which needs a secure context ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard/writeText)). It shows "Copied!" for 2 seconds. If the write fails, for example with `NotAllowedError` or outside a secure context, a line says so and the link stays on screen.
+
+- The device's share menu (`navigator.share`) was left out to keep it simple: MDN marks it "Limited availability", so it would need a check and a fallback to copying anyway.
+- A QR code for friends in the same room would need a library or a hand-written encoder, so it waits too. The room code already shows large in the card's title, for typing on the home page.
