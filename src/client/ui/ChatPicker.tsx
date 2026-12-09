@@ -49,7 +49,7 @@ export function ChatPicker({ chat, onClose, place }: Props) {
           </div>
           <div className="mt-1.5 grid grid-cols-5 gap-1.5 text-2xl">
             {CHAT_EMOJIS.map((c) => (
-              <Option key={c.id} disabled={chat.resting} onClick={() => pick(c.id)}>
+              <Option key={c.id} emoji disabled={chat.resting} onClick={() => pick(c.id)}>
                 {c.text}
               </Option>
             ))}
@@ -60,15 +60,21 @@ export function ChatPicker({ chat, onClose, place }: Props) {
   );
 }
 
-type OptionProps = { disabled: boolean; onClick: () => void; children: string };
+type OptionProps = {
+  // No side padding: an emoji glyph can be wider than its button's content box.
+  emoji?: boolean;
+  disabled: boolean;
+  onClick: () => void;
+  children: string;
+};
 
-function Option({ disabled, onClick, children }: OptionProps) {
+function Option({ emoji, disabled, onClick, children }: OptionProps) {
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className="cursor-pointer rounded-2xl bg-mist px-2 py-1.5 text-center font-semibold tap-highlight-none hover:brightness-95 disabled:opacity-40"
+      className={`${emoji ? "" : "px-2"} grid cursor-pointer place-items-center rounded-2xl bg-mist py-1.5 text-center font-semibold tap-highlight-none hover:brightness-95 disabled:opacity-40`}
     >
       {children}
     </button>
