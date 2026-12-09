@@ -238,3 +238,14 @@ Today you only see the other players in the lobby, the reveal and the results. F
 - It keeps a question only with 1 correct and 3 incorrect answers, no empty or repeated option, and text not seen before, ignoring case.
 
 The first run gave 500 questions in all 24 categories, about a quarter of them about video games. The host's category setting in milestone 4 is the way to narrow it.
+
+## D34. The question credit sits under every card
+
+2026-12-09
+
+Every screen ends with "Questions from Open Trivia DB, changed, under CC BY-SA 4.0". "Open Trivia DB" links to opentdb.com and "CC BY-SA 4.0" links to the licence. It sits in `Card`, which every screen uses, so no screen can drop it.
+
+- CC BY-SA 4.0 asks for the source, a link to the licence, and whether the material was changed (section 3(a)(1) of the [legal code](https://creativecommons.org/licenses/by-sa/4.0/legalcode.en)). Section 3(a)(2) allows pointing to a resource with the full information, so the footer stays short and [`data/README.md`](../data/README.md) lists the changes: base64 decoding, trimmed spaces, renamed fields and filtered questions. The game also shuffles the options.
+- Open Trivia DB asks for no particular wording. Its [API page](https://opentdb.com/api_config.php) only says the data is under CC BY-SA 4.0.
+- "changed" is in the footer even though the wording only lost the spaces around it: it costs one word and covers the licence's "indicate if changes were made".
+- The questions stay inside the Worker. `wrangler deploy --dry-run --outdir <folder>` reports a total upload of about 165 KiB, and the Free plan allows 64 MiB uncompressed ([Workers limits](https://developers.cloudflare.com/workers/platform/limits/)).

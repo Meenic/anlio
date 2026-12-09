@@ -13,6 +13,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores.
 - The results show the final scores, including players who left. The host's Play again takes everyone back to the lobby.
 - Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
+- Every screen ends with the question credit: Open Trivia DB, changed, under CC BY-SA 4.0, with links. [`data/README.md`](../data/README.md) lists the changes.
 
 Nobody sees how many others have answered; the players sidebar in milestone 4 shows it ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)). A player who reconnects goes to the back of the line for host. A page reload joins as a new player, so mid-game it watches, and the old entry stays on the scoreboard marked "(left)". Anyone in a room can also connect with another player's id, which every player receives, and act as that player, host included. Milestone 4 fixes these three ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
 
@@ -166,7 +167,7 @@ For a UI change, look for colours that skip the tokens: arbitrary values, colour
 git grep -nE -e '-\[' -e '#[0-9a-fA-F]{3}' -e '(rgb|hsl|oklch)a?\(' -e '-[a-z]+/[0-9]' -- src ':!src/client/index.css'
 ```
 
-Every hit needs a reason. Today the only one is `pt-[8vh]` in `Card.tsx`, a spacing value the scale doesn't have.
+Every hit needs a reason. Today there are two, both in `Card.tsx`: `pt-[8vh]`, a spacing value the scale doesn't have, and the licence link `by-sa/4.0`, a URL that matches the opacity pattern.
 
 Then try it the way a player would: `pnpm dev`, at least two tabs in the same room, at phone width (375 px) and desktop width. For a server change, also send a broken message and check that it gets an `error` reply instead of breaking the room.
 

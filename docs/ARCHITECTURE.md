@@ -92,7 +92,7 @@ One entry in `data/questions.json`:
 }
 ```
 
-`scripts/fetch-questions.ts` downloads multiple-choice questions from Open Trivia DB once, with a session token so none repeat. It waits at least 5 seconds between requests, asks for base64 text and decodes it, keeps only questions with 1 correct and 3 incorrect answers, and replaces `data/questions.json`. Built. The Worker bundles that file, so the game never calls Open Trivia DB while running. Milestone 3: the footer shows "Questions from Open Trivia DB, CC BY-SA 4.0", and the question file stays under that licence.
+`scripts/fetch-questions.ts` downloads multiple-choice questions from Open Trivia DB once, with a session token so none repeat. It waits at least 5 seconds between requests, asks for base64 text and decodes it, keeps only questions with 1 correct and 3 incorrect answers, and replaces `data/questions.json`. Built. The Worker bundles that file, so the game never calls Open Trivia DB while running. Every screen ends with "Questions from Open Trivia DB, changed, under CC BY-SA 4.0", linking to opentdb.com and the licence. `data/README.md` says what changed, and the question file stays under that licence ([D34](DECISIONS.md#d34-the-question-credit-sits-under-every-card)).
 
 ## Limits we design around
 
@@ -100,6 +100,7 @@ One entry in `data/questions.json`:
 | ----------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Worker requests                     | 100,000 a day, then Error 1027                                                    | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
 | Worker CPU time                     | 10 ms per request                                                                 | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
+| Worker size                         | 64 MiB uncompressed; Anlio's is about 165 KiB with the 500 questions              | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
 | Durable Object requests             | 100,000 a day, including alarms and incoming WebSocket messages (counted 20 to 1) | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |
 | Durable Object duration             | 13,000 GB-s a day                                                                 | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |
 | Durable Object storage rows written | 100,000 a day                                                                     | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |
