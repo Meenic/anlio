@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NAME_MAX_LENGTH } from "../shared/protocol";
+import { CHAT, NAME_MAX_LENGTH } from "../shared/protocol";
 import { cleanName, MAX_MESSAGE_LENGTH, parseClientMessage } from "./messages";
 
 const parse = (value: unknown) => parseClientMessage(JSON.stringify(value));
@@ -120,6 +120,30 @@ describe("parseClientMessage", () => {
     for (const difficulty of [undefined, "", "Easy", "hard", "any", "toString", 0]) {
       expect(parse({ type: "settings", ...SETTINGS, difficulty })).toBeNull();
     }
+  });
+
+  it("accepts every chat id in the list, and only its id", () => {
+    for (const { id } of CHAT) {
+      expect(parse({ type: "chat", id })).toEqual({ type: "chat", id });
+    }
+    expect(parse({ type: "chat", id: "gg", text: "<b>free text</b>" })).toEqual({
+      type: "chat",
+      id: "gg",
+    });
+  });
+
+  it("refuses a chat with an id that isn't in the list", () => {
+    for (const id of [undefined, "", "GG", "Hi!", "👍", "toString", 0, null, ["gg"]]) {
+      expect(parse({ type: "chat", id })).toBeNull();
+    }
+    expect(parse({ type: "chat", text: "hello" })).toBeNull();
+  });
+});
+
+describe("CHAT", () => {
+  it("has unique ids and short texts", () => {
+    expect(new Set(CHAT.map((c) => c.id)).size).toBe(CHAT.length);
+    for (const { text } of CHAT) expect(text.length).toBeLessThanOrEqual(12);
   });
 });
 

@@ -8,6 +8,8 @@ const TAB_NAME_KEY = "anlio.tabName";
 const tokenKey = (room: string) => `anlio.token.${room}`;
 // localStorage: "1" while sounds are muted.
 const MUTED_KEY = "anlio.muted";
+// localStorage: "1" once this browser has sent a chat message.
+const CHAT_USED_KEY = "anlio.chatUsed";
 
 export function savedName(): string {
   return read(() => localStorage, SAVED_NAME_KEY) ?? "";
@@ -44,6 +46,14 @@ export function savedMuted(): boolean {
 
 export function saveMuted(muted: boolean) {
   write(() => localStorage, MUTED_KEY, muted ? "1" : "0");
+}
+
+export function savedChatUsed(): boolean {
+  return read(() => localStorage, CHAT_USED_KEY) === "1";
+}
+
+export function saveChatUsed() {
+  write(() => localStorage, CHAT_USED_KEY, "1");
 }
 
 // getRandomValues works outside secure contexts too, e.g. a LAN address in dev.

@@ -1,32 +1,85 @@
+import { useState } from "react";
 import type { Player } from "../../shared/protocol";
+import type { ChatBubble as Bubble, Chat } from "../useRoom";
+import { chatEmoji, chatPhrase } from "../chat";
 import { Avatar } from "./Avatar";
+import { ChatBubble } from "./ChatBubble";
+import { ChatPicker } from "./ChatPicker";
 
-type Props = { players: Player[]; selfId: string };
+type Props = {
+  players: Player[];
+  selfId: string;
+  messages: Record<string, Bubble>;
+  // Makes this player's own avatar open the chat picker.
+  chat?: Chat;
+};
 
 // Players in the game, in join order.
-export function PlayerStrip({ players, selfId }: Props) {
+export function PlayerStrip({ players, selfId, messages, chat }: Props) {
+  const [picking, setPicking] = useState(false);
   return (
-    <ul aria-label="Players" className="flex flex-wrap justify-center gap-2">
-      {players
-        .filter((p) => !p.watching)
-        .map((p) => (
-          <li key={p.id}>
-            <Avatar
-              name={p.name}
-              colour={p.colour}
-              small
-              hollow={p.away}
-              self={p.id === selfId}
-              answered={p.answered}
-            />
-            <span className="sr-only">
-              {p.name}
-              {p.id === selfId && " (you)"}
-              {p.away && ", away"}
-              {p.answered && ", answered"}
-            </span>
-          </li>
-        ))}
-    </ul>
+    <div className="relative">
+      <ul aria-label="Players" className="flex flex-wrap justify-center gap-2">
+        {players
+          .filter((p) => !p.watching)
+          .map((p) => {
+            const self = p.id === selfId;
+            const avatar = (
+              <Avatar
+                name={p.name}
+                colour={p.colour}
+                small
+                hollow={p.away}
+                self={self}
+                answered={p.answered}
+                emoji={chatEmoji(messages[p.id])}
+                hint={self && chat?.hint}
+              />
+            );
+            const label = (
+              <span className="sr-only">
+                {p.name}
+                {self && " (you)"}
+                {p.away && ", away"}
+                {p.answered && ", answered"}
+              </span>
+            );
+            return (
+              <li key={p.id} className="relative">
+                {self && chat ? (
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded={picking}
+                    onClick={() => setPicking(!picking)}
+                    className="flex cursor-pointer rounded-full tap-highlight-none"
+                  >
+                    {avatar}
+                    {label}
+                    <span className="sr-only">, chat</span>
+                  </button>
+                ) : (
+                  <>
+                    {avatar}
+                    {label}
+                  </>
+                )}
+                <ChatBubble
+                  message={chatPhrase(messages[p.id])}
+                  place="top-full left-1/2 mt-2 -translate-x-1/2"
+                  tail="top"
+                />
+              </li>
+            );
+          })}
+      </ul>
+      {chat && picking && (
+        <ChatPicker
+          chat={chat}
+          onClose={() => setPicking(false)}
+          place="top-full left-1/2 mt-2 -translate-x-1/2"
+        />
+      )}
+    </div>
   );
 }

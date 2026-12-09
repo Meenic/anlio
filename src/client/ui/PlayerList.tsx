@@ -1,5 +1,10 @@
+import { useState } from "react";
 import type { Player } from "../../shared/protocol";
+import type { ChatBubble as Bubble, Chat } from "../useRoom";
+import { chatEmoji, chatPhrase } from "../chat";
 import { Avatar } from "./Avatar";
+import { ChatBubble } from "./ChatBubble";
+import { ChatPicker } from "./ChatPicker";
 import { CheckIcon } from "./icons";
 
 type Props = {
@@ -8,10 +13,14 @@ type Props = {
   // Scores and ✓ marks; off in the lobby.
   scores?: boolean;
   points?: Record<string, number>;
+  messages?: Record<string, Bubble>;
+  // Makes this player's own row open the chat picker.
+  chat?: Chat;
 };
 
 // Highest score first, ties in join order, watchers last.
-export function PlayerList({ players, selfId, scores, points }: Props) {
+export function PlayerList({ players, selfId, scores, points, messages, chat }: Props) {
+  const [picking, setPicking] = useState(false);
   const sorted = [...players].sort(
     (a, b) => Number(a.watching) - Number(b.watching) || b.score - a.score,
   );
@@ -20,32 +29,33 @@ export function PlayerList({ players, selfId, scores, points }: Props) {
       <h2 className="mb-3 text-lg font-bold">Players ({players.length})</h2>
       <ul className="grid grid-cols-1 gap-1">
         {sorted.map((p) => {
-          const status = [
-            p.id === selfId && "you",
-            p.away && "away",
-            p.watching && "watching",
-          ].filter(Boolean);
+          const self = p.id === selfId;
+          const status = [self && "you", p.away && "away", p.watching && "watching"].filter(
+            Boolean,
+          );
           const gained = points?.[p.id] ?? 0;
-          // Rows fade in only in the lobby: game screens remount the list every phase.
-          return (
-            <li
-              key={p.id}
-              className={`flex items-center gap-3 rounded-2xl px-2 py-1.5 ${p.id === selfId ? "bg-mist" : ""} ${scores ? "" : "motion-safe:animate-enter"}`}
-            >
-              <Avatar name={p.name} colour={p.colour} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5">
+          const message = messages?.[p.id];
+          const row = (
+            <>
+              <Avatar
+                name={p.name}
+                colour={p.colour}
+                emoji={chatEmoji(message)}
+                hint={self && chat?.hint}
+              />
+              <span className="block min-w-0 flex-1">
+                <span className="flex items-center gap-1.5">
                   <span className="truncate font-medium">{p.name}</span>
                   {p.isHost && (
                     <span className="shrink-0 rounded-full bg-sun px-2 text-xs font-bold">
                       host
                     </span>
                   )}
-                </div>
+                </span>
                 {status.length > 0 && (
-                  <div className="text-sm text-muted">{status.join(" · ")}</div>
+                  <span className="block text-sm text-muted">{status.join(" · ")}</span>
                 )}
-              </div>
+              </span>
               {scores && p.answered && (
                 <span className="flex text-mint-edge motion-safe:animate-grow">
                   <CheckIcon />
@@ -63,6 +73,41 @@ export function PlayerList({ players, selfId, scores, points }: Props) {
                 >
                   {p.score}
                 </span>
+              )}
+            </>
+          );
+          const look = "flex w-full items-center gap-3 rounded-2xl px-2 py-1.5 text-left";
+          // Rows fade in only in the lobby: game screens remount the list every phase.
+          return (
+            <li
+              key={p.id}
+              className={`relative rounded-2xl ${self ? "bg-mist" : ""} ${scores ? "" : "motion-safe:animate-enter"}`}
+            >
+              {self && chat ? (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded={picking}
+                  onClick={() => setPicking(!picking)}
+                  className={`${look} cursor-pointer tap-highlight-none`}
+                >
+                  {row}
+                  <span className="sr-only">, chat</span>
+                </button>
+              ) : (
+                <div className={look}>{row}</div>
+              )}
+              <ChatBubble
+                message={chatPhrase(message)}
+                place="inset-y-0 left-15 items-center"
+                tail="left"
+              />
+              {self && chat && picking && (
+                <ChatPicker
+                  chat={chat}
+                  onClose={() => setPicking(false)}
+                  place="top-full left-0 mt-1"
+                />
               )}
             </li>
           );

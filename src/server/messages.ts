@@ -2,6 +2,8 @@ import type { WSMessage } from "partyserver";
 import {
   CATEGORIES,
   type CategoryId,
+  CHAT,
+  type ChatId,
   type ClientMessage,
   DIFFICULTIES,
   type DifficultyId,
@@ -48,6 +50,8 @@ export function parseClientMessage(raw: WSMessage): ClientMessage | null {
     }
     case "playAgain":
       return { type: "playAgain" };
+    case "chat":
+      return isChatId(msg.id) ? { type: "chat", id: msg.id } : null;
     default:
       return null;
   }
@@ -63,6 +67,10 @@ function isCategory(value: unknown): value is CategoryId {
 
 function isDifficulty(value: unknown): value is DifficultyId {
   return DIFFICULTIES.some((d) => d.id === value);
+}
+
+function isChatId(value: unknown): value is ChatId {
+  return CHAT.some((c) => c.id === value);
 }
 
 function isToken(value: unknown): value is string {

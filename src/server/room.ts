@@ -1,5 +1,6 @@
 import { type Connection, Server, type WSMessage } from "partyserver";
 import {
+  type ChatId,
   DEFAULT_SETTINGS,
   type Player,
   type QuestionMessage,
@@ -10,6 +11,7 @@ import {
   type ServerMessage,
   type Settings,
 } from "../shared/protocol";
+import { canChat } from "./chat";
 import {
   answerPoints,
   canAnswer,
@@ -42,6 +44,8 @@ export class Room extends Server {
   private game: Game | null = null;
   private seats: Seat[] = [];
   private settings: Settings = DEFAULT_SETTINGS;
+  // Seat id to when the room last sent its chat. Memory only, so hibernation clears it.
+  private lastChat = new Map<string, number>();
 
   onStart() {
     this.game = this.ctx.storage.kv.get<Game>(GAME_KEY) ?? null;
@@ -102,7 +106,21 @@ export class Room extends Server {
         }
         return;
       }
+      case "chat": {
+        const id = connection.state?.id;
+        if (id) this.chat(id, msg.id);
+        return;
+      }
     }
+  }
+
+  // Not stored. Watchers and messages inside the gap are dropped.
+  private chat(from: string, id: ChatId) {
+    const now = Date.now();
+    const watching = this.game && !this.game.players.some((p) => p.id === from);
+    if (watching || !canChat(this.lastChat.get(from), now)) return;
+    this.lastChat.set(from, now);
+    this.broadcast(JSON.stringify({ type: "chat", from, id } satisfies ServerMessage));
   }
 
   // getConnections() only yields open sockets, so the closed one is already gone.
@@ -267,6 +285,7 @@ export class Room extends Server {
     this.game = null;
     this.seats = [];
     this.settings = DEFAULT_SETTINGS;
+    this.lastChat.clear();
     await this.ctx.storage.deleteAll();
   }
 

@@ -62,6 +62,14 @@ export function SoundOffIcon() {
   );
 }
 
+export function ChatIcon({ size }: IconProps) {
+  return (
+    <Icon size={size}>
+      <path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v7a2.5 2.5 0 01-2.5 2.5H11l-4.5 4v-4A2.5 2.5 0 014 13.5z" />
+    </Icon>
+  );
+}
+
 export function ClockIcon() {
   return (
     <Icon>

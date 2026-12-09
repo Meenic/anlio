@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Player, Settings } from "../../../shared/protocol";
+import type { Chat, ChatBubble } from "../../useRoom";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { PlayerList } from "../../ui/PlayerList";
@@ -13,6 +14,8 @@ type Props = {
   settings: Settings;
   error: string | null;
   selfId: string;
+  messages: Record<string, ChatBubble>;
+  chat: Chat | undefined;
   onSettings: (settings: Settings) => void;
   onStart: () => void;
   sidebar: ReactNode;
@@ -25,6 +28,8 @@ export function Lobby({
   settings,
   error,
   selfId,
+  messages,
+  chat,
   onSettings,
   onStart,
   sidebar,
@@ -52,7 +57,7 @@ export function Lobby({
         <div className="motion-safe:animate-enter">
           {/* In the sidebar from md. */}
           <div className="mt-6 md:hidden">
-            <PlayerList players={players} selfId={selfId} />
+            <PlayerList players={players} selfId={selfId} messages={messages} chat={chat} />
           </div>
           <div className="mt-6">
             {isHost ? (

@@ -1,6 +1,8 @@
 import usePartySocket from "partysocket/react";
 import { useRef, useState } from "react";
 import {
+  CHAT_GAP_MS,
+  type ChatId,
   type ClientMessage,
   DEFAULT_SETTINGS,
   PARTY,
@@ -15,7 +17,22 @@ import {
   type Settings,
 } from "../shared/protocol";
 import { playSound } from "./sound";
-import { rememberToken, tabToken } from "./storage";
+import { rememberToken, saveChatUsed, savedChatUsed, tabToken } from "./storage";
+
+// How long a chat message shows beside its sender.
+const CHAT_SHOW_MS = 3_000;
+
+// A chat message on screen. `key` is new for each message, so a repeat replays its animation.
+export type ChatBubble = { id: ChatId; key: number };
+
+// What a player who may chat gets: sending, and whether to show the hint badge.
+export type Chat = {
+  send: (id: ChatId) => void;
+  // Within CHAT_GAP_MS of this player's last message.
+  resting: boolean;
+  // This browser hasn't sent a message yet.
+  hint: boolean;
+};
 
 // A question and when it ends on this page's performance.now() clock.
 export type TimedQuestion = QuestionMessage & { endsAt: number };
@@ -30,6 +47,8 @@ export type RoomState = {
   question: TimedQuestion | null;
   reveal: RevealMessage | null;
   results: ResultsMessage | null;
+  // Player id to the chat message showing beside them.
+  messages: Record<string, ChatBubble>;
   // This player's choice for the current question, or null.
   choice: number | null;
   error: string | null;
@@ -45,6 +64,7 @@ export type RoomState = {
   start: () => void;
   answer: (choice: number) => void;
   playAgain: () => void;
+  chat: Chat;
 };
 
 const shouldReconnectOnClose = (event: CloseEvent) =>
@@ -81,6 +101,10 @@ export function useRoom(room: string, name: string, created: boolean): RoomState
   const [answered, setAnswered] = useState<{ index: number; choice: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [connected, setConnected] = useState(false);
+  const [messages, setMessages] = useState<Record<string, ChatBubble>>({});
+  const chatKey = useRef(0);
+  const [chatResting, setChatResting] = useState(false);
+  const [chatHint, setChatHint] = useState(() => !savedChatUsed());
   // Held until welcome; null once sent.
   const early = useRef<ClientMessage[] | null>(created ? [] : null);
 
@@ -127,6 +151,19 @@ export function useRoom(room: string, name: string, created: boolean): RoomState
         case "results":
           setResults(msg);
           break;
+        case "chat": {
+          const bubble = { id: msg.id, key: ++chatKey.current };
+          setMessages((m) => ({ ...m, [msg.from]: bubble }));
+          setTimeout(() => {
+            setMessages((m) => {
+              if (m[msg.from]?.key !== bubble.key) return m;
+              const rest = { ...m };
+              delete rest[msg.from];
+              return rest;
+            });
+          }, CHAT_SHOW_MS);
+          break;
+        }
         case "error":
           setError(msg.message);
           break;
@@ -153,6 +190,7 @@ export function useRoom(room: string, name: string, created: boolean): RoomState
     question,
     reveal,
     results,
+    messages,
     choice,
     error,
     replaced,
@@ -172,5 +210,17 @@ export function useRoom(room: string, name: string, created: boolean): RoomState
       send({ type: "answer", questionIndex: question.index, choice: c });
     },
     playAgain: () => send({ type: "playAgain" }),
+    chat: {
+      send(id) {
+        if (chatResting) return;
+        send({ type: "chat", id });
+        saveChatUsed();
+        setChatHint(false);
+        setChatResting(true);
+        setTimeout(() => setChatResting(false), CHAT_GAP_MS);
+      },
+      resting: chatResting,
+      hint: chatHint,
+    },
   };
 }

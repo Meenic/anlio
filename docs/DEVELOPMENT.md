@@ -24,6 +24,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - The timer bar turns red for the last 5 seconds.
 - Short animations show what changed ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)). Each screen's contents fade in, the reveal's banner pops in and the right answer bumps once, the "+N" and new score of each player who scored pop in, new players fade into the lobby list, and the ✓ for an answer grows in. Players changing places in the sidebar and players leaving still jump. With reduced motion none of these play.
 - Short sounds mark your answer locking in, the reveal (right, wrong or time's up) and the results ([D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted)). They start after your first click on the page. The speaker button beside every title mutes them, and the browser remembers it. The last seconds of a question stay silent; the red bar marks them.
+- A chat with only preset phrases and emojis ([D43](DECISIONS.md#d43-a-chat-with-only-preset-phrases-and-emojis)). Tap your own row in the player list, the sidebar or the results, or your own avatar on the phone strip, to open 12 phrases, such as "Nice one!" and "Skill issue", and 10 emojis, such as 🤡 and 💩. Until you first chat, your avatar has a small chat badge. Everyone sees your pick for 3 seconds: an emoji fills your avatar, and a phrase shows in a speech bubble pointing at it. In the results, which have no avatars, both show in a bubble over your row. It works in every phase. Watchers can't open the picker. After a message its choices grey out for 2 seconds, and the server drops anything faster.
 - A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores (in the sidebar on wide screens).
 - The results show the final scores, including players who left. The host's Play again takes everyone back to the lobby.
 - Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
@@ -104,8 +105,9 @@ The game itself:
 - An answer is stored with `Date.now()` from when the message arrived. Points are added at the reveal. An answer that doesn't end the question sends `state`, so everyone sees who has answered.
 - `state` works out each player's `answered` and `score` from the stored game, so they add no writes.
 - `playAgain` deletes the key.
+- `chat` from a joined player who isn't watching goes to everyone as `chat {from, id}`, unless the seat sent one less than 2 seconds ago ([chat.ts](../src/server/chat.ts)). The time of each seat's last message is kept in memory only, so chat writes nothing.
 
-[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: which Open Trivia DB categories each category group holds, picking questions by difficulty and shuffling them, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens included, and cleans nicknames. All three have tests next to them.
+[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: which Open Trivia DB categories each category group holds, picking questions by difficulty and shuffling them, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens and chat ids included, and cleans nicknames. [chat.ts](../src/server/chat.ts) holds the chat rate limit. All four have tests next to them.
 
 ## How the client follows the game
 
@@ -119,6 +121,7 @@ The game itself:
 - A player marked `watching` in `state` gets the options as flat tiles instead of buttons, and no result banner or ✗ in the reveal.
 - `Room.tsx` builds the players sidebar (`PlayerList`) and the phone strip (`PlayerStrip`) from `state` and hands them to the screens, which pass them to `Card`. `Card` shows the strip above the title below `md` and the sidebar beside the card from `md`. The lobby card reuses `PlayerList` on phones.
 - Each screen draws its own `Card`, so a phase change mounts a new card, sidebar and strip. The animations play on mount, which makes the card's fade free, but also means anything that animates on mount in the sidebar plays again every phase. So `PlayerList` fades rows in only in the lobby, and score pops follow `pointsByPlayer` ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)).
+- `useRoom` keeps the chat message showing for each player and removes it after 3 seconds, unless a newer one from that player replaced it. `Room.tsx` passes them to `PlayerList`, `PlayerStrip` and the results' `Scoreboard`, and, for a player who isn't watching, the `chat` that turns their own row or avatar into the button for `ChatPicker`. [chat.ts](../src/client/chat.ts) tells emojis, which go in the avatar, from phrases, which go in a `ChatBubble`. The badge goes away once the browser's localStorage says it has chatted ([D43](DECISIONS.md#d43-a-chat-with-only-preset-phrases-and-emojis)).
 - [sound.ts](../src/client/sound.ts) makes one `AudioContext` on the page's first `click` and resumes it on any later click while it isn't running. `useRoom`'s `answer` plays the lock-in click. `Room.tsx` plays the reveal and results sounds when the phase changes, so a reconnect that resends a reveal stays quiet, and watchers hear only the results. A sound asked for while the context isn't running is skipped, unless a click's `resume()` starts it within 250 ms ([D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted)). The mute setting lives in `sound.ts` and in localStorage; another open tab sees a change after a reload.
 
 ## Project layout
@@ -131,21 +134,23 @@ src/client/             React app
   App.tsx               picks Home or Room from the URL
   Room.tsx              connects with useRoom and picks the screen from the phase
   useRoom.ts            owns the socket, the latest server state and this player's answer
-  storage.ts            nickname, room tokens and mute in localStorage and sessionStorage
+  storage.ts            nickname, room tokens, mute and the chat badge in localStorage and sessionStorage
   sound.ts              the Web Audio sounds and the mute setting
   result.ts             right, wrong or time's up for this player in a reveal
+  chat.ts               which chat messages are emojis and which are phrases
   screens/Home/         create or join a room
   screens/Lobby/        share link and button, player list, settings and Start button
   screens/Question/     question, timer bar and answer buttons
   screens/Reveal/       result banner, marked options and the scores
   screens/Results/      final scores and Play again
-  ui/                   AnswerTile, Avatar, Button, Card, Field, MuteButton, PlayerList, PlayerStrip, Scoreboard, icons
+  ui/                   AnswerTile, Avatar, Button, Card, ChatBubble, ChatPicker, Field, MuteButton, PlayerList, PlayerStrip, Scoreboard, icons
 src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
   game.ts               question picking, answer rules, points and score order
   broad.ts              the broad Open Trivia DB categories, shared with the question script
   players.ts            seats: rejoining, taking an away seat back, the cap, names, the host
+  chat.ts               the chat rate limit
   messages.ts           message validation and nickname cleaning
   *.test.ts             Vitest tests for the file of the same name
 src/shared/
@@ -208,7 +213,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring with different time limits, the category groups and difficulties against the question file, picking by difficulty, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens and settings, nickname cleaning, the reveal result behind the banner and its sound, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring with different time limits, the category groups and difficulties against the question file, picking by difficulty, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, settings and chat ids, the chat rate limit, nickname cleaning, the reveal result behind the banner and its sound, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 

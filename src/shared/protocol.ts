@@ -25,6 +25,36 @@ export const DIFFICULTIES = [
   { id: "easy", label: "Easy" },
   { id: "mixed", label: "Mixed" },
 ] as const;
+// The only chat messages: players send an id, never text.
+export const CHAT_PHRASES = [
+  { id: "hi", text: "Hi!" },
+  { id: "ready", text: "Ready!" },
+  { id: "luck", text: "Good luck!" },
+  { id: "nice", text: "Nice one!" },
+  { id: "close", text: "So close!" },
+  { id: "gg", text: "GG" },
+  { id: "easy", text: "Too easy" },
+  { id: "guess", text: "Lucky guess" },
+  { id: "rigged", text: "Rigged!" },
+  { id: "brain", text: "Big brain" },
+  { id: "skill", text: "Skill issue" },
+  { id: "hurry", text: "Hurry up!" },
+] as const;
+export const CHAT_EMOJIS = [
+  { id: "thumbs", text: "👍" },
+  { id: "laugh", text: "😂" },
+  { id: "wow", text: "😮" },
+  { id: "think", text: "🤔" },
+  { id: "fire", text: "🔥" },
+  { id: "party", text: "🎉" },
+  { id: "clown", text: "🤡" },
+  { id: "poop", text: "💩" },
+  { id: "devil", text: "😈" },
+  { id: "heart", text: "❤️" },
+] as const;
+export const CHAT = [...CHAT_PHRASES, ...CHAT_EMOJIS];
+// One chat message per seat in this many ms; faster ones are dropped.
+export const CHAT_GAP_MS = 2_000;
 // A tab's secret token: 16 random bytes as hex.
 export const TOKEN_PATTERN = /^[0-9a-f]{32}$/;
 // Close code for a socket whose seat a newer connection took.
@@ -40,6 +70,8 @@ export type Phase = "lobby" | "question" | "reveal" | "results";
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 
 export type DifficultyId = (typeof DIFFICULTIES)[number]["id"];
+
+export type ChatId = (typeof CHAT)[number]["id"];
 
 // The next game's settings. `timeLimit` is in ms.
 export type Settings = {
@@ -85,7 +117,8 @@ export type ClientMessage =
   | ({ type: "settings" } & Settings)
   | { type: "start" }
   | { type: "answer"; questionIndex: number; choice: number }
-  | { type: "playAgain" };
+  | { type: "playAgain" }
+  | { type: "chat"; id: ChatId };
 
 export type QuestionMessage = {
   type: "question";
@@ -119,4 +152,6 @@ export type ServerMessage =
   | QuestionMessage
   | RevealMessage
   | ResultsMessage
+  // `from`: the sender's public id.
+  | { type: "chat"; from: string; id: ChatId }
   | { type: "error"; message: string };

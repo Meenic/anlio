@@ -16,9 +16,11 @@ type Props = { room: string; name: string; created: boolean };
 // Connects to the room and shows the screen for its current phase.
 export function Room({ room, name, created }: Props) {
   const state = useRoom(room, name, created);
-  const { phase, players, question, reveal, results, selfId } = state;
+  const { phase, players, question, reveal, results, selfId, messages } = state;
   const watching = players.find((p) => p.id === selfId)?.watching ?? false;
   const playing = phase === "question" || phase === "reveal";
+  // Watchers don't chat: the strip and the results leave them out.
+  const chat = players.length > 0 && !watching ? state.chat : undefined;
   // Once per phase change, not per message.
   const lastPhase = useRef(phase);
   useEffect(() => {
@@ -34,9 +36,11 @@ export function Room({ room, name, created }: Props) {
       selfId={selfId}
       scores={playing}
       points={phase === "reveal" ? reveal?.pointsByPlayer : undefined}
+      messages={messages}
+      chat={chat}
     />
   );
-  const strip = <PlayerStrip players={players} selfId={selfId} />;
+  const strip = <PlayerStrip players={players} selfId={selfId} messages={messages} chat={chat} />;
 
   if (state.replaced) {
     return (
@@ -90,7 +94,14 @@ export function Room({ room, name, created }: Props) {
   }
   if (phase === "results" && results) {
     return (
-      <Results results={results} players={players} selfId={selfId} onPlayAgain={state.playAgain} />
+      <Results
+        results={results}
+        players={players}
+        selfId={selfId}
+        messages={messages}
+        chat={chat}
+        onPlayAgain={state.playAgain}
+      />
     );
   }
   return (
@@ -101,6 +112,8 @@ export function Room({ room, name, created }: Props) {
       settings={state.settings}
       error={state.error}
       selfId={selfId}
+      messages={messages}
+      chat={chat}
       onSettings={state.changeSettings}
       onStart={state.start}
       sidebar={sidebar}
