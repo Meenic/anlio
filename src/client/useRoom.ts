@@ -9,6 +9,7 @@ import {
   REPLACED_CLOSE_CODE,
   type ResultsMessage,
   type RevealMessage,
+  ROOM_FULL_CLOSE_CODE,
   type ServerMessage,
 } from "../shared/protocol";
 import { rememberToken, tabToken } from "./storage";
@@ -29,6 +30,8 @@ export type RoomState = {
   error: string | null;
   // A newer connection took this seat, so this page stopped.
   replaced: boolean;
+  // The room had no seat for this player, so this page stopped.
+  full: boolean;
   // This player's public id, or "" until the server sends it.
   selfId: string;
   start: () => void;
@@ -36,13 +39,15 @@ export type RoomState = {
   playAgain: () => void;
 };
 
-const shouldReconnectOnClose = (event: CloseEvent) => event.code !== REPLACED_CLOSE_CODE;
+const shouldReconnectOnClose = (event: CloseEvent) =>
+  event.code !== REPLACED_CLOSE_CODE && event.code !== ROOM_FULL_CLOSE_CODE;
 
 // Owns the room's socket and keeps the latest state the server sent.
 export function useRoom(room: string, name: string): RoomState {
   const [seat] = useState(() => tabToken(room));
   const [selfId, setSelfId] = useState("");
   const [replaced, setReplaced] = useState(false);
+  const [full, setFull] = useState(false);
   const [phase, setPhase] = useState<Phase>("lobby");
   const [players, setPlayers] = useState<Player[]>([]);
   const [question, setQuestion] = useState<TimedQuestion | null>(null);
@@ -64,6 +69,7 @@ export function useRoom(room: string, name: string): RoomState {
     onClose(event) {
       setConnected(false);
       if (event.code === REPLACED_CLOSE_CODE) setReplaced(true);
+      if (event.code === ROOM_FULL_CLOSE_CODE) setFull(true);
     },
     onMessage(event) {
       const msg = JSON.parse(event.data as string) as ServerMessage;
@@ -110,6 +116,7 @@ export function useRoom(room: string, name: string): RoomState {
     choice,
     error,
     replaced,
+    full,
     selfId,
     start: () => send({ type: "start" }),
     answer(c) {

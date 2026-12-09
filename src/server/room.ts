@@ -7,6 +7,7 @@ import {
   REPLACED_CLOSE_CODE,
   type ResultsMessage,
   type RevealMessage,
+  ROOM_FULL_CLOSE_CODE,
   type ServerMessage,
 } from "../shared/protocol";
 import { answerPoints, canAnswer, type Game, pickQuestions, QUESTIONS, sortScores } from "./game";
@@ -117,13 +118,17 @@ export class Room extends Server {
   }
 
   // The seat for this token, with any other socket on it closed.
+  // A join that needs a new seat in a full room is closed instead.
   private async join(connection: Connection<PlayerState>, request: SeatRequest) {
     // Unjoined first, so the checks below never count this socket.
     connection.setState(null);
     const connected = this.connectedIds();
-    const { seats, seat, changed } = takeSeat(this.seats, request, connected, () =>
-      crypto.randomUUID(),
-    );
+    const taken = takeSeat(this.seats, request, connected, () => crypto.randomUUID());
+    if (!taken) {
+      connection.close(ROOM_FULL_CLOSE_CODE, "Room is full");
+      return;
+    }
+    const { seats, seat, changed } = taken;
     if (changed) this.saveSeats(seats);
     for (const other of this.getConnections<PlayerState>()) {
       if (other.state?.id === seat.id) {

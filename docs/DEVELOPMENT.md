@@ -9,6 +9,8 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - Each tab keeps a secret token, so a reload or a dropped connection comes back to the same seat: same name, score and host role. Meanwhile the lobby and the scores show "(away)" next to the name, and the host role goes to the next player who joined until the host is back.
 - A closed tab can come back: open the room again in the same browser, and the new tab takes the seat while it is away.
 - A second tab with the same token takes the seat, and the older tab stops with "Playing in another tab". A tab opened by this one with an opener starts with a copy of its sessionStorage, token included.
+- A room holds 12 seats, away players and watchers included. A 13th player sees "Room ABCD is full" and the page stops trying. Players who already have a seat can still come back, by reloading or by taking back their away seat in a new tab.
+- No two players share a name. The server adds a number, ignoring case: "Ana", then "Ana 2", cutting a long name so the number fits 20 characters. A player keeps their number on reload, even after the first Ana leaves.
 - An empty room keeps everything for 2 minutes. If nobody comes back by then, it clears.
 - The host starts a game from the lobby, even alone. Everyone else sees who will start it.
 - A game is 10 questions of 15 seconds: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
@@ -24,7 +26,7 @@ Limits of seats today ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-p
 - A question ends once every connected player has answered ([D25](DECISIONS.md#d25-a-question-ends-when-everyone-has-answered)). A player who is reloading counts as away for that moment, so if everyone else has answered, they miss the question.
 - The browser remembers one token per room, the last tab's that joined. With two tabs open, closing the other one loses its seat to new tabs.
 - Away players stay until the host starts the next game or presses Play again. A name changed when taking a seat back shows in the player list, but the running game's scoreboard keeps the name from its start ([D24](DECISIONS.md#d24-scores-are-a-sorted-list)).
-- Nothing caps the number of seats yet. Every join with a new token adds one; the 12-player limit is the next roadmap item.
+- A lobby with away seats can be full while fewer than 12 are connected. Away seats go only when the host starts a game or presses Play again.
 
 ## Setup
 
@@ -72,8 +74,8 @@ Rooms hibernate locally too. A room that sits idle for a while mid-question leav
 
 Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)):
 
-- `join` carries the tab's token, 32 hex characters, and sometimes `resume`, the browser's last token for the room. [players.ts](../src/server/players.ts) picks the seat: the token's own seat, then an away seat named by `resume`, which moves to the new token, then a new seat with a random public id. The token stays on the server; everyone sees only the id.
-- The socket's state holds just the seat's id. The joining socket gets `welcome {id}`, and any other socket on that seat is closed with code 4001. The client doesn't reconnect after 4001.
+- `join` carries the tab's token, 32 hex characters, and sometimes `resume`, the browser's last token for the room. [players.ts](../src/server/players.ts) picks the seat: the token's own seat, then an away seat named by `resume`, which moves to the new token, then a new seat with a random public id, unless the room already has 12 seats. It also picks the name: the one asked for, or the lowest free number of it, and a seat keeps its numbered name while nobody else has it. The token stays on the server; everyone sees only the id.
+- The socket's state holds just the seat's id. The joining socket gets `welcome {id}`, and any other socket on that seat is closed with code 4001. A join that needs a new seat in a full room is closed with 4002 and gets no `welcome`. The client doesn't reconnect after either code.
 - A seat with no open socket is away. That comes from the open sockets, so a drop writes nothing. The host is the earliest-joined seat that is connected.
 - `start` and `playAgain` drop away seats.
 - When the last player leaves, the alarm moves to 2 minutes later. The game's deadline stays as it was. The first player back sets the alarm to the game's end again, so an overdue question or reveal ends at once. An alarm that finds nobody connected clears the room with `deleteAll()`.
@@ -117,7 +119,7 @@ src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
   game.ts               question picking, answer rules, points and score order
-  players.ts            seats: rejoining, taking an away seat back, the host
+  players.ts            seats: rejoining, taking an away seat back, the cap, names, the host
   messages.ts           message validation and nickname cleaning
   *.test.ts             Vitest tests for the file of the same name
 src/shared/
@@ -179,7 +181,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring, the answer rules, the seat rules, message validation with tokens, nickname cleaning, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring, the answer rules, the seat rules with the cap and numbered names, message validation with tokens, nickname cleaning, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 
@@ -193,7 +195,7 @@ Then try it the way a player would: `pnpm dev`, at least two tabs in the same ro
 
 For a change to the game loop or the game screens, play a whole game in at least two tabs, through the results and Play again. Answer from one tab only, let a question time out, and reload a player mid-question: it should come back in its seat with its score and answer buttons.
 
-For a change to players or seats, also close a tab mid-game and open the room again in a new tab: it should take the seat back. Leave the room empty for over 2 minutes: rejoining should give a fresh lobby. And send a `join` with a broken token from a raw WebSocket: it should get `Invalid message`.
+For a change to players or seats, also close a tab mid-game and open the room again in a new tab: it should take the seat back. Leave the room empty for over 2 minutes: rejoining should give a fresh lobby. And send a `join` with a broken token from a raw WebSocket: it should get `Invalid message`. Fill a room to 12 from raw WebSockets: a 13th join should close with 4002, and a reload of a seated player should still get in.
 
 ## CI
 

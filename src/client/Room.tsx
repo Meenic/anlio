@@ -1,3 +1,4 @@
+import { MAX_PLAYERS } from "../shared/protocol";
 import { Lobby } from "./screens/Lobby/Lobby";
 import { Question } from "./screens/Question/Question";
 import { Results } from "./screens/Results/Results";
@@ -18,6 +19,20 @@ export function Room({ room, name }: Props) {
       <Card title="Playing in another tab">
         <p className="font-medium">
           This seat is open in another tab. Reload this page to play here.
+        </p>
+      </Card>
+    );
+  }
+
+  if (state.full) {
+    return (
+      <Card title={`Room ${room} is full`}>
+        <p className="font-medium">
+          It holds {MAX_PLAYERS} players. Reload to try again when someone leaves, or{" "}
+          <a href="/" className="underline">
+            start a new room
+          </a>
+          .
         </p>
       </Card>
     );

@@ -236,6 +236,13 @@ Details such as how long an away player stays listed in the lobby are settled wh
 - When the room empties, the alarm moves to 2 minutes later and the game's deadline stays. The first player back sets the alarm to the game's end again, and an overdue phase ends at once.
 - A question still ends once every connected player has answered ([D25](#d25-a-question-ends-when-everyone-has-answered)), so a player caught reloading at that moment misses it. Waiting for away players would make every question run its full time once someone has really gone.
 
+2026-12-09: The 12-player cap and numbered names are built. Settled while building:
+
+- Every seat counts toward the 12, away seats and watchers included. Away seats keep a score ([D26](#d26-players-who-leave-keep-their-score)) and watchers play the next game, so both hold a place. A full room refuses only a new seat: a tab's own seat and an away seat taken back with `resume` still work. A lobby with away seats stays full until `start` or `playAgain` drops them; freeing them earlier would need more code for a rare case.
+- A full room closes the joining socket with code 4002 and the reason "Room is full", with no `error` message first. Cloudflare points application-defined codes to the private-use range 4000–4999 ([Cloudflare docs](https://developers.cloudflare.com/workers/runtime-apis/websockets/)), and browsers accept custom codes from 3000 to 4999 ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket/close)). The client doesn't reconnect after 4002, as after 4001, and shows "Room ABCD is full" with a link to start a new room.
+- Names clash ignoring case, with any other seat, away ones included, since those are still listed. A clash gets the lowest free number from 2. The name is cut so the name, a space and the number fit 20 characters, and a space left at the cut is trimmed.
+- A seat keeps its stored name while that is the name asked for or a number of it, and no other seat has it. So a reload writes nothing, and "Ana 2" stays "Ana 2" after the first Ana leaves. Joining with another name picks again.
+
 ## D32. A players sidebar on desktop and a strip on phones
 
 2026-12-08

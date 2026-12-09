@@ -50,14 +50,16 @@ Built: each tab makes a secret token and sends it in `join`. The room keeps its 
 - A new tab in the same browser can take back an away seat with `resume`, the browser's last token for the room.
 - A second connection on a seat replaces the first, which stops reconnecting.
 - The host is the earliest-joined seat that is connected, so the role moves on while the host is away and comes back with them.
-
-Planned for milestone 4: a room holds at most 12 players, and repeated names get a number ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
+- A room holds at most 12 seats, away ones and watchers included. A full room turns away anyone who would need a new seat; anyone with a seat can still come back.
+- No two seats share a name, ignoring case. The server adds the lowest free number ("Ana 2"), cutting the name to fit 20 characters. A player keeps that name on reload while nobody else has it.
 
 Someone who joins while a game runs watches it and plays from the next game ([D20](DECISIONS.md#d20-players-who-join-mid-game-watch)). The room records who is playing when the game starts and ignores answers from anyone else. `state` marks everyone else as watching, so their screen shows the question without answer buttons ([D29](DECISIONS.md#d29-the-server-says-who-is-watching-and-what-each-answer-scored)). Built.
 
 ## Message protocol
 
 The types live in [protocol.ts](../src/shared/protocol.ts), and the server validates every incoming message: its type, its shape and a 1,024-character cap. A token, and `resume` when present, must be 32 lowercase hex characters. Nicknames are trimmed to 20 characters with markup removed. In `answer`, `questionIndex` is a whole number from 0 and `choice` a whole number from 0 to 3. Only the host may send `start` and `playAgain`; anyone else gets an `error`.
+
+Two close codes stop a page from reconnecting: 4001 when a newer connection took the seat, and 4002 when the room is full and the join needed a new seat. A full room sends no `welcome` or `error` first.
 
 | Direction        | Built                                                                                                                                                                                                    |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
