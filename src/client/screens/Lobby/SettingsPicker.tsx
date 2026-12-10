@@ -2,8 +2,6 @@ import type { ComponentProps } from "react";
 import {
   CATEGORIES,
   type CategoryId,
-  DIFFICULTIES,
-  type DifficultyId,
   QUESTION_COUNTS,
   type Settings,
   TIME_LIMITS_MS,
@@ -51,31 +49,17 @@ export function SettingsPicker({ settings, onChange }: Props) {
           ))}
         </Select>
       </div>
-      <div className="col-span-2 grid">
-        <Select
-          label="Difficulty"
-          value={settings.difficulty}
-          onChange={(e) => onChange({ ...settings, difficulty: e.target.value as DifficultyId })}
-        >
-          {DIFFICULTIES.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.label}
-            </option>
-          ))}
-        </Select>
-      </div>
     </div>
   );
 }
 
-// What everyone but the host sees: "10 questions · 15 s each · Any category · Easy".
+// What everyone but the host sees: "10 questions · 15 s each · Any category".
 export function SettingsSummary({ settings }: { settings: Settings }) {
-  const { count, timeLimit, category, difficulty } = settings;
+  const { count, timeLimit, category } = settings;
   const categoryLabel = CATEGORIES.find((c) => c.id === category)?.label ?? category;
-  const difficultyLabel = DIFFICULTIES.find((d) => d.id === difficulty)?.label ?? difficulty;
   return (
     <p className="font-semibold">
-      {count} questions · {timeLimit / 1000} s each · {categoryLabel} · {difficultyLabel}
+      {count} questions · {timeLimit / 1000} s each · {categoryLabel}
     </p>
   );
 }

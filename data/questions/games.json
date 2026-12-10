@@ -1,0 +1,411 @@
+[
+  {
+    "id": "games-001",
+    "level": "normal",
+    "en": {
+      "question": "How much does an AWP cost in Counter-Strike?",
+      "correct": "$4,750",
+      "wrong": ["$5,000", "$4,200", "$3,700"]
+    }
+  },
+  {
+    "id": "games-002",
+    "level": "normal",
+    "en": {
+      "question": "How long is the C4 timer in competitive Counter-Strike?",
+      "correct": "40 seconds",
+      "wrong": ["35 seconds", "45 seconds", "60 seconds"]
+    }
+  },
+  {
+    "id": "games-003",
+    "level": "normal",
+    "en": {
+      "question": "On which Counter-Strike map is \"Banana\"?",
+      "correct": "Inferno",
+      "wrong": ["Mirage", "Dust II", "Overpass"]
+    }
+  },
+  {
+    "id": "games-004",
+    "level": "normal",
+    "en": {
+      "question": "What is Jett's ultimate called in Valorant?",
+      "correct": "Blade Storm",
+      "wrong": ["Showstopper", "Hunter's Fury", "Orbital Strike"]
+    }
+  },
+  {
+    "id": "games-005",
+    "level": "normal",
+    "en": {
+      "question": "In which year is Red Dead Redemption 2 set?",
+      "correct": "1899",
+      "wrong": ["1911", "1885", "1905"]
+    }
+  },
+  {
+    "id": "games-006",
+    "level": "normal",
+    "en": {
+      "question": "Who is the main character of Assassin's Creed IV: Black Flag?",
+      "correct": "Edward Kenway",
+      "wrong": ["Connor Kenway", "Haytham Kenway", "Shay Cormac"]
+    }
+  },
+  {
+    "id": "games-007",
+    "level": "normal",
+    "en": {
+      "question": "In FIFA Ultimate Team, what's the lowest rating for a gold card?",
+      "correct": "75",
+      "wrong": ["70", "80", "65"]
+    }
+  },
+  {
+    "id": "games-008",
+    "level": "normal",
+    "en": {
+      "question": "What type is Gengar?",
+      "correct": "Ghost/Poison",
+      "wrong": ["Ghost/Dark", "Dark/Poison", "Ghost/Psychic"]
+    }
+  },
+  {
+    "id": "games-009",
+    "level": "normal",
+    "en": {
+      "question": "How many frames does a Minecraft End portal have?",
+      "correct": "12",
+      "wrong": ["8", "10", "16"]
+    }
+  },
+  {
+    "id": "games-010",
+    "level": "hard",
+    "en": {
+      "question": "What was Rockstar North called before?",
+      "correct": "DMA Design",
+      "wrong": ["Rockstar Leeds", "Bungie", "Codemasters"]
+    }
+  },
+  {
+    "id": "games-011",
+    "level": "hard",
+    "en": {
+      "question": "In which year did the first Counter-Strike come out, as a Half-Life mod?",
+      "correct": "1999",
+      "wrong": ["1998", "2000", "2003"]
+    }
+  },
+  {
+    "id": "games-012",
+    "level": "normal",
+    "en": {
+      "question": "What does \"AWP\" stand for?",
+      "correct": "Arctic Warfare Police",
+      "wrong": ["Arctic Warfare Precision", "Advanced Weapon Prototype", "Assault Weapon Precision"]
+    }
+  },
+  {
+    "id": "games-013",
+    "level": "normal",
+    "en": {
+      "question": "What was Mario called in the first Donkey Kong?",
+      "correct": "Jumpman",
+      "wrong": ["Hammerman", "Red Cap", "Mr. Barrel"]
+    }
+  },
+  {
+    "id": "games-014",
+    "level": "normal",
+    "en": {
+      "question": "What language do the Sims speak?",
+      "correct": "Simlish",
+      "wrong": ["Simglish", "Simese", "Plumbob"]
+    }
+  },
+  {
+    "id": "games-015",
+    "level": "normal",
+    "en": {
+      "question": "At what level does Magikarp evolve into Gyarados?",
+      "correct": "20",
+      "wrong": ["15", "25", "30"]
+    }
+  },
+  {
+    "id": "games-016",
+    "level": "normal",
+    "en": {
+      "question": "In Breath of the Wild, who hides seeds for Link to find all over Hyrule?",
+      "correct": "Koroks",
+      "wrong": ["Gorons", "Kokiri", "Zoras"]
+    }
+  },
+  {
+    "id": "games-017",
+    "level": "normal",
+    "en": {
+      "question": "What's the currency you collect from enemies in Elden Ring?",
+      "correct": "Runes",
+      "wrong": ["Souls", "Blood Echoes", "Sen"]
+    }
+  },
+  {
+    "id": "games-018",
+    "level": "normal",
+    "en": {
+      "question": "What's the name of Kratos's son in God of War (2018)?",
+      "correct": "Atreus",
+      "wrong": ["Baldur", "Magni", "Modi"]
+    }
+  },
+  {
+    "id": "games-019",
+    "level": "normal",
+    "en": {
+      "question": "What was the first map in Among Us?",
+      "correct": "The Skeld",
+      "wrong": ["Polus", "MIRA HQ", "The Airship"]
+    }
+  },
+  {
+    "id": "games-020",
+    "level": "normal",
+    "en": {
+      "question": "How many kills in a row does the Tactical Nuke need in Modern Warfare 2 (2009)?",
+      "correct": "25",
+      "wrong": ["20", "15", "30"]
+    }
+  },
+  {
+    "id": "games-021",
+    "level": "normal",
+    "en": {
+      "question": "In League of Legends, what does \"ADC\" stand for?",
+      "correct": "Attack Damage Carry",
+      "wrong": ["Advanced Damage Champion", "Area Damage Control", "Attack Defense Combo"]
+    }
+  },
+  {
+    "id": "games-022",
+    "level": "normal",
+    "en": {
+      "question": "\"Tetris\" mixes \"tetra\" (four) with which sport?",
+      "correct": "Tennis",
+      "wrong": ["Chess", "Cricket", "Basketball"]
+    }
+  },
+  {
+    "id": "games-023",
+    "level": "normal",
+    "en": {
+      "question": "What is \"Sega\" short for?",
+      "correct": "Service Games",
+      "wrong": ["Seven Games", "Sega Electronics", "Segment Games"]
+    }
+  },
+  {
+    "id": "games-024",
+    "level": "normal",
+    "en": {
+      "question": "What is Tails's real name in Sonic?",
+      "correct": "Miles Prower",
+      "wrong": ["Max Tailor", "Tyler Fox", "Miles Vector"]
+    }
+  },
+  {
+    "id": "games-025",
+    "level": "normal",
+    "en": {
+      "question": "Where does the name \"Xbox\" come from?",
+      "correct": "DirectX Box",
+      "wrong": ["Extreme Box", "Xenon Box", "Box Ten"]
+    }
+  },
+  {
+    "id": "games-026",
+    "level": "hard",
+    "en": {
+      "question": "What was Minecraft called in its first version?",
+      "correct": "Cave Game",
+      "wrong": ["Block World", "Mine World", "Craft Cave"]
+    }
+  },
+  {
+    "id": "games-027",
+    "level": "hard",
+    "en": {
+      "question": "Which studio made the first Assassin's Creed?",
+      "correct": "Ubisoft Montreal",
+      "wrong": ["Ubisoft Quebec", "Ubisoft Paris", "Ubisoft Toronto"]
+    }
+  },
+  {
+    "id": "games-028",
+    "level": "normal",
+    "en": {
+      "question": "Which card game can you play all over The Witcher 3?",
+      "correct": "Gwent",
+      "wrong": ["Triple Triad", "Pazaak", "Caravan"]
+    }
+  },
+  {
+    "id": "games-029",
+    "level": "normal",
+    "en": {
+      "question": "In Skyrim, what's the shout \"Fus Ro Dah\" called?",
+      "correct": "Unrelenting Force",
+      "wrong": ["Whirlwind Sprint", "Fire Breath", "Become Ethereal"]
+    }
+  },
+  {
+    "id": "games-030",
+    "level": "normal",
+    "en": {
+      "question": "Which Fortnite mode came before Battle Royale?",
+      "correct": "Save the World",
+      "wrong": ["Creative", "Zero Build", "Team Rumble"]
+    }
+  },
+  {
+    "id": "games-031",
+    "level": "normal",
+    "en": {
+      "question": "How much boost does a small boost pad give in Rocket League?",
+      "correct": "12",
+      "wrong": ["10", "20", "25"]
+    }
+  },
+  {
+    "id": "games-032",
+    "level": "normal",
+    "en": {
+      "question": "What's the research facility in Half-Life called?",
+      "correct": "Black Mesa",
+      "wrong": ["Aperture Science", "Umbrella", "Vault-Tec"]
+    }
+  },
+  {
+    "id": "games-033",
+    "level": "normal",
+    "en": {
+      "question": "In Street Fighter, what does Ryu shout when he throws a fireball?",
+      "correct": "Hadouken",
+      "wrong": ["Shoryuken", "Tatsumaki", "Sonic Boom"]
+    }
+  },
+  {
+    "id": "games-034",
+    "level": "normal",
+    "en": {
+      "question": "Who is the mayor of Pelican Town in Stardew Valley?",
+      "correct": "Lewis",
+      "wrong": ["Pierre", "Gus", "Willy"]
+    }
+  },
+  {
+    "id": "games-035",
+    "level": "normal",
+    "en": {
+      "question": "What's the official name of Mario Kart's \"blue shell\"?",
+      "correct": "Spiny Shell",
+      "wrong": ["Koopa Shell", "Buzzy Shell", "Leader Shell"]
+    }
+  },
+  {
+    "id": "games-036",
+    "level": "normal",
+    "en": {
+      "question": "What was Pac-Man called when it first came out in Japan?",
+      "correct": "Puck Man",
+      "wrong": ["Paku Man", "Pac Ghost", "Munch Man"]
+    }
+  },
+  {
+    "id": "games-037",
+    "level": "normal",
+    "en": {
+      "question": "What does \"Dota\" stand for?",
+      "correct": "Defense of the Ancients",
+      "wrong": ["Duel of the Ancients", "Defenders of the Arena", "Domination of the Ancients"]
+    }
+  },
+  {
+    "id": "games-038",
+    "level": "normal",
+    "en": {
+      "question": "In Portal, what does \"GLaDOS\" stand for?",
+      "correct": "Genetic Lifeform and Disk Operating System",
+      "wrong": [
+        "General Laboratory Defense Operating System",
+        "Global Logic and Data Operating System",
+        "Guided Learning and Detection Operating System"
+      ]
+    }
+  },
+  {
+    "id": "games-039",
+    "level": "normal",
+    "en": {
+      "question": "Who was Kirby named after?",
+      "correct": "A lawyer who defended Nintendo",
+      "wrong": ["A Nintendo programmer", "A vacuum cleaner salesman", "Miyamoto's neighbour"]
+    }
+  },
+  {
+    "id": "games-040",
+    "level": "hard",
+    "en": {
+      "question": "Which classic puzzle game was made by the studio behind GTA?",
+      "correct": "Lemmings",
+      "wrong": ["Worms", "Tetris", "Puzzle Bobble"]
+    }
+  },
+  {
+    "id": "games-041",
+    "level": "hard",
+    "en": {
+      "question": "Angry Birds and Clash of Clans both come from which country?",
+      "correct": "Finland",
+      "wrong": ["Sweden", "Denmark", "Canada"]
+    }
+  },
+  {
+    "id": "games-042",
+    "level": "hard",
+    "en": {
+      "question": "What did Nintendo make when it was founded in 1889?",
+      "correct": "Playing cards",
+      "wrong": ["Toys", "Board games", "Instant rice"]
+    }
+  },
+  {
+    "id": "games-043",
+    "level": "hard",
+    "en": {
+      "question": "The PlayStation began as a CD add-on for which company's console?",
+      "correct": "Nintendo",
+      "wrong": ["Sega", "Atari", "Philips"]
+    }
+  },
+  {
+    "id": "games-044",
+    "level": "hard",
+    "en": {
+      "question": "In which year did the first PlayStation come out in Japan?",
+      "correct": "1994",
+      "wrong": ["1993", "1995", "1996"]
+    }
+  },
+  {
+    "id": "games-045",
+    "level": "hard",
+    "en": {
+      "question": "Who was Overwatch's McCree originally named after?",
+      "correct": "A Blizzard developer",
+      "wrong": ["A Western film actor", "A famous outlaw", "The game director's dog"]
+    }
+  }
+]

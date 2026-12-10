@@ -1,0 +1,411 @@
+[
+  {
+    "id": "general-001",
+    "level": "normal",
+    "en": {
+      "question": "What's the plastic tip on a shoelace called?",
+      "correct": "Aglet",
+      "wrong": ["Ferrule", "Grommet", "Tassel"]
+    }
+  },
+  {
+    "id": "general-002",
+    "level": "normal",
+    "en": {
+      "question": "What's the dot over a lowercase \"i\" called?",
+      "correct": "Tittle",
+      "wrong": ["Jot", "Dimple", "Serif"]
+    }
+  },
+  {
+    "id": "general-003",
+    "level": "normal",
+    "en": {
+      "question": "How many hearts does an octopus have?",
+      "correct": "3",
+      "wrong": ["1", "2", "8"]
+    }
+  },
+  {
+    "id": "general-004",
+    "level": "normal",
+    "en": {
+      "question": "What colour is a polar bear's skin?",
+      "correct": "Black",
+      "wrong": ["White", "Pink", "Grey"]
+    }
+  },
+  {
+    "id": "general-005",
+    "level": "normal",
+    "en": {
+      "question": "How many bones does an adult human have?",
+      "correct": "206",
+      "wrong": ["186", "226", "256"]
+    }
+  },
+  {
+    "id": "general-006",
+    "level": "normal",
+    "en": {
+      "question": "Which blood type is known as the universal donor?",
+      "correct": "O negative",
+      "wrong": ["AB positive", "A negative", "O positive"]
+    }
+  },
+  {
+    "id": "general-007",
+    "level": "normal",
+    "en": {
+      "question": "Which element has the symbol \"Au\"?",
+      "correct": "Gold",
+      "wrong": ["Silver", "Aluminium", "Argon"]
+    }
+  },
+  {
+    "id": "general-008",
+    "level": "normal",
+    "en": {
+      "question": "What's the smallest country in the world?",
+      "correct": "Vatican City",
+      "wrong": ["Monaco", "San Marino", "Liechtenstein"]
+    }
+  },
+  {
+    "id": "general-009",
+    "level": "normal",
+    "en": {
+      "question": "How many keys does a standard piano have?",
+      "correct": "88",
+      "wrong": ["76", "92", "64"]
+    }
+  },
+  {
+    "id": "general-010",
+    "level": "normal",
+    "en": {
+      "question": "How many sides does a stop sign usually have?",
+      "correct": "8",
+      "wrong": ["6", "7", "10"]
+    }
+  },
+  {
+    "id": "general-011",
+    "level": "normal",
+    "en": {
+      "question": "About how long is a giraffe's tongue?",
+      "correct": "45 cm",
+      "wrong": ["15 cm", "25 cm", "1 m"]
+    }
+  },
+  {
+    "id": "general-012",
+    "level": "normal",
+    "en": {
+      "question": "What's another name for the \"#\" symbol?",
+      "correct": "Octothorpe",
+      "wrong": ["Ampersand", "Pilcrow", "Asterisk"]
+    }
+  },
+  {
+    "id": "general-013",
+    "level": "normal",
+    "en": {
+      "question": "What does \"emoji\" mean in Japanese?",
+      "correct": "Picture character",
+      "wrong": ["Emotion icon", "Smiling face", "Small image"]
+    }
+  },
+  {
+    "id": "general-014",
+    "level": "normal",
+    "en": {
+      "question": "What does \"SOS\" stand for?",
+      "correct": "Nothing, it's just easy in Morse code",
+      "wrong": ["Save Our Souls", "Save Our Ship", "Send Out Signal"]
+    }
+  },
+  {
+    "id": "general-015",
+    "level": "normal",
+    "en": {
+      "question": "What's the area between your eyebrows called?",
+      "correct": "Glabella",
+      "wrong": ["Philtrum", "Septum", "Lunula"]
+    }
+  },
+  {
+    "id": "general-016",
+    "level": "normal",
+    "en": {
+      "question": "Bluetooth is named after a…",
+      "correct": "Viking king",
+      "wrong": ["Dentist", "Blue shark", "Swedish town"]
+    }
+  },
+  {
+    "id": "general-017",
+    "level": "hard",
+    "en": {
+      "question": "Which country has the most time zones?",
+      "correct": "France",
+      "wrong": ["Russia", "United States", "China"]
+    }
+  },
+  {
+    "id": "general-018",
+    "level": "hard",
+    "en": {
+      "question": "Oxford University was already teaching before which of these was founded?",
+      "correct": "The Aztec city of Tenochtitlan",
+      "wrong": ["The Roman Empire", "The first Olympic Games", "The Viking Age"]
+    }
+  },
+  {
+    "id": "general-019",
+    "level": "hard",
+    "en": {
+      "question": "Who lived closer in time to the Moon landing than to the building of the Great Pyramid?",
+      "correct": "Cleopatra",
+      "wrong": ["Tutankhamun", "Ramesses II", "Nefertiti"]
+    }
+  },
+  {
+    "id": "general-020",
+    "level": "normal",
+    "en": {
+      "question": "Which planet spins on its side?",
+      "correct": "Uranus",
+      "wrong": ["Neptune", "Saturn", "Jupiter"]
+    }
+  },
+  {
+    "id": "general-021",
+    "level": "normal",
+    "en": {
+      "question": "About how long does sunlight take to reach Earth?",
+      "correct": "About 8 minutes",
+      "wrong": ["About 8 seconds", "About 1 hour", "About 1 day"]
+    }
+  },
+  {
+    "id": "general-022",
+    "level": "normal",
+    "en": {
+      "question": "How many time zones does China use?",
+      "correct": "1",
+      "wrong": ["2", "3", "4"]
+    }
+  },
+  {
+    "id": "general-023",
+    "level": "normal",
+    "en": {
+      "question": "Which country has the longest coastline?",
+      "correct": "Canada",
+      "wrong": ["Russia", "Australia", "Indonesia"]
+    }
+  },
+  {
+    "id": "general-024",
+    "level": "normal",
+    "en": {
+      "question": "Which is the hottest planet in the solar system?",
+      "correct": "Venus",
+      "wrong": ["Mercury", "Mars", "Jupiter"]
+    }
+  },
+  {
+    "id": "general-025",
+    "level": "normal",
+    "en": {
+      "question": "How many bones are in a shark's skeleton?",
+      "correct": "None",
+      "wrong": ["About 100", "About 200", "About 300"]
+    }
+  },
+  {
+    "id": "general-026",
+    "level": "normal",
+    "en": {
+      "question": "Which animal's fingerprints are hard to tell apart from a human's?",
+      "correct": "Koala",
+      "wrong": ["Sloth", "Panda", "Raccoon"]
+    }
+  },
+  {
+    "id": "general-027",
+    "level": "normal",
+    "en": {
+      "question": "Which mammal has the longest pregnancy?",
+      "correct": "Elephant",
+      "wrong": ["Blue whale", "Giraffe", "Rhinoceros"]
+    }
+  },
+  {
+    "id": "general-028",
+    "level": "normal",
+    "en": {
+      "question": "Which was the first country where all women could vote in national elections?",
+      "correct": "New Zealand",
+      "wrong": ["United Kingdom", "United States", "Finland"]
+    }
+  },
+  {
+    "id": "general-029",
+    "level": "normal",
+    "en": {
+      "question": "Which country has the only national flag that isn't a rectangle?",
+      "correct": "Nepal",
+      "wrong": ["Bhutan", "Sri Lanka", "Mongolia"]
+    }
+  },
+  {
+    "id": "general-030",
+    "level": "normal",
+    "en": {
+      "question": "Before Tokyo, which city was Japan's capital for over 1,000 years?",
+      "correct": "Kyoto",
+      "wrong": ["Osaka", "Nara", "Hiroshima"]
+    }
+  },
+  {
+    "id": "general-031",
+    "level": "normal",
+    "en": {
+      "question": "What's a group of flamingos called?",
+      "correct": "A flamboyance",
+      "wrong": ["A parade", "A blush", "A gaggle"]
+    }
+  },
+  {
+    "id": "general-032",
+    "level": "normal",
+    "en": {
+      "question": "What does \"laser\" stand for?",
+      "correct": "Light Amplification by Stimulated Emission of Radiation",
+      "wrong": [
+        "Linear Amplification by Stimulated Energy Release",
+        "Light Activated Sensor of Electromagnetic Radiation",
+        "Luminous Amplification by Simulated Emission of Rays"
+      ]
+    }
+  },
+  {
+    "id": "general-033",
+    "level": "normal",
+    "en": {
+      "question": "What's the groove between your nose and upper lip called?",
+      "correct": "Philtrum",
+      "wrong": ["Septum", "Tragus", "Columella"]
+    }
+  },
+  {
+    "id": "general-034",
+    "level": "normal",
+    "en": {
+      "question": "What was Google called when it was a Stanford research project?",
+      "correct": "BackRub",
+      "wrong": ["Googol", "PageRank", "WebCrawler"]
+    }
+  },
+  {
+    "id": "general-035",
+    "level": "normal",
+    "en": {
+      "question": "The word \"robot\" comes from a Czech word meaning…",
+      "correct": "Forced labour",
+      "wrong": ["Metal man", "Thinking machine", "Helper"]
+    }
+  },
+  {
+    "id": "general-036",
+    "level": "normal",
+    "en": {
+      "question": "Which of these is a berry, botanically?",
+      "correct": "Banana",
+      "wrong": ["Strawberry", "Raspberry", "Blackberry"]
+    }
+  },
+  {
+    "id": "general-037",
+    "level": "normal",
+    "en": {
+      "question": "What's Scotland's national animal?",
+      "correct": "Unicorn",
+      "wrong": ["Red deer", "Golden eagle", "Highland cow"]
+    }
+  },
+  {
+    "id": "general-038",
+    "level": "normal",
+    "en": {
+      "question": "What's the medical word for \"pins and needles\"?",
+      "correct": "Paresthesia",
+      "wrong": ["Neuralgia", "Vertigo", "Tinnitus"]
+    }
+  },
+  {
+    "id": "general-039",
+    "level": "hard",
+    "en": {
+      "question": "Measured from its base on the sea floor, which mountain is the world's tallest?",
+      "correct": "Mauna Kea",
+      "wrong": ["Mount Everest", "K2", "Kilimanjaro"]
+    }
+  },
+  {
+    "id": "general-040",
+    "level": "hard",
+    "en": {
+      "question": "Which of these was invented first?",
+      "correct": "Fax machine",
+      "wrong": ["Telephone", "Radio", "Television"]
+    }
+  },
+  {
+    "id": "general-041",
+    "level": "hard",
+    "en": {
+      "question": "Woolly mammoths were still alive when which of these was built?",
+      "correct": "Great Pyramid of Giza",
+      "wrong": ["The Colosseum", "The Parthenon", "Machu Picchu"]
+    }
+  },
+  {
+    "id": "general-042",
+    "level": "hard",
+    "en": {
+      "question": "How long did the shortest war on record last?",
+      "correct": "Under an hour",
+      "wrong": ["About a day", "About a week", "About a month"]
+    }
+  },
+  {
+    "id": "general-043",
+    "level": "hard",
+    "en": {
+      "question": "Pluto's surface area is just a bit bigger than which country's?",
+      "correct": "Russia",
+      "wrong": ["Canada", "China", "Australia"]
+    }
+  },
+  {
+    "id": "general-044",
+    "level": "hard",
+    "en": {
+      "question": "What was the first item scanned with a barcode at a shop checkout?",
+      "correct": "A pack of chewing gum",
+      "wrong": ["A box of cereal", "A can of soup", "A bottle of cola"]
+    }
+  },
+  {
+    "id": "general-045",
+    "level": "hard",
+    "en": {
+      "question": "What were kiwifruit called before New Zealand growers renamed them for export?",
+      "correct": "Chinese gooseberry",
+      "wrong": ["Fuzzy plum", "Hairy melon", "Green apricot"]
+    }
+  }
+]

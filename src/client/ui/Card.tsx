@@ -10,8 +10,7 @@ type Props = {
   children: ReactNode;
 };
 
-// The page: a title on the background above one white card, 420 px wide at most,
-// and the question credit below it.
+// The page: a title on the background above one white card, 420 px wide at most.
 export function Card({ title, strip, sidebar, children }: Props) {
   return (
     <div
@@ -30,21 +29,6 @@ export function Card({ title, strip, sidebar, children }: Props) {
         <main className="rounded-3xl bg-white p-6">
           <div className="motion-safe:animate-enter">{children}</div>
         </main>
-        <footer className="mt-6 text-center text-xs text-mist">
-          Questions from{" "}
-          <a className="underline" href="https://opentdb.com/" target="_blank" rel="noreferrer">
-            Open Trivia DB
-          </a>
-          , changed, under{" "}
-          <a
-            className="underline"
-            href="https://creativecommons.org/licenses/by-sa/4.0/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            CC BY-SA 4.0
-          </a>
-        </footer>
       </div>
       {/* mt-16 lines it up with the card. */}
       {sidebar && (

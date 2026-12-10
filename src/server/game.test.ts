@@ -1,50 +1,47 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, DIFFICULTIES, QUESTION_COUNTS } from "../shared/protocol";
-import { BROAD_CATEGORIES } from "./broad";
-import {
-  answerPoints,
-  CATEGORY_SOURCES,
-  canAnswer,
-  type Game,
-  pickQuestions,
-  QUESTIONS,
-  questionsIn,
-  type SourceQuestion,
-  sortScores,
-} from "./game";
+import type { BankQuestion } from "./bank";
+import { answerPoints, canAnswer, type Game, hardCount, pickQuestions, sortScores } from "./game";
 
 describe("answerPoints", () => {
   const LIMIT = 15_000;
 
-  it("gives 1000 for a correct answer with the full time left", () => {
-    expect(answerPoints(true, LIMIT, LIMIT)).toBe(1000);
+  it("gives 100 for a correct answer with the full time left", () => {
+    expect(answerPoints(true, LIMIT, LIMIT, false)).toBe(100);
   });
 
-  it("gives 750 for a correct answer halfway", () => {
-    expect(answerPoints(true, LIMIT / 2, LIMIT)).toBe(750);
+  it("gives 75 for a correct answer halfway", () => {
+    expect(answerPoints(true, LIMIT / 2, LIMIT, false)).toBe(75);
   });
 
-  it("gives 500 for a correct answer at the deadline", () => {
-    expect(answerPoints(true, 0, LIMIT)).toBe(500);
+  it("gives 50 for a correct answer at the deadline", () => {
+    expect(answerPoints(true, 0, LIMIT, false)).toBe(50);
   });
 
   it("gives 0 for a wrong answer, however fast", () => {
-    expect(answerPoints(false, LIMIT, LIMIT)).toBe(0);
-    expect(answerPoints(false, 0, LIMIT)).toBe(0);
+    expect(answerPoints(false, LIMIT, LIMIT, false)).toBe(0);
+    expect(answerPoints(false, 0, LIMIT, false)).toBe(0);
+    expect(answerPoints(false, LIMIT, LIMIT, true)).toBe(0);
+  });
+
+  it("doubles a hard question, speed bonus included", () => {
+    expect(answerPoints(true, LIMIT, LIMIT, true)).toBe(200);
+    expect(answerPoints(true, LIMIT / 2, LIMIT, true)).toBe(150);
+    expect(answerPoints(true, 0, LIMIT, true)).toBe(100);
   });
 
   it("clamps the time left to the question's length", () => {
-    expect(answerPoints(true, -1000, LIMIT)).toBe(500);
-    expect(answerPoints(true, LIMIT * 2, LIMIT)).toBe(1000);
+    expect(answerPoints(true, -1000, LIMIT, false)).toBe(50);
+    expect(answerPoints(true, LIMIT * 2, LIMIT, false)).toBe(100);
   });
 
   it("scales the speed bonus to another time limit", () => {
-    expect(answerPoints(true, 10_000, 10_000)).toBe(1000);
-    expect(answerPoints(true, 2_500, 10_000)).toBe(625);
-    expect(answerPoints(true, 15_000, 10_000)).toBe(1000);
+    expect(answerPoints(true, 10_000, 10_000, false)).toBe(100);
+    expect(answerPoints(true, 2_500, 10_000, false)).toBe(63);
+    expect(answerPoints(true, 15_000, 10_000, false)).toBe(100);
     // The same 5 s left is worth less when the question is longer.
-    expect(answerPoints(true, 5_000, 10_000)).toBe(750);
-    expect(answerPoints(true, 5_000, 30_000)).toBe(583);
+    expect(answerPoints(true, 5_000, 10_000, false)).toBe(75);
+    expect(answerPoints(true, 5_000, 30_000, false)).toBe(58);
+    expect(answerPoints(true, 5_000, 30_000, true)).toBe(117);
   });
 });
 
@@ -121,121 +118,70 @@ describe("canAnswer", () => {
   });
 });
 
-describe("pickQuestions", () => {
-  const source: SourceQuestion[] = Array.from({ length: 5 }, (_, i) => ({
-    category: "Test",
-    difficulty: "easy",
-    question: `Q${i}`,
-    correct: `right${i}`,
-    incorrect: [`wrong${i}a`, `wrong${i}b`, `wrong${i}c`],
-  }));
-
-  it("picks distinct questions and points correct at the right option", () => {
-    const picked = pickQuestions(source, 3, "mixed");
-    expect(picked).toHaveLength(3);
-    expect(new Set(picked.map((q) => q.text)).size).toBe(3);
-    for (const q of picked) {
-      const i = Number(q.text.slice(1));
-      expect(q.options.toSorted()).toEqual([`right${i}`, `wrong${i}a`, `wrong${i}b`, `wrong${i}c`]);
-      expect(q.options[q.correct]).toBe(`right${i}`);
-    }
-  });
-
-  it("picks all of them when there are fewer than asked", () => {
-    expect(pickQuestions(source, 20, "mixed")).toHaveLength(5);
-  });
-
-  // 2 easy, 3 medium and 4 hard; each question's text is its level.
-  const levels: SourceQuestion[] = [
-    ...Array<string>(2).fill("easy"),
-    ...Array<string>(3).fill("medium"),
-    ...Array<string>(4).fill("hard"),
-  ].map((difficulty) => ({
-    category: "Test",
-    difficulty,
-    question: difficulty,
-    correct: "a",
-    incorrect: ["b", "c", "d"],
-  }));
-  const count = (qs: { text: string }[], level: string) =>
-    qs.filter((q) => q.text === level).length;
-
-  it("picks only easy questions on easy when there are enough", () => {
-    const picked = pickQuestions(levels, 2, "easy");
-    expect(count(picked, "easy")).toBe(2);
-  });
-
-  it("tops up with medium questions on easy, never hard ones", () => {
-    const picked = pickQuestions(levels, 4, "easy");
-    expect(count(picked, "easy")).toBe(2);
-    expect(count(picked, "medium")).toBe(2);
-    expect(pickQuestions(levels, 20, "easy")).toHaveLength(5);
-    expect(count(pickQuestions(levels, 20, "easy"), "hard")).toBe(0);
-  });
-
-  it("picks from every level on mixed", () => {
-    expect(count(pickQuestions(levels, 20, "mixed"), "hard")).toBe(4);
+describe("hardCount", () => {
+  it("takes 1 hard question in 5", () => {
+    expect([5, 10, 15, 20].map(hardCount)).toEqual([1, 2, 3, 4]);
   });
 });
 
-describe("questionsIn", () => {
-  const source: SourceQuestion[] = [
-    "Geography",
-    "History",
-    "Mythology",
-    "Sports",
-    "Entertainment: Film",
-  ].map((category) => ({
-    category,
-    difficulty: "easy",
-    question: category,
-    correct: "a",
-    incorrect: ["b", "c", "d"],
-  }));
-  const texts = (qs: readonly SourceQuestion[]) => qs.map((q) => q.question);
+describe("pickQuestions", () => {
+  // n questions at a level, with ids like "hard-0", and the level as the text.
+  const make = (level: string, n: number): BankQuestion[] =>
+    Array.from({ length: n }, (_, i) => ({
+      id: `${level}-${i}`,
+      level,
+      en: { question: level, correct: `${level}-${i}`, wrong: ["b", "c", "d"] },
+    }));
+  const source = [...make("hard", 3), ...make("normal", 9)];
+  const count = (qs: { text: string }[], level: string) =>
+    qs.filter((q) => q.text === level).length;
+  const ids = (qs: { options: string[]; correct: number }[]) => qs.map((q) => q.options[q.correct]);
 
-  it("keeps every question for any category on mixed", () => {
-    expect(questionsIn(source, "any", "mixed")).toHaveLength(5);
-  });
-
-  it("keeps only the broad categories for any category on easy", () => {
-    expect(texts(questionsIn(source, "any", "easy"))).toEqual([
-      "Geography",
-      "History",
-      "Mythology",
-    ]);
-  });
-
-  it("keeps only the group's categories at either difficulty", () => {
-    for (const { id: difficulty } of DIFFICULTIES) {
-      expect(texts(questionsIn(source, "history", difficulty))).toEqual(["History", "Mythology"]);
-      expect(texts(questionsIn(source, "screen", difficulty))).toEqual(["Entertainment: Film"]);
-      expect(questionsIn(source, "games", difficulty)).toEqual([]);
+  it("points correct at the right answer among the shuffled options", () => {
+    for (const q of pickQuestions(source, 10, []).questions) {
+      expect(q.options.toSorted()).toEqual([q.options[q.correct], "b", "c", "d"].toSorted());
+      expect(q.options[q.correct]).toMatch(/^(hard|normal)-\d$/);
     }
   });
 
-  it("maps every group to categories in the question file", () => {
-    const inFile = new Set(QUESTIONS.map((q) => q.category));
-    for (const names of Object.values(CATEGORY_SOURCES)) {
-      for (const name of names) expect(inFile).toContain(name);
-    }
-    for (const name of BROAD_CATEGORIES) expect(inFile).toContain(name);
+  it("takes 1 hard question in 5 and marks them", () => {
+    const { questions } = pickQuestions(source, 10, []);
+    expect(questions).toHaveLength(10);
+    expect(count(questions, "hard")).toBe(2);
+    for (const q of questions) expect(q.hard).toBe(q.text === "hard");
   });
 
-  it("plays only easy questions on easy with any category", () => {
-    const easy = new Set(QUESTIONS.filter((q) => q.difficulty === "easy").map((q) => q.question));
-    const longest = Math.max(...QUESTION_COUNTS);
-    const picked = pickQuestions(questionsIn(QUESTIONS, "any", "easy"), longest, "easy");
-    for (const q of picked) expect(easy).toContain(q.text);
+  it("skips played questions and adds the new ones to the played ids", () => {
+    const played = ["hard-0", "normal-0", "normal-1"];
+    const picked = pickQuestions(source, 5, played);
+    for (const id of played) expect(ids(picked.questions)).not.toContain(id);
+    expect(picked.played.toSorted()).toEqual([...played, ...ids(picked.questions)].toSorted());
   });
 
-  it("has enough questions in every category and difficulty for the longest game", () => {
-    const longest = Math.max(...QUESTION_COUNTS);
-    for (const { id } of CATEGORIES) {
-      for (const { id: difficulty } of DIFFICULTIES) {
-        const picked = pickQuestions(questionsIn(QUESTIONS, id, difficulty), longest, difficulty);
-        expect(picked, `${id}, ${difficulty}`).toHaveLength(longest);
-      }
+  it("starts a level over once all of it has been played, unplayed ones first", () => {
+    const played = ["hard-0", "hard-1", ...make("normal", 9).map((q) => q.id)];
+    const picked = pickQuestions(source, 10, played);
+    const got = ids(picked.questions);
+    expect(new Set(got).size).toBe(10);
+    // hard-2 is the only unplayed hard question.
+    expect(got).toContain("hard-2");
+    expect(picked.played.filter((id) => id.startsWith("hard")).toSorted()).toEqual(
+      got.filter((id) => id.startsWith("hard")).toSorted(),
+    );
+    expect(picked.played.filter((id) => id.startsWith("normal")).toSorted()).toEqual(
+      got.filter((id) => id.startsWith("normal")).toSorted(),
+    );
+  });
+
+  it("never repeats a question until its level has all been played", () => {
+    let played: string[] = [];
+    const seen: string[] = [];
+    // 9 normal questions, 4 a game: the first two games repeat none.
+    for (let game = 0; game < 2; game++) {
+      const picked = pickQuestions(source, 5, played);
+      seen.push(...ids(picked.questions).filter((id) => id.startsWith("normal")));
+      played = picked.played;
     }
+    expect(new Set(seen).size).toBe(8);
   });
 });

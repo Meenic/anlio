@@ -58,9 +58,24 @@ Only a real deploy can show these. Each gets its answer in the docs, or a fix as
 - [x] Easy questions anyone can answer. 2026-12-09: playing on Easy, the owner found many questions still hard. 99 of the 160 easy ones come from the entertainment, sports and celebrity categories, many about one game or show, such as the name of a dog in _Postal 2_. On "Any category", Easy draws only from the broad categories (general knowledge, geography, science, history, myths, art, animals, maths, politics, gadgets: 55 easy questions today), and the question script downloads more easy questions for them so games don't repeat ([D41](DECISIONS.md#d41-an-easy-or-mixed-difficulty-easy-by-default)). 2026-12-09: done without politics. The script adds every easy question in nine broad categories after its 500, so the file holds 951 questions, 503 of them easy and broad, and the upload grew to about 270 KiB ([D42](DECISIONS.md#d42-easy-on-any-category-plays-only-broad-categories)).
 - [x] A chat with only preset phrases and a fixed set of emojis. Asked for in the friends test on 2026-12-09. 2026-12-10: 12 phrases and 10 emojis, opened from your own row or avatar and shown for 3 seconds where the sender is: an emoji in their avatar, a phrase in a speech bubble. It works in every phase; watchers can't send, and each player sends at most one every 2 seconds. Nothing is stored ([D43](DECISIONS.md#d43-a-chat-with-only-preset-phrases-and-emojis)).
 
+## Milestone 7: Our own questions
+
+2026-12-10: even on Easy, friends found Open Trivia DB's questions hard and niche, such as _Payday_ and _Dead Rising_ instead of Counter-Strike, GTA or FIFA. We write our own instead, and the owner approves each one ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)). Nothing from this milestone is committed until both items are done, so they land in one commit.
+
+- [x] Write the question bank: about 45 questions in each of General knowledge, Video games, Film & TV and Football, in `data/questions/<category>.json`. Claude drafts 15 at a time and checks every answer against a source; the owner approves, drops or changes each one. 2026-12-10: done, 45 questions with 10 hard ones in each of `general.json`, `games.json`, `screen.json` and `football.json`.
+- [x] Swap Open Trivia DB for the bank ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db), [D45](DECISIONS.md#d45-hard-questions-count-double-and-easy-or-mixed-goes)):
+  - The game reads `data/questions/*.json`. A test checks every entry: a unique id, a level of `normal` or `hard`, 3 different wrong answers, a question of up to 120 characters and answers of up to 75. Every category needs at least 16 normal and 4 hard questions, so a 20-question game fits.
+  - The categories are "Any category", General knowledge, Video games, Film & TV and Football. Music & theatre, Science & nature, History & myth and Geography go.
+  - Points become a tenth: 50 to 100 for a right answer. Each game takes 1 hard question in 5, shuffled in with the normal ones. A hard question scores double, 100 to 200, and the question screen marks it "×2". `question` gains a field that says so. Update the formula's tests and ARCHITECTURE.md's scoring line.
+  - The Easy/Mixed setting goes, from the lobby, `settings`, `state` and storage.
+  - A room doesn't repeat a question until it has played every question in that category. The played ids live under their own key, one row per game start.
+  - Settings saved before the change are checked when the room loads them, and an unknown category falls back to "Any category". A game saved mid-question before the deploy plays on, with every question counted as normal.
+  - Remove `data/questions.json`, `scripts/` with `tsconfig.scripts.json`, its reference in `tsconfig.json` and the `pnpm questions` script, `src/server/broad.ts` and the credit line in `Card.tsx`. Rewrite `data/README.md`, the README's question count, and the question parts of ARCHITECTURE.md and DEVELOPMENT.md.
+  - 2026-12-10: done. Hard and normal questions each run their own round of no repeats, so every game gets exactly 1 hard question in 5 ([D45](DECISIONS.md#d45-hard-questions-count-double-and-easy-or-mixed-goes)). The upload went from about 270 KiB to 94.83 KiB.
+
 ## Owner decisions
 
-- [ ] Choose a licence for the code. The repository is public, and without a licence the code is all rights reserved. The question file stays under CC BY-SA 4.0 either way.
+- [ ] Choose a licence for the code. The repository is public, and without a licence the code is all rights reserved. 2026-12-10: once our own questions replace Open Trivia DB's ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)), CC BY-SA 4.0 and its credit go too, so the licence covers the question files as well.
 
 ## Cut first if time runs short
 
@@ -68,6 +83,6 @@ Sounds, then animations.
 
 ## Later
 
-- 2026-12-09: More categories, and categories inside categories. With 500 questions, 16 of the 24 Open Trivia DB categories have fewer than 20, so it needs a download per category first: the API gives one category and at most 50 questions per call, one call every 5 seconds. Up to 100 per category would be about 2,060 questions ([D41](DECISIONS.md#d41-an-easy-or-mixed-difficulty-easy-by-default)).
+- 2026-12-10: Turkish, for the questions and the interface, with each player seeing their own language. On hold for now. Questions keep their text under an `en` key, so a `tr` one can sit beside it later ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)).
 - 2026-12-08: Switch to pull requests with required CI once someone else contributes or deploys run from `main`. Until then, commits go straight to `main` ([D14](DECISIONS.md#d14-commit-straight-to-main)).
 - 2026-12-08: Tests that run the Room Durable Object, once a bug gets past the unit tests ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).

@@ -1,0 +1,411 @@
+[
+  {
+    "id": "screen-001",
+    "level": "normal",
+    "en": {
+      "question": "What's Saul Goodman's real name in Breaking Bad?",
+      "correct": "Jimmy McGill",
+      "wrong": ["Charles McGill", "Jimmy Kowalski", "Saul Berman"]
+    }
+  },
+  {
+    "id": "screen-002",
+    "level": "normal",
+    "en": {
+      "question": "What's the name of Joey's stuffed penguin in Friends?",
+      "correct": "Hugsy",
+      "wrong": ["Waddles", "Pengy", "Flipper"]
+    }
+  },
+  {
+    "id": "screen-003",
+    "level": "normal",
+    "en": {
+      "question": "What does Dwight grow on his farm in The Office?",
+      "correct": "Beets",
+      "wrong": ["Potatoes", "Corn", "Pumpkins"]
+    }
+  },
+  {
+    "id": "screen-004",
+    "level": "normal",
+    "en": {
+      "question": "What's the name of Jon Snow's direwolf?",
+      "correct": "Ghost",
+      "wrong": ["Summer", "Grey Wind", "Nymeria"]
+    }
+  },
+  {
+    "id": "screen-005",
+    "level": "normal",
+    "en": {
+      "question": "What's the Weasley family home called in Harry Potter?",
+      "correct": "The Burrow",
+      "wrong": ["The Nest", "The Hollow", "The Warren"]
+    }
+  },
+  {
+    "id": "screen-006",
+    "level": "normal",
+    "en": {
+      "question": "What was Finn's stormtrooper number in Star Wars?",
+      "correct": "FN-2187",
+      "wrong": ["TK-421", "CT-7567", "FN-1824"]
+    }
+  },
+  {
+    "id": "screen-007",
+    "level": "normal",
+    "en": {
+      "question": "In the Marvel films, what metal is Captain America's shield made of?",
+      "correct": "Vibranium",
+      "wrong": ["Adamantium", "Uru", "Titanium"]
+    }
+  },
+  {
+    "id": "screen-008",
+    "level": "normal",
+    "en": {
+      "question": "In Money Heist, whose face is on the robbers' masks?",
+      "correct": "Salvador Dalí",
+      "wrong": ["Pablo Picasso", "Guy Fawkes", "Frida Kahlo"]
+    }
+  },
+  {
+    "id": "screen-009",
+    "level": "normal",
+    "en": {
+      "question": "What does \"Q\" stand for in the James Bond films?",
+      "correct": "Quartermaster",
+      "wrong": ["Quality", "Question", "Queen"]
+    }
+  },
+  {
+    "id": "screen-010",
+    "level": "normal",
+    "en": {
+      "question": "Which language does \"Hakuna Matata\" come from?",
+      "correct": "Swahili",
+      "wrong": ["Zulu", "Xhosa", "Yoruba"]
+    }
+  },
+  {
+    "id": "screen-011",
+    "level": "normal",
+    "en": {
+      "question": "What does the Hogwarts motto mean?",
+      "correct": "Never tickle a sleeping dragon",
+      "wrong": ["Knowledge is power", "Magic above all", "Courage before wisdom"]
+    }
+  },
+  {
+    "id": "screen-012",
+    "level": "hard",
+    "en": {
+      "question": "Which film won the very first Best Picture Oscar?",
+      "correct": "Wings",
+      "wrong": ["The Jazz Singer", "Metropolis", "All Quiet on the Western Front"]
+    }
+  },
+  {
+    "id": "screen-013",
+    "level": "hard",
+    "en": {
+      "question": "Which actor turned down the role of Neo to make Wild Wild West?",
+      "correct": "Will Smith",
+      "wrong": ["Johnny Depp", "Tom Cruise", "Matt Damon"]
+    }
+  },
+  {
+    "id": "screen-014",
+    "level": "hard",
+    "en": {
+      "question": "Which actor played Darth Vader in the suit in the original Star Wars trilogy?",
+      "correct": "David Prowse",
+      "wrong": ["James Earl Jones", "Peter Mayhew", "Anthony Daniels"]
+    }
+  },
+  {
+    "id": "screen-015",
+    "level": "hard",
+    "en": {
+      "question": "How many Oscars did The Return of the King win?",
+      "correct": "11",
+      "wrong": ["9", "12", "14"]
+    }
+  },
+  {
+    "id": "screen-016",
+    "level": "normal",
+    "en": {
+      "question": "In which town is Stranger Things set?",
+      "correct": "Hawkins",
+      "wrong": ["Derry", "Riverdale", "Twin Peaks"]
+    }
+  },
+  {
+    "id": "screen-017",
+    "level": "normal",
+    "en": {
+      "question": "How fast must the DeLorean go to travel in time in Back to the Future?",
+      "correct": "88 mph",
+      "wrong": ["77 mph", "99 mph", "121 mph"]
+    }
+  },
+  {
+    "id": "screen-018",
+    "level": "normal",
+    "en": {
+      "question": "In Toy Story, where do Woody and Buzz find the claw-machine aliens?",
+      "correct": "Pizza Planet",
+      "wrong": ["Planet Burger", "Space Pizza", "Rocket Diner"]
+    }
+  },
+  {
+    "id": "screen-019",
+    "level": "normal",
+    "en": {
+      "question": "What's Homer Simpson's middle name?",
+      "correct": "Jay",
+      "wrong": ["James", "John", "Joseph"]
+    }
+  },
+  {
+    "id": "screen-020",
+    "level": "normal",
+    "en": {
+      "question": "What's the first game played in Squid Game?",
+      "correct": "Red Light, Green Light",
+      "wrong": ["Tug of war", "Marbles", "Glass bridge"]
+    }
+  },
+  {
+    "id": "screen-021",
+    "level": "normal",
+    "en": {
+      "question": "In which city is Peaky Blinders set?",
+      "correct": "Birmingham",
+      "wrong": ["Manchester", "Liverpool", "Leeds"]
+    }
+  },
+  {
+    "id": "screen-022",
+    "level": "normal",
+    "en": {
+      "question": "What's Cobb's totem in Inception?",
+      "correct": "A spinning top",
+      "wrong": ["A coin", "A pocket watch", "A key"]
+    }
+  },
+  {
+    "id": "screen-023",
+    "level": "normal",
+    "en": {
+      "question": "What's the name of Aragorn's sword in The Lord of the Rings?",
+      "correct": "Andúril",
+      "wrong": ["Sting", "Glamdring", "Orcrist"]
+    }
+  },
+  {
+    "id": "screen-024",
+    "level": "normal",
+    "en": {
+      "question": "What's the name of Pixar's hopping lamp?",
+      "correct": "Luxo Jr.",
+      "wrong": ["Lumière", "Lampy", "Pixie"]
+    }
+  },
+  {
+    "id": "screen-025",
+    "level": "normal",
+    "en": {
+      "question": "What is the \"Wilhelm scream\"?",
+      "correct": "A stock sound effect used in many films",
+      "wrong": ["A horror film", "A camera trick", "An acting exercise"]
+    }
+  },
+  {
+    "id": "screen-026",
+    "level": "normal",
+    "en": {
+      "question": "What was Mickey Mouse almost called?",
+      "correct": "Mortimer Mouse",
+      "wrong": ["Marty Mouse", "Milo Mouse", "Monty Mouse"]
+    }
+  },
+  {
+    "id": "screen-027",
+    "level": "normal",
+    "en": {
+      "question": "The name \"Shrek\" comes from a Yiddish word meaning…",
+      "correct": "Fear",
+      "wrong": ["Ogre", "Swamp", "Ugly"]
+    }
+  },
+  {
+    "id": "screen-028",
+    "level": "hard",
+    "en": {
+      "question": "Which was the first film to make a billion dollars at the box office?",
+      "correct": "Titanic",
+      "wrong": ["Jurassic Park", "Star Wars", "E.T."]
+    }
+  },
+  {
+    "id": "screen-029",
+    "level": "hard",
+    "en": {
+      "question": "Which film had the working title \"Star Beast\"?",
+      "correct": "Alien",
+      "wrong": ["Predator", "The Thing", "Starship Troopers"]
+    }
+  },
+  {
+    "id": "screen-030",
+    "level": "hard",
+    "en": {
+      "question": "Before he was a space ranger, Buzz Lightyear was planned as which kind of toy?",
+      "correct": "A one-man band",
+      "wrong": ["A robot", "A toy soldier", "A jack-in-the-box"]
+    }
+  },
+  {
+    "id": "screen-031",
+    "level": "normal",
+    "en": {
+      "question": "What's the name of the necklace in Titanic?",
+      "correct": "Heart of the Ocean",
+      "wrong": ["Star of the Sea", "Blue Duchess", "Eye of the Atlantic"]
+    }
+  },
+  {
+    "id": "screen-032",
+    "level": "normal",
+    "en": {
+      "question": "Where is Kevin's family flying when they leave him behind in Home Alone?",
+      "correct": "Paris",
+      "wrong": ["London", "Rome", "New York"]
+    }
+  },
+  {
+    "id": "screen-033",
+    "level": "normal",
+    "en": {
+      "question": "In Up, what's the name of the dog whose collar lets him talk?",
+      "correct": "Dug",
+      "wrong": ["Duke", "Rex", "Buddy"]
+    }
+  },
+  {
+    "id": "screen-034",
+    "level": "normal",
+    "en": {
+      "question": "What's the restaurant Remy dreams of cooking at in Ratatouille?",
+      "correct": "Gusteau's",
+      "wrong": ["Chez Remy", "Le Petit Chef", "Maison Ego"]
+    }
+  },
+  {
+    "id": "screen-035",
+    "level": "normal",
+    "en": {
+      "question": "What's the name of the bar in How I Met Your Mother?",
+      "correct": "MacLaren's",
+      "wrong": ["Paddy's", "Cheers", "Moe's"]
+    }
+  },
+  {
+    "id": "screen-036",
+    "level": "normal",
+    "en": {
+      "question": "Which school does Wednesday Addams go to in Wednesday?",
+      "correct": "Nevermore Academy",
+      "wrong": ["Hawthorne Academy", "Ravenwood Academy", "Blackwood Academy"]
+    }
+  },
+  {
+    "id": "screen-037",
+    "level": "normal",
+    "en": {
+      "question": "On which island is Jurassic Park?",
+      "correct": "Isla Nublar",
+      "wrong": ["Isla Sorna", "Skull Island", "Isla Verde"]
+    }
+  },
+  {
+    "id": "screen-038",
+    "level": "normal",
+    "en": {
+      "question": "What kind of animal is Po's adoptive dad, Mr. Ping, in Kung Fu Panda?",
+      "correct": "A goose",
+      "wrong": ["A duck", "A crane", "A pig"]
+    }
+  },
+  {
+    "id": "screen-039",
+    "level": "normal",
+    "en": {
+      "question": "What does \"TARDIS\" stand for in Doctor Who?",
+      "correct": "Time And Relative Dimension In Space",
+      "wrong": [
+        "Time And Reality Displacement In Space",
+        "Travel Across Realms and Dimensions In Space",
+        "Temporal Anomaly Research and Dimensional Investigation Ship"
+      ]
+    }
+  },
+  {
+    "id": "screen-040",
+    "level": "normal",
+    "en": {
+      "question": "In film, what's a \"MacGuffin\"?",
+      "correct": "An object the plot chases that barely matters in itself",
+      "wrong": ["A surprise ending", "A hidden cameo", "A scene after the credits"]
+    }
+  },
+  {
+    "id": "screen-041",
+    "level": "normal",
+    "en": {
+      "question": "Pixar films keep hiding \"A113\". What is it?",
+      "correct": "A classroom at an art school",
+      "wrong": ["Pixar's first office", "A director's birthday", "A secret project code"]
+    }
+  },
+  {
+    "id": "screen-042",
+    "level": "normal",
+    "en": {
+      "question": "What does the Oscar statuette show?",
+      "correct": "A knight holding a sword",
+      "wrong": ["A film director", "A Greek god", "A cameraman"]
+    }
+  },
+  {
+    "id": "screen-043",
+    "level": "hard",
+    "en": {
+      "question": "The Simpsons began as short sketches on which show?",
+      "correct": "The Tracey Ullman Show",
+      "wrong": ["Saturday Night Live", "Late Night with David Letterman", "The Arsenio Hall Show"]
+    }
+  },
+  {
+    "id": "screen-044",
+    "level": "hard",
+    "en": {
+      "question": "What was Friends' first working title?",
+      "correct": "Insomnia Cafe",
+      "wrong": ["Coffee House", "Central Perk", "Manhattan Six"]
+    }
+  },
+  {
+    "id": "screen-045",
+    "level": "hard",
+    "en": {
+      "question": "In which year did the first James Bond film, Dr. No, come out?",
+      "correct": "1962",
+      "wrong": ["1958", "1965", "1969"]
+    }
+  }
+]

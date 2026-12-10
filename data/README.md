@@ -1,15 +1,46 @@
-# Question data
+# Questions
 
-`questions.json` holds 951 multiple-choice questions from [Open Trivia DB](https://opentdb.com/), a user-contributed trivia database maintained by PIXELTAIL GAMES LLC: 500 from any category and difficulty, then every easy question in nine broad categories that wasn't already among them.
+Our own questions, one file per category ([D44](../docs/DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)). Each has 45 questions, 10 of them hard:
 
-The questions are under the [Creative Commons Attribution-ShareAlike 4.0 International licence](https://creativecommons.org/licenses/by-sa/4.0/) (CC BY-SA 4.0), as Open Trivia DB publishes them. This file stays under that licence, whatever licence the code gets. If you copy or change it, keep the credit and the licence.
+- `general.json`: General knowledge
+- `games.json`: Video games
+- `screen.json`: Film & TV
+- `football.json`: Football
 
-`scripts/fetch-questions.ts` changed them like this:
+The file name is the category's id. "Any category" plays all four.
 
-- decoded the text from base64 and trimmed the spaces around it
-- renamed `correct_answer` to `correct` and `incorrect_answers` to `incorrect`, and dropped `type`
-- left out questions without exactly 3 wrong answers, with an empty or repeated option, or repeating an earlier question
+One entry:
 
-The game also shuffles each question's options before showing them.
+```json
+{
+  "id": "games-012",
+  "level": "normal",
+  "en": {
+    "question": "What does \"AWP\" stand for?",
+    "correct": "Arctic Warfare Police",
+    "wrong": ["Arctic Warfare Precision", "Advanced Weapon Prototype", "Assault Weapon Precision"]
+  }
+}
+```
 
-The questions come as they are, with no warranty, as section 5 of the licence says.
+- `id`: the category's id and a number. It must be unique across all the files, because the room remembers played questions by id.
+- `level`: `normal` or `hard`. A game takes 1 hard question in 5, and a hard question scores double ([D45](../docs/DECISIONS.md#d45-hard-questions-count-double-and-easy-or-mixed-goes)).
+- `en`: the question, the right answer and 3 wrong ones, in English. A question is up to 120 characters and each answer up to 75. The game shuffles the four answers.
+
+## Add a question
+
+Add the entry to its category's file with the next free id, then run the tests. [`bank.test.ts`](../src/server/bank.test.ts) checks every entry: the id, the level, 3 different wrong answers and the lengths.
+
+```sh
+pnpm test
+```
+
+## Add a category
+
+1. Create `data/questions/<id>.json` with at least 16 normal and 4 hard questions, so a 20-question game fits.
+2. Add `{ id, label }` to `CATEGORIES` in [`protocol.ts`](../src/shared/protocol.ts).
+3. Import the file in [`bank.ts`](../src/server/bank.ts) and add it to `BANK`.
+
+## Licence
+
+The questions have no licence yet. They will take the one the owner picks for the repository ([Roadmap](../docs/ROADMAP.md#owner-decisions)).

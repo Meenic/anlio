@@ -11,17 +11,10 @@ import {
   type ServerMessage,
   type Settings,
 } from "../shared/protocol";
+import { questionsIn } from "./bank";
 import { canChat } from "./chat";
-import {
-  answerPoints,
-  canAnswer,
-  type Game,
-  pickQuestions,
-  QUESTIONS,
-  questionsIn,
-  sortScores,
-} from "./game";
-import { cleanName, parseClientMessage } from "./messages";
+import { answerPoints, canAnswer, type Game, pickQuestions, sortScores } from "./game";
+import { cleanName, loadSettings, parseClientMessage } from "./messages";
 import { dropAway, hostId, type Seat, type SeatRequest, takeSeat } from "./players";
 
 // Stored on the WebSocket attachment, so it survives hibernation: the seat's public id.
@@ -33,6 +26,8 @@ const GAME_KEY = "game";
 const SEATS_KEY = "players";
 // The host's settings for the next game. None means the defaults.
 const SETTINGS_KEY = "settings";
+// Ids of the questions played since each level's round began, across all categories.
+const PLAYED_KEY = "played";
 const REVEAL_TIME_MS = 4_000;
 // How long an empty room waits before clearing.
 const EMPTY_ROOM_MS = 120_000;
@@ -50,8 +45,7 @@ export class Room extends Server {
   onStart() {
     this.game = this.ctx.storage.kv.get<Game>(GAME_KEY) ?? null;
     this.seats = this.ctx.storage.kv.get<Seat[]>(SEATS_KEY) ?? [];
-    // Settings stored before a field existed get its default.
-    this.settings = { ...DEFAULT_SETTINGS, ...this.ctx.storage.kv.get<Settings>(SETTINGS_KEY) };
+    this.settings = loadSettings(this.ctx.storage.kv.get(SETTINGS_KEY));
   }
 
   async onMessage(connection: Connection<PlayerState>, message: WSMessage) {
@@ -76,8 +70,8 @@ export class Room extends Server {
           send(connection, { type: "error", message: "Only the host can change the settings" });
           return;
         }
-        const { count, timeLimit, category, difficulty } = msg;
-        if (!this.game) this.saveSettings({ count, timeLimit, category, difficulty });
+        const { count, timeLimit, category } = msg;
+        if (!this.game) this.saveSettings({ count, timeLimit, category });
         return;
       }
       case "start": {
@@ -188,11 +182,14 @@ export class Room extends Server {
 
   private async startGame() {
     this.dropAwaySeats();
-    const { count, timeLimit, category, difficulty } = this.settings;
+    const { count, timeLimit, category } = this.settings;
+    const played = this.ctx.storage.kv.get<string[]>(PLAYED_KEY) ?? [];
+    const picked = pickQuestions(questionsIn(category), count, played);
+    this.ctx.storage.kv.put(PLAYED_KEY, picked.played);
     await this.ask(
       {
         phase: "question",
-        questions: pickQuestions(questionsIn(QUESTIONS, category, difficulty), count, difficulty),
+        questions: picked.questions,
         timeLimit,
         index: 0,
         deadline: 0,
@@ -265,8 +262,7 @@ export class Room extends Server {
     if (
       settings.count === old.count &&
       settings.timeLimit === old.timeLimit &&
-      settings.category === old.category &&
-      settings.difficulty === old.difficulty
+      settings.category === old.category
     ) {
       return;
     }
@@ -358,13 +354,14 @@ function phaseMessage(game: Game): ServerMessage {
 
 // No correct index until the reveal.
 function questionMessage(game: Game): QuestionMessage {
-  const { text, options } = game.questions[game.index];
+  const { text, options, hard = false } = game.questions[game.index];
   const timeLeft = Math.max(game.deadline - Date.now(), 0);
   return {
     type: "question",
     index: game.index,
     text,
     options,
+    hard,
     total: game.questions.length,
     timeLimit: game.timeLimit,
     timeLeft,
@@ -383,11 +380,11 @@ function revealMessage(game: Game): RevealMessage {
 
 // Points for each answer to the current question.
 function pointsByPlayer(game: Game): Record<string, number> {
-  const { correct } = game.questions[game.index];
+  const { correct, hard = false } = game.questions[game.index];
   return Object.fromEntries(
     game.answers.map((a) => [
       a.id,
-      answerPoints(a.choice === correct, game.deadline - a.at, game.timeLimit),
+      answerPoints(a.choice === correct, game.deadline - a.at, game.timeLimit, hard),
     ]),
   );
 }

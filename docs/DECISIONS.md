@@ -277,6 +277,8 @@ The first run gave 500 questions in all 24 categories, about a quarter of them a
 
 2026-12-09: After the 500, the script now downloads every easy question in nine broad categories, and the file holds 951 questions ([D42](#d42-easy-on-any-category-plays-only-broad-categories)).
 
+2026-12-10: Superseded. Our own questions replace Open Trivia DB's, and the script goes ([D44](#d44-our-own-questions-replace-open-trivia-db)).
+
 ## D34. The question credit sits under every card
 
 2026-12-09
@@ -287,6 +289,8 @@ Every screen ends with "Questions from Open Trivia DB, changed, under CC BY-SA 4
 - Open Trivia DB asks for no particular wording. Its [API page](https://opentdb.com/api_config.php) only says the data is under CC BY-SA 4.0.
 - "changed" is in the footer even though the wording only lost the spaces around it: it costs one word and covers the licence's "indicate if changes were made".
 - The questions stay inside the Worker. `wrangler deploy --dry-run --outdir <folder>` reports a total upload of about 165 KiB, and the Free plan allows 64 MiB uncompressed ([Workers limits](https://developers.cloudflare.com/workers/platform/limits/)).
+
+2026-12-10: Superseded. With Open Trivia DB's questions gone, the credit goes too ([D44](#d44-our-own-questions-replace-open-trivia-db)).
 
 ## D35. The host's settings live in the lobby
 
@@ -304,6 +308,8 @@ The host picks the question count, the time per question and the category in the
 - On the host's page the picked value shows straight away, before the server's `state` confirms it, since React's controlled `<select>` needs its value updated in `onChange` ([React docs](https://react.dev/reference/react-dom/components/select)). A `state` sent for something else in that moment can show the old value until the server's reply arrives.
 
 2026-12-09: The settings gained a difficulty, Easy or Mixed, and a cleared room goes back to Easy with the other defaults ([D41](#d41-an-easy-or-mixed-difficulty-easy-by-default)).
+
+2026-12-10: The difficulty goes again ([D45](#d45-hard-questions-count-double-and-easy-or-mixed-goes)), and the categories become "any", General knowledge, Video games, Film & TV and Football, from our own questions ([D44](#d44-our-own-questions-replace-open-trivia-db)). Settings saved before that are checked when the room loads them. Points become a tenth: `50 + 50 × (time left ÷ time limit)`, and double for hard questions.
 
 ## D36. A button copies the room link
 
@@ -403,6 +409,8 @@ Friends found the questions too hard in the first test. The host now picks a dif
 
 2026-12-09: Easy with "Any category" now plays only broad categories, from a bigger question file ([D42](#d42-easy-on-any-category-plays-only-broad-categories)).
 
+2026-12-10: Superseded. Every game mixes in hard questions worth double, and the setting goes ([D45](#d45-hard-questions-count-double-and-easy-or-mixed-goes)).
+
 ## D42. Easy on "Any category" plays only broad categories
 
 2026-12-09
@@ -416,6 +424,8 @@ Playing on Easy ([D41](#d41-an-easy-or-mixed-difficulty-easy-by-default)), the o
 - Sports, books, comics, board games, vehicles and celebrities belong to no group and aren't broad, so they now come up only on Mixed with "Any category".
 - Mixed with "Any category" plays the whole file, where 610 of the 951 questions are easy, so it got easier too.
 - The levels and categories are still Open Trivia DB's. In a sample of 30 easy broad questions, a few were still hard, such as who was behind the South Sea Bubble, and a test game asked "What is the name of the company in Lethal Company?", a video game question filed under General Knowledge. If Easy still feels hard, the next step is a hand-picked list.
+
+2026-12-10: Superseded. Easy still felt hard and niche, so we write our own questions ([D44](#d44-our-own-questions-replace-open-trivia-db)).
 
 ## D43. A chat with only preset phrases and emojis
 
@@ -433,3 +443,46 @@ Friends asked for a chat in the first test. Players pick from a fixed list inste
 - 2026-12-10, before the first commit: a round button fixed in the bottom right came first. It sat on top of Start game on a phone, and the spacer that let the page scroll clear of it made the desktop lobby scroll at 1024×768. Material Design keeps a floating action button for a screen's main action and warns that it can cover other touch targets ([Material Design](https://m1.material.io/components/buttons-floating-action-button.html)); chat isn't the main action here. A row of reactions in the card was the other option, but it would make every card taller and sit below Start game on a phone.
 - Nothing is stored. Cloudflare doesn't charge for messages a Durable Object sends, and counts incoming ones as requests at 20 to 1 ([Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)). The limit keeps one player from flooding everyone's screen; it doesn't lower the bill, since a dropped message still arrived.
 - The time of each seat's last message lives in memory. Hibernation resets in-memory state, after "a short period" with no events ([Cloudflare docs](https://developers.cloudflare.com/durable-objects/best-practices/websockets/)), which the docs don't put a number on. By that reasoning, not tested: a room only sleeps after a quiet spell with no message from anyone, so a seat's limit is lost only once that seat has been quiet that long. If the spell is ever under 2 seconds, a player could send one message early after a sleep.
+
+## D44. Our own questions replace Open Trivia DB
+
+2026-12-10
+
+Even on Easy ([D42](#d42-easy-on-any-category-plays-only-broad-categories)), friends found the questions hard and niche: _Payday_ and _Dead Rising_ came up, Counter-Strike, GTA and FIFA hardly did. Open Trivia DB is open for anyone to add to, so its "easy" is whatever each contributor thought. We now write our own questions, and the owner approves each one.
+
+- The level: someone who plays, watches or follows the subject knows the answer; someone who has only heard of it guesses. Subjects are mainstream and spread over many games, films and clubs. About 1 question in 5 is hard, the kind friends look up together afterwards. Some questions ask for the name or meaning behind something familiar, such as what "AWP" stands for. The owner set the level on sample questions: the main character or city of a famous game was too easy, the AWP's price or the C4 timer was right, and Rockstar North's old name was hard.
+- How they're written: Claude drafts 15 at a time and checks every answer against a source, Wikipedia or the subject's own wiki, before the owner sees them. The owner approves, drops or changes each one. No answers that change over time, such as a current champion. The wording is our own, not copied from other quizzes.
+- The categories: General knowledge, Video games, Film & TV and Football, about 45 questions each to start. "Any category" plays all four.
+- The format: one file per category, `data/questions/<category>.json`, the file name being the category's id. Each entry has an id, a level and its text under `en`, so a Turkish `tr` can sit beside it later ([Roadmap](ROADMAP.md#later)):
+
+  ```json
+  {
+    "id": "games-012",
+    "level": "normal",
+    "en": {
+      "question": "What does \"AWP\" stand for?",
+      "correct": "Arctic Warfare Police",
+      "wrong": ["Arctic Warfare Precision", "Advanced Weapon Prototype", "Assault Weapon Precision"]
+    }
+  }
+  ```
+
+- Questions are up to 120 characters and answers up to 75, the limits Kahoot uses for its quiz questions ([Kahoot question types](https://support.kahoot.com/hc/articles/115002308428)).
+- All at once: the game switches to our questions only once all four categories are written, and Open Trivia DB's questions, its download script and the credit under every card go in the same commit. Keeping some of them would bring the niche questions back under "Any category".
+- A room doesn't repeat a question until it has played every question of that level in that category ([D45](#d45-hard-questions-count-double-and-easy-or-mixed-goes)). The played ids live under their own storage key: one row per game start, next to the roughly 175 a game writes. They go when the room empties and clears, so a new room the next day can repeat questions. A bigger bank is the fix for that, not more code.
+- Only four-option questions. Kahoot also has true/false, typed answers, a slider for numbers and putting things in order ([Kahoot question types](https://support.kahoot.com/hc/articles/115002308428)). True/false is right half the time by luck, typed answers need typo handling, and the others need new screens. The owner doesn't want a new question type for now. bloob.io's trivia, which Anlio is modelled on, also plays multiple-choice questions ([bloob.io](https://bloob.io/trivia)).
+- A line explaining the answer on the reveal was considered and dropped. The reveal lasts 4 seconds, and the owner prefers friends looking it up themselves.
+- The licence: the CC BY-SA 4.0 credit goes with Open Trivia DB's questions. Our questions take whatever licence the owner picks for the repository ([Roadmap](ROADMAP.md#owner-decisions)).
+
+## D45. Hard questions count double, and Easy or Mixed goes
+
+2026-12-10
+
+With our own levels ([D44](#d44-our-own-questions-replace-open-trivia-db)), every game mixes in hard questions instead of the host picking a difficulty. This supersedes [D41](#d41-an-easy-or-mixed-difficulty-easy-by-default).
+
+- Each game takes 1 hard question in 5, rounded: 1 in a 5-question game, 2 in 10, 3 in 15 and 4 in 20. They're shuffled in with the normal ones. Hard and normal questions each run their own round: a room doesn't repeat a hard question until it has played all of the category's hard ones, and the same for normal ones, so every game gets its share of hard ones. A round that runs out takes what is left of it first, then starts over. "Any category" shares the played ids with the four categories, so when it starts a level over, that level starts over in each of them too. One round per category was the other option, as first written here; near the end of a round a game could get more or fewer hard questions than 1 in 5.
+- Points are a tenth of what they were: a right answer scores `50 + 50 × (time left ÷ time limit)`, rounded, so 50 to 100. The owner found the old totals too big. A point is still worth about 0.3 seconds of speed on a 15-second question, so speed keeps counting; a hundredth (5 to 10) would make it 3 seconds, and quick answers would mostly tie.
+- A hard question scores double: 100 to 200, with the same speed bonus. A hard question then feels worth the risk, and one that most players miss can still change the scores. Kahoot lets each question be worth standard, double or no points ([Kahoot question types](https://support.kahoot.com/hc/articles/115002308428)).
+- The question screen marks a hard question "×2", so players know before they answer. `question` gains a field for it. A game saved mid-question before the deploy has no such field, so its questions count as normal. Its earlier questions scored 500 to 1,000 and the rest score 50 to 100; a deploy mid-game should be rare, so nothing evens that out.
+- The lobby loses its difficulty choice, and `settings` and `state` lose `difficulty`. A tab that loaded the page before the deploy still sends it until it reloads, and the server ignores the extra field. Saved settings are checked when the room loads them, and a category that no longer exists falls back to "Any category".
+- The best possible game is 1,200 points with 10 questions and 2,400 with 20, so scores stay within the four digits the score lists already fit ([Roadmap](ROADMAP.md#milestone-5-ship)).

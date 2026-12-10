@@ -11,8 +11,7 @@
     "lint": "oxlint",
     "fmt": "oxfmt",
     "fmt:check": "oxfmt --check",
-    "test": "vitest run",
-    "questions": "node scripts/fetch-questions.ts && oxfmt data/questions.json"
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",

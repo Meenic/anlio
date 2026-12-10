@@ -1,0 +1,411 @@
+[
+  {
+    "id": "football-001",
+    "level": "normal",
+    "en": {
+      "question": "Which country won the very first World Cup, in 1930?",
+      "correct": "Uruguay",
+      "wrong": ["Argentina", "Brazil", "Italy"]
+    }
+  },
+  {
+    "id": "football-002",
+    "level": "normal",
+    "en": {
+      "question": "Maradona's \"Hand of God\" goal at the 1986 World Cup was scored against which team?",
+      "correct": "England",
+      "wrong": ["West Germany", "Belgium", "Italy"]
+    }
+  },
+  {
+    "id": "football-003",
+    "level": "normal",
+    "en": {
+      "question": "Who scored the winning goal in the 2010 World Cup final, in extra time?",
+      "correct": "Andrés Iniesta",
+      "wrong": ["Xavi", "David Villa", "Fernando Torres"]
+    }
+  },
+  {
+    "id": "football-004",
+    "level": "normal",
+    "en": {
+      "question": "Who scored a hat-trick for England in the 1966 World Cup final?",
+      "correct": "Geoff Hurst",
+      "wrong": ["Bobby Charlton", "Martin Peters", "Bobby Moore"]
+    }
+  },
+  {
+    "id": "football-005",
+    "level": "normal",
+    "en": {
+      "question": "Which Italian did Zinedine Zidane headbutt in the 2006 World Cup final?",
+      "correct": "Marco Materazzi",
+      "wrong": ["Gennaro Gattuso", "Fabio Cannavaro", "Gianluigi Buffon"]
+    }
+  },
+  {
+    "id": "football-006",
+    "level": "normal",
+    "en": {
+      "question": "Agüero's stoppage-time goal on the last day of 2011–12 clinched City the title against which club?",
+      "correct": "QPR",
+      "wrong": ["Stoke City", "Wigan Athletic", "Blackburn Rovers"]
+    }
+  },
+  {
+    "id": "football-007",
+    "level": "normal",
+    "en": {
+      "question": "In the 2005 Champions League final, Liverpool came back from 3–0 down to draw with which club?",
+      "correct": "AC Milan",
+      "wrong": ["Juventus", "Inter Milan", "Real Madrid"]
+    }
+  },
+  {
+    "id": "football-008",
+    "level": "normal",
+    "en": {
+      "question": "How far from the goal line is the penalty mark?",
+      "correct": "12 yards",
+      "wrong": ["10 yards", "14 yards", "9 yards"]
+    }
+  },
+  {
+    "id": "football-009",
+    "level": "normal",
+    "en": {
+      "question": "How wide is a full-size football goal, measured between the posts?",
+      "correct": "8 yards",
+      "wrong": ["7 yards", "9 yards", "10 yards"]
+    }
+  },
+  {
+    "id": "football-010",
+    "level": "normal",
+    "en": {
+      "question": "Which country kept the original World Cup trophy for good after winning it a third time in 1970?",
+      "correct": "Brazil",
+      "wrong": ["Italy", "Uruguay", "West Germany"]
+    }
+  },
+  {
+    "id": "football-011",
+    "level": "normal",
+    "en": {
+      "question": "Negative play at which World Cup led to goalkeepers being banned from handling back-passes?",
+      "correct": "Italia 1990",
+      "wrong": ["Mexico 1986", "USA 1994", "Spain 1982"]
+    }
+  },
+  {
+    "id": "football-012",
+    "level": "normal",
+    "en": {
+      "question": "Which Italian missed the decisive penalty in the 1994 World Cup final shootout?",
+      "correct": "Roberto Baggio",
+      "wrong": ["Paolo Maldini", "Dino Baggio", "Alessandro Costacurta"]
+    }
+  },
+  {
+    "id": "football-013",
+    "level": "normal",
+    "en": {
+      "question": "At which World Cup was VAR used for the first time?",
+      "correct": "2018",
+      "wrong": ["2014", "2010", "2022"]
+    }
+  },
+  {
+    "id": "football-014",
+    "level": "normal",
+    "en": {
+      "question": "Which unfancied team beat hosts Portugal in the Euro 2004 final?",
+      "correct": "Greece",
+      "wrong": ["Czech Republic", "Netherlands", "France"]
+    }
+  },
+  {
+    "id": "football-015",
+    "level": "normal",
+    "en": {
+      "question": "Which club became the first British side to win the European Cup, in 1967?",
+      "correct": "Celtic",
+      "wrong": ["Manchester United", "Liverpool", "Rangers"]
+    }
+  },
+  {
+    "id": "football-016",
+    "level": "normal",
+    "en": {
+      "question": "Which club won each of the first five European Cups, from 1956 to 1960?",
+      "correct": "Real Madrid",
+      "wrong": ["Benfica", "AC Milan", "Barcelona"]
+    }
+  },
+  {
+    "id": "football-017",
+    "level": "normal",
+    "en": {
+      "question": "Which English club did Galatasaray beat on penalties in the 2000 UEFA Cup final?",
+      "correct": "Arsenal",
+      "wrong": ["Chelsea", "Liverpool", "Tottenham Hotspur"]
+    }
+  },
+  {
+    "id": "football-018",
+    "level": "normal",
+    "en": {
+      "question": "Which two countries co-hosted the 2002 World Cup, the first held in Asia?",
+      "correct": "Japan and South Korea",
+      "wrong": ["Japan and China", "South Korea and China", "South Korea and North Korea"]
+    }
+  },
+  {
+    "id": "football-019",
+    "level": "normal",
+    "en": {
+      "question": "Which team became the first from Africa to reach a World Cup quarter-final, in 1990?",
+      "correct": "Cameroon",
+      "wrong": ["Nigeria", "Senegal", "Ghana"]
+    }
+  },
+  {
+    "id": "football-020",
+    "level": "normal",
+    "en": {
+      "question": "Which London club's badge shows a cockerel standing on a football?",
+      "correct": "Tottenham Hotspur",
+      "wrong": ["West Ham United", "Crystal Palace", "Millwall"]
+    }
+  },
+  {
+    "id": "football-021",
+    "level": "normal",
+    "en": {
+      "question": "Newton Heath, the team that became Manchester United, was formed by workers from which industry?",
+      "correct": "The railways",
+      "wrong": ["Coal mining", "Cotton mills", "Shipbuilding"]
+    }
+  },
+  {
+    "id": "football-022",
+    "level": "normal",
+    "en": {
+      "question": "Juventus's black-and-white stripes were inspired by which English club?",
+      "correct": "Notts County",
+      "wrong": ["Newcastle United", "Grimsby Town", "Sunderland"]
+    }
+  },
+  {
+    "id": "football-023",
+    "level": "normal",
+    "en": {
+      "question": "Besides football, which sport appears in the full name of Genoa, founded in 1893?",
+      "correct": "Cricket",
+      "wrong": ["Rowing", "Rugby", "Athletics"]
+    }
+  },
+  {
+    "id": "football-024",
+    "level": "normal",
+    "en": {
+      "question": "Which everyday sight gave referee Ken Aston the idea for yellow and red cards?",
+      "correct": "Traffic lights",
+      "wrong": ["Railway signals", "Ambulance lights", "Race flags"]
+    }
+  },
+  {
+    "id": "football-025",
+    "level": "normal",
+    "en": {
+      "question": "The term \"hat-trick\" was first used in which sport?",
+      "correct": "Cricket",
+      "wrong": ["Rugby", "Horse racing", "Golf"]
+    }
+  },
+  {
+    "id": "football-026",
+    "level": "normal",
+    "en": {
+      "question": "Italy's nickname \"Azzurri\" comes from the blue of which royal house?",
+      "correct": "House of Savoy",
+      "wrong": ["House of Medici", "House of Bourbon", "House of Habsburg"]
+    }
+  },
+  {
+    "id": "football-027",
+    "level": "normal",
+    "en": {
+      "question": "What does \"Camp Nou\", Barcelona's stadium name, mean in Catalan?",
+      "correct": "New Field",
+      "wrong": ["Big Ground", "Blue Field", "Old Stadium"]
+    }
+  },
+  {
+    "id": "football-028",
+    "level": "normal",
+    "en": {
+      "question": "Milan's San Siro stadium is officially named after which former player?",
+      "correct": "Giuseppe Meazza",
+      "wrong": ["Gianni Rivera", "Sandro Mazzola", "Paolo Maldini"]
+    }
+  },
+  {
+    "id": "football-029",
+    "level": "normal",
+    "en": {
+      "question": "PSV Eindhoven began as a sports club for employees of which company?",
+      "correct": "Philips",
+      "wrong": ["DAF", "Fokker", "Heineken"]
+    }
+  },
+  {
+    "id": "football-030",
+    "level": "normal",
+    "en": {
+      "question": "\"Borussia\", as in Borussia Dortmund, is the Latin name for which place?",
+      "correct": "Prussia",
+      "wrong": ["Bavaria", "Saxony", "Swabia"]
+    }
+  },
+  {
+    "id": "football-031",
+    "level": "normal",
+    "en": {
+      "question": "Ajax of Amsterdam is named after a hero of which ancient war?",
+      "correct": "The Trojan War",
+      "wrong": ["The Persian Wars", "The Peloponnesian War", "The Punic Wars"]
+    }
+  },
+  {
+    "id": "football-032",
+    "level": "normal",
+    "en": {
+      "question": "Atlético Madrid began as a youth branch of which Basque club?",
+      "correct": "Athletic Bilbao",
+      "wrong": ["Real Sociedad", "Deportivo Alavés", "Eibar"]
+    }
+  },
+  {
+    "id": "football-033",
+    "level": "normal",
+    "en": {
+      "question": "Barcelona's founder, Joan Gamper, was born in which country?",
+      "correct": "Switzerland",
+      "wrong": ["England", "Germany", "Austria"]
+    }
+  },
+  {
+    "id": "football-034",
+    "level": "normal",
+    "en": {
+      "question": "The chipped \"Panenka\" penalty is named after a player from which country?",
+      "correct": "Czechoslovakia",
+      "wrong": ["Poland", "Hungary", "Yugoslavia"]
+    }
+  },
+  {
+    "id": "football-035",
+    "level": "normal",
+    "en": {
+      "question": "What does \"La Bombonera\", the nickname of Boca Juniors' stadium, mean in English?",
+      "correct": "The Chocolate Box",
+      "wrong": ["The Cauldron", "The Bullring", "The Fortress"]
+    }
+  },
+  {
+    "id": "football-036",
+    "level": "hard",
+    "en": {
+      "question": "The first Cruyff turn, at the 1974 World Cup, was done to a defender from which country?",
+      "correct": "Sweden",
+      "wrong": ["West Germany", "Argentina", "Brazil"]
+    }
+  },
+  {
+    "id": "football-037",
+    "level": "hard",
+    "en": {
+      "question": "Who won the first Ballon d'Or, in 1956?",
+      "correct": "Stanley Matthews",
+      "wrong": ["Alfredo Di Stéfano", "Raymond Kopa", "Ferenc Puskás"]
+    }
+  },
+  {
+    "id": "football-038",
+    "level": "hard",
+    "en": {
+      "question": "What was the name of the dog that found the stolen World Cup trophy in London in 1966?",
+      "correct": "Pickles",
+      "wrong": ["Rover", "Scout", "Lucky"]
+    }
+  },
+  {
+    "id": "football-039",
+    "level": "hard",
+    "en": {
+      "question": "Which country won the first European Championship, in 1960?",
+      "correct": "Soviet Union",
+      "wrong": ["Yugoslavia", "France", "Czechoslovakia"]
+    }
+  },
+  {
+    "id": "football-040",
+    "level": "hard",
+    "en": {
+      "question": "Who scored the first goal in World Cup history, in 1930?",
+      "correct": "Lucien Laurent",
+      "wrong": ["Guillermo Stábile", "Pedro Cea", "Bert Patenaude"]
+    }
+  },
+  {
+    "id": "football-041",
+    "level": "hard",
+    "en": {
+      "question": "Which club won the first FA Cup final, in 1872?",
+      "correct": "Wanderers",
+      "wrong": ["Royal Engineers", "Oxford University", "Old Etonians"]
+    }
+  },
+  {
+    "id": "football-042",
+    "level": "hard",
+    "en": {
+      "question": "Denmark won Euro 1992 after a late call-up to replace which team?",
+      "correct": "Yugoslavia",
+      "wrong": ["Czechoslovakia", "Romania", "Bulgaria"]
+    }
+  },
+  {
+    "id": "football-043",
+    "level": "hard",
+    "en": {
+      "question": "Which two clubs played the first FA Cup final with numbered shirts, in 1933?",
+      "correct": "Everton and Manchester City",
+      "wrong": [
+        "Arsenal and Huddersfield Town",
+        "Manchester City and Portsmouth",
+        "Everton and Newcastle United"
+      ]
+    }
+  },
+  {
+    "id": "football-044",
+    "level": "hard",
+    "en": {
+      "question": "William McCrum, the Irishman who invented the penalty kick, played in which position?",
+      "correct": "Goalkeeper",
+      "wrong": ["Striker", "Left-back", "Centre-half"]
+    }
+  },
+  {
+    "id": "football-045",
+    "level": "hard",
+    "en": {
+      "question": "Linesman Tofiq Bahramov, of the 1966 final, has a national stadium named after him in which country?",
+      "correct": "Azerbaijan",
+      "wrong": ["Russia", "Georgia", "Armenia"]
+    }
+  }
+]

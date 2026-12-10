@@ -9,21 +9,13 @@ export const OPTION_COUNT = 4;
 // The host's choices, in the lobby's order.
 export const QUESTION_COUNTS = [5, 10, 15, 20];
 export const TIME_LIMITS_MS = [10_000, 15_000, 20_000, 30_000];
-// Groups of Open Trivia DB categories; game.ts maps them. "any" plays every question.
+// "any" plays every category; each other id is a file in data/questions/.
 export const CATEGORIES = [
   { id: "any", label: "Any category" },
-  { id: "games", label: "Video games" },
-  { id: "screen", label: "Film, TV & anime" },
-  { id: "music", label: "Music & theatre" },
-  { id: "science", label: "Science & nature" },
-  { id: "history", label: "History & myth" },
   { id: "general", label: "General knowledge" },
-  { id: "geography", label: "Geography" },
-] as const;
-// "easy" tops up with medium questions when a category runs short; "mixed" plays every level.
-export const DIFFICULTIES = [
-  { id: "easy", label: "Easy" },
-  { id: "mixed", label: "Mixed" },
+  { id: "games", label: "Video games" },
+  { id: "screen", label: "Film & TV" },
+  { id: "football", label: "Football" },
 ] as const;
 // The only chat messages: players send an id, never text.
 export const CHAT_PHRASES = [
@@ -69,8 +61,6 @@ export type Phase = "lobby" | "question" | "reveal" | "results";
 
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 
-export type DifficultyId = (typeof DIFFICULTIES)[number]["id"];
-
 export type ChatId = (typeof CHAT)[number]["id"];
 
 // The next game's settings. `timeLimit` is in ms.
@@ -78,14 +68,12 @@ export type Settings = {
   count: number;
   timeLimit: number;
   category: CategoryId;
-  difficulty: DifficultyId;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
   count: 10,
   timeLimit: 15_000,
   category: "any",
-  difficulty: "easy",
 };
 
 export type Player = {
@@ -125,6 +113,8 @@ export type QuestionMessage = {
   index: number;
   text: string;
   options: string[];
+  // Scores double.
+  hard: boolean;
   // Questions in this game.
   total: number;
   // The game's ms per question.

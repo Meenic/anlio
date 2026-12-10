@@ -5,11 +5,11 @@ import {
   CHAT,
   type ChatId,
   type ClientMessage,
-  DIFFICULTIES,
-  type DifficultyId,
+  DEFAULT_SETTINGS,
   NAME_MAX_LENGTH,
   OPTION_COUNT,
   QUESTION_COUNTS,
+  type Settings,
   TIME_LIMITS_MS,
   TOKEN_PATTERN,
 } from "../shared/protocol";
@@ -35,10 +35,10 @@ export function parseClientMessage(raw: WSMessage): ClientMessage | null {
       return isToken(resume) ? { type: "join", name, token, resume } : null;
     }
     case "settings": {
-      const { count, timeLimit, category, difficulty } = msg;
+      const { count, timeLimit, category } = msg;
       if (!isOneOf(count, QUESTION_COUNTS) || !isOneOf(timeLimit, TIME_LIMITS_MS)) return null;
-      if (!isCategory(category) || !isDifficulty(difficulty)) return null;
-      return { type: "settings", count, timeLimit, category, difficulty };
+      if (!isCategory(category)) return null;
+      return { type: "settings", count, timeLimit, category };
     }
     case "start":
       return { type: "start" };
@@ -57,16 +57,23 @@ export function parseClientMessage(raw: WSMessage): ClientMessage | null {
   }
 }
 
+// Stored settings, with the default for each field that is missing or no longer valid.
+export function loadSettings(stored: unknown): Settings {
+  const s: Record<string, unknown> =
+    typeof stored === "object" && stored !== null ? { ...stored } : {};
+  return {
+    count: isOneOf(s.count, QUESTION_COUNTS) ? s.count : DEFAULT_SETTINGS.count,
+    timeLimit: isOneOf(s.timeLimit, TIME_LIMITS_MS) ? s.timeLimit : DEFAULT_SETTINGS.timeLimit,
+    category: isCategory(s.category) ? s.category : DEFAULT_SETTINGS.category,
+  };
+}
+
 function isOneOf(value: unknown, list: readonly number[]): value is number {
   return typeof value === "number" && list.includes(value);
 }
 
 function isCategory(value: unknown): value is CategoryId {
   return CATEGORIES.some((c) => c.id === value);
-}
-
-function isDifficulty(value: unknown): value is DifficultyId {
-  return DIFFICULTIES.some((d) => d.id === value);
 }
 
 function isChatId(value: unknown): value is ChatId {

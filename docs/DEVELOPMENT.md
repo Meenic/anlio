@@ -17,9 +17,9 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - No two players share a name. The server adds a number, ignoring case: "Ana", then "Ana 2", cutting a long name so the number fits 20 characters. A player keeps their number on reload, even after the first Ana leaves.
 - An empty room keeps everything for 2 minutes. If nobody comes back by then, it clears.
 - The host starts a game from the lobby, even alone. Everyone else sees who will start it.
-- In the lobby the host picks the number of questions (5, 10, 15 or 20), the seconds per question (10, 15, 20 or 30), the category: any, or one of seven groups such as video games or geography, and the difficulty: Easy or Mixed. Everyone else sees a line like "10 questions · 15 s each · Any category · Easy" change as the host picks. The settings stay for Play again and when the host role moves on, and go back to 10, 15, any and Easy when an empty room clears.
-- Easy plays easy questions, and fills up with medium ones when the category has too few easy ones, never hard ones. Music & theatre has 12 easy questions, so a 20-question Easy game there has 8 medium ones. Mixed plays every level, as before ([D41](DECISIONS.md#d41-an-easy-or-mixed-difficulty-easy-by-default)).
-- Easy with any category plays only nine broad categories, such as general knowledge, geography and history: 503 easy questions. Games, TV and music come up on Easy only when the host picks their group, and sports, books, comics, board games, vehicles and celebrities only on Mixed with any category ([D42](DECISIONS.md#d42-easy-on-any-category-plays-only-broad-categories)).
+- In the lobby the host picks the number of questions (5, 10, 15 or 20), the seconds per question (10, 15, 20 or 30) and the category: Any category, General knowledge, Video games, Film & TV or Football. Everyone else sees a line like "10 questions · 15 s each · Any category" change as the host picks. The settings stay for Play again and when the host role moves on, and go back to 10, 15 and Any category when an empty room clears.
+- The questions are our own: 45 in each category, 10 of them hard ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)). Each game takes 1 hard question in 5, shuffled in with the normal ones. A hard question shows "×2" above it and scores double ([D45](DECISIONS.md#d45-hard-questions-count-double-and-easy-or-mixed-goes)).
+- A room doesn't repeat a question until it has played every question of that level in the category. Then that level starts over.
 - A game is the host's number of questions and seconds each: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
 - The timer bar turns red for the last 5 seconds.
 - Short animations show what changed ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)). Each screen's contents fade in, the reveal's banner pops in and the right answer bumps once, the "+N" and new score of each player who scored pop in, new players fade into the lobby list, and the ✓ for an answer grows in. Players changing places in the sidebar and players leaving still jump. With reduced motion none of these play.
@@ -28,14 +28,13 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores (in the sidebar on wide screens).
 - The results show the final scores, including players who left. The host's Play again takes everyone back to the lobby.
 - Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
-- Every screen ends with the question credit: Open Trivia DB, changed, under CC BY-SA 4.0, with links. [`data/README.md`](../data/README.md) lists the changes.
 
 Limits of the layout today ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)):
 
 - There are four avatar colours, so from the fifth player on, colours repeat. The initial and the name tell players apart.
 - The phone reveal fits a 375×667 screen with three players only when the question, the banner and every option take one line each. Each extra line pushes the last score row further below the fold.
 - From 9 players the strip takes two rows at 375 px. With a full room the sidebar is taller than an 800 px window, so the page scrolls.
-- Long names end in "…" in the lists. In the sidebar during a reveal, the host's row with "+803" and "2609" leaves the name about 50 px, so most names show their first four or five letters. The phone reveal leaves about 145 px.
+- Long names end in "…" in the lists. In the sidebar during a reveal, the host's row with "+200" and "2400" leaves the name about 50 px, so most names show their first four or five letters. The phone reveal leaves about 145 px.
 
 Limits of seats today ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)):
 
@@ -43,6 +42,12 @@ Limits of seats today ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-p
 - The browser remembers one token per room, the last tab's that joined. With two tabs open, closing the other one loses its seat to new tabs.
 - Away players stay until the host starts the next game or presses Play again. A name changed when taking a seat back shows in the player list, but the running game's scoreboard keeps the name from its start ([D24](DECISIONS.md#d24-scores-are-a-sorted-list)).
 - A lobby with away seats can be full while fewer than 12 are connected. Away seats go only when the host starts a game or presses Play again.
+
+Limits of the questions today ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db), [D45](DECISIONS.md#d45-hard-questions-count-double-and-easy-or-mixed-goes)):
+
+- A room forgets which questions it played when it clears, 2 minutes after the last player leaves. A new room can repeat them.
+- "Any category" and the four categories share one list of played ids. When "any" runs out of a level and starts it over, that level starts over in every category too.
+- A game that was running when a deploy changed the scoring plays on with every question counted as normal. Its earlier questions scored 500 to 1,000 and the rest score 50 to 100.
 
 ## Setup
 
@@ -64,17 +69,16 @@ Open http://localhost:8787 in two tabs. Create a room in one, then join it from 
 
 ## Scripts
 
-| Script           | What it does                                                                             |
-| ---------------- | ---------------------------------------------------------------------------------------- |
-| `pnpm dev`       | Runs `wrangler dev --live-reload` on port 8787                                           |
-| `pnpm build`     | Builds the client into `dist/client`                                                     |
-| `pnpm typecheck` | Regenerates the Worker types, then type-checks client, Worker, Vite config and scripts   |
-| `pnpm lint`      | Runs oxlint                                                                              |
-| `pnpm fmt`       | Formats everything with oxfmt                                                            |
-| `pnpm fmt:check` | Checks formatting without writing                                                        |
-| `pnpm test`      | Runs the Vitest tests once                                                               |
-| `pnpm questions` | Downloads the questions from Open Trivia DB into `data/questions.json` (about 4 minutes) |
-| `pnpm deploy`    | Builds and deploys with `wrangler deploy` (the owner runs this)                          |
+| Script           | What it does                                                                  |
+| ---------------- | ----------------------------------------------------------------------------- |
+| `pnpm dev`       | Runs `wrangler dev --live-reload` on port 8787                                |
+| `pnpm build`     | Builds the client into `dist/client`                                          |
+| `pnpm typecheck` | Regenerates the Worker types, then type-checks client, Worker and Vite config |
+| `pnpm lint`      | Runs oxlint                                                                   |
+| `pnpm fmt`       | Formats everything with oxfmt                                                 |
+| `pnpm fmt:check` | Checks formatting without writing                                             |
+| `pnpm test`      | Runs the Vitest tests once                                                    |
+| `pnpm deploy`    | Builds and deploys with `wrangler deploy` (the owner runs this)               |
 
 ## How dev works
 
@@ -86,7 +90,7 @@ Rooms hibernate locally too. A room that sits idle for a while mid-question leav
 
 ## How the room runs a game
 
-[room.ts](../src/server/room.ts) keeps the whole game under one storage key, `game`, with the synchronous KV API ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). No key means the room is in the lobby. The seats live under a second key, `players`, and the host's settings under a third, `settings`. `onStart()` loads all three after every wake, and every change writes back straight away.
+[room.ts](../src/server/room.ts) keeps the whole game under one storage key, `game`, with the synchronous KV API ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). No key means the room is in the lobby. The seats live under a second key, `players`, and the host's settings under a third, `settings`. `onStart()` loads all three after every wake, and every change writes back straight away. A fourth key, `played`, holds the ids of the questions already played; only `start` reads and writes it.
 
 Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)):
 
@@ -98,8 +102,8 @@ Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-publi
 
 The game itself:
 
-- `settings` from the host in the lobby is stored, unless nothing changed, and sent to everyone in `state`. No key means the defaults, and a stored key without the difficulty gets the default Easy.
-- `start` picks the set number of questions from the set category at the set difficulty, shuffles their options, stores the time limit with the game, records who is playing and sends question 0.
+- `settings` from the host in the lobby is stored, unless nothing changed, and sent to everyone in `state`. No key means the defaults. `loadSettings()` in [messages.ts](../src/server/messages.ts) checks the stored settings on load: a field that is missing or no longer valid gets its default, so an old category becomes Any category, and fields that no longer exist, such as the old difficulty, are dropped.
+- `start` picks the set number of questions from the set category, 1 in 5 of them hard and unplayed ones first, stores the new played ids, shuffles the options, stores the time limit with the game, records who is playing and sends question 0. Each stored question carries `hard`; a game saved before that field existed counts every question as normal.
 - Each phase change saves the game, sends the phase's message, then `state`. A question or a reveal then sets an alarm for when it ends; results wait for `playAgain`.
 - `onAlarm()` moves question to reveal, then reveal to the next question or to results. An alarm that fires before the stored end time sets itself again.
 - An answer is stored with `Date.now()` from when the message arrived. Points are added at the reveal. An answer that doesn't end the question sends `state`, so everyone sees who has answered.
@@ -107,7 +111,7 @@ The game itself:
 - `playAgain` deletes the key.
 - `chat` from a joined player who isn't watching goes to everyone as `chat {from, id}`, unless the seat sent one less than 2 seconds ago ([chat.ts](../src/server/chat.ts)). The time of each seat's last message is kept in memory only, so chat writes nothing.
 
-[game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: which Open Trivia DB categories each category group holds, picking questions by difficulty and shuffling them, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens and chat ids included, and cleans nicknames. [chat.ts](../src/server/chat.ts) holds the chat rate limit. All four have tests next to them.
+[bank.ts](../src/server/bank.ts) loads the question files and gives the questions in a category. [game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking questions, hard ones and unplayed ones included, and shuffling them, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens and chat ids included, checks stored settings and cleans nicknames. [chat.ts](../src/server/chat.ts) holds the chat rate limit. All five have tests next to them.
 
 ## How the client follows the game
 
@@ -147,20 +151,17 @@ src/client/             React app
 src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
+  bank.ts               loads data/questions/ and gives a category's questions
   game.ts               question picking, answer rules, points and score order
-  broad.ts              the broad Open Trivia DB categories, shared with the question script
   players.ts            seats: rejoining, taking an away seat back, the cap, names, the host
   chat.ts               the chat rate limit
-  messages.ts           message validation and nickname cleaning
+  messages.ts           message and stored-settings validation, nickname cleaning
   *.test.ts             Vitest tests for the file of the same name
 src/shared/
   protocol.ts           message types and constants for both sides
-scripts/
-  fetch-questions.ts    downloads the questions (pnpm questions)
-  opentdb.ts            decodes and filters Open Trivia DB results
-  opentdb.test.ts       its Vitest tests
 data/
-  questions.json        the question set, from Open Trivia DB under CC BY-SA 4.0
+  README.md             the question format, and how to add questions and categories
+  questions/            one file of questions per category
 wrangler.jsonc          Worker, static files, Durable Object and build settings
 .github/workflows/      CI
 docs/                   these docs
@@ -175,7 +176,7 @@ docs/                   these docs
 - A piece used by more than one screen, such as a button: `src/client/ui/`. A piece only one screen uses stays in that screen's folder.
 - Talking to the room: `src/client/useRoom.ts`. Screens never touch the socket.
 - A new colour, font or other design token: `@theme` in `src/client/index.css`.
-- One-off scripts, such as the question download: `scripts/`. Generated data: `data/`.
+- A question or a category: `data/questions/`, as [data/README.md](../data/README.md) says.
 
 ## Conventions
 
@@ -213,7 +214,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring with different time limits, the category groups and difficulties against the question file, picking by difficulty, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, settings and chat ids, the chat rate limit, nickname cleaning, the reveal result behind the banner and its sound, and decoding and filtering the downloaded questions. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring with different time limits and hard questions, every entry in the question files, picking hard and unplayed questions, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, settings and chat ids, checking stored settings, the chat rate limit, nickname cleaning, and the reveal result behind the banner and its sound. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 
@@ -221,7 +222,7 @@ For a UI change, look for colours that skip the tokens: arbitrary values, colour
 git grep -nE -e '-\[' -e '#[0-9a-fA-F]{3}' -e '(rgb|hsl|oklch)a?\(' -e '-[a-z]+/[0-9]' -- src ':!src/client/index.css'
 ```
 
-Every hit needs a reason. Today there are two, both in `Card.tsx`: `pt-[8vh]`, a spacing value the scale doesn't have, and the licence link `by-sa/4.0`, a URL that matches the opacity pattern.
+Every hit needs a reason. Today there is one, in `Card.tsx`: `pt-[8vh]`, a spacing value the scale doesn't have.
 
 Then try it the way a player would: `pnpm dev`, at least two tabs in the same room, at phone width (375 px) and desktop width. For a server change, also send a broken message and check that it gets an `error` reply instead of breaking the room.
 
