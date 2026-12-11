@@ -339,6 +339,8 @@ After Create, the lobby showed only the title and the link until the server's fi
 
 2026-12-09: The joiner's lobby now fades in its list, settings and Start when `state` arrives ([D38](#d38-short-css-animations-when-something-appears)). On desktop the sidebar still appears beside the card at the same moment and pushes it left.
 
+2026-12-11: Superseded by [D46](#d46-create-and-join-wait-on-home-until-the-room-answers). The stand-in is gone: Create and Join wait on Home until the room's first `state`, then show the room whole.
+
 ## D38. Short CSS animations when something appears
 
 2026-12-09
@@ -358,6 +360,8 @@ These stay instant: rows changing order in the sidebar, the away mark, players l
 - Only transforms and opacity move, so the animations never shift the layout. The longest animation is 300 ms, half the button's 600 ms settle ([D13](#d13-tailwind-css-without-a-component-library)).
 - Each animation is an `--animate-*` token in `@theme` with its keyframes, duration and easing, reusing `ease-settle` and `ease-spring`. The durations live in those tokens: every motion here is a keyframe animation, not a transition. Tailwind's docs list no theme namespace for `duration-*` ([Tailwind docs](https://tailwindcss.com/docs/transition-duration)), though the 4.3.5 source reads `--transition-duration-*` tokens, if a transition ever needs one.
 - Every animation class has `motion-safe:`, so with reduced motion things appear without moving, as the buttons already do.
+
+2026-12-11: The lobby no longer fills in after the card appears ([D46](#d46-create-and-join-wait-on-home-until-the-room-answers)), so its separate fade-in of the list, settings and Start went. The card's own fade covers it.
 
 ## D39. Short generated sounds, on until muted
 
@@ -490,3 +494,20 @@ With our own levels ([D44](#d44-our-own-questions-replace-open-trivia-db)), ever
 - The question screen marks a hard question "×2", so players know before they answer. `question` gains a field for it. A game saved mid-question before the deploy has no such field, so its questions count as normal. Its earlier questions scored 500 to 1,000 and the rest score 50 to 100; a deploy mid-game should be rare, so nothing evens that out.
 - The lobby loses its difficulty choice, and `settings` and `state` lose `difficulty`. A tab that loaded the page before the deploy still sends it until it reloads, and the server ignores the extra field. Saved settings are checked when the room loads them, and a category that no longer exists falls back to "Any category".
 - The best possible game is 1,200 points with 10 questions and 2,400 with 20, so scores stay within the four digits the score lists already fit ([Roadmap](ROADMAP.md#milestone-5-ship)).
+
+## D46. Create and Join wait on Home until the room answers
+
+2026-12-11
+
+This supersedes [D37](#d37-the-rooms-creator-sees-their-lobby-before-the-server-answers). Its stand-in lobby made the creator's lobby instant, but the client had to guess what the server would say: a made-up player, Start and settings held until `welcome`, a held setting jumping back to the default, and a lobby stuck with "Pick a nickname" for a name the server cleans to nothing. Joiners took another path: a card with the title and link, filled in one round trip later. Now both wait on Home, and the room appears whole when the server's first `state` arrives. The owner asked for this.
+
+- Create and Join push their button in straight away and lock the form, so a second click or Enter does nothing. NN/g says to give feedback at once, to show a progress indicator for anything over about 1 second, and not to use a looping animation under 1 second, because it flashes by and worries people ([NN/g](https://www.nngroup.com/articles/progress-indicators/)). So the label turns into a spinner only after 1 second, and the button keeps its size. React's docs also keep the current screen and show the pending state in the button that was clicked, instead of swapping the screen for a spinner ([React docs](https://react.dev/reference/react/useTransition)). `useTransition` itself isn't used: the room's state comes from the socket, not from an Action.
+- After 10 seconds, "Still connecting…" and a Cancel button show. partysocket 1.3.0 keeps retrying: by default it waits up to 4 seconds for a connection, then 3 seconds before the first retry, each wait after that 1.3 times longer up to 10 seconds, with no limit on tries. That is what its code does (`dist/ws.js`); its README lists 1 to 5 seconds for the first wait. A fixed timeout could stop a retry that was about to work, so the player decides. 10 seconds is NN/g's limit for keeping someone's attention ([NN/g](https://www.nngroup.com/articles/response-times-3-important-limits/)). Cancel closes the socket.
+- The URL and the remembered nickname change when the room is ready, not on the click. Home keeps its layout while it waits, and a name the server refused isn't remembered.
+- If the room refuses the join before its first `state`, Home shows why under the form and the buttons come back: "Room ABCD is full…" for close code 4002, or the server's `error`, such as "Pick a nickname". Before, a full room replaced the page and a refused name left a lobby stuck on the error.
+- A tab that opens a room's URL with a nickname for this tab, on a reload, back or forward, has no button to press. It shows only the background, then, if the wait passes 1 second, a card with the room's title and a spinner, and the same Cancel after 10 seconds, which goes to Home's Join form for that room. Before, it showed the lobby card first, even during a game.
+- `App` keeps Home on screen and mounts `Room` beside it, so Home keeps what was typed. `Room` draws nothing until its first `state`. `useRoom` calls the ready and failure callbacks from the socket's message handler, and React 18 and later batch the updates from one native event into one render ([React blog](https://react.dev/blog/2022/03/29/react-v18)), so Home goes and the room appears in the same render.
+- Every back or forward mounts `Room` afresh and waits for a new first `state`, like a reload.
+- The spinner turns only with `motion-safe:`, like the other animations ([D38](#d38-short-css-animations-when-something-appears)). With reduced motion it stands still, and after 10 seconds the words say what is happening. It loops once a second, Tailwind's `animate-spin`, which D38's 300 ms limit for animations that play once doesn't cover.
+- The cost: the creator now waits one round trip on Home instead of seeing an instant lobby. On localhost that took about 50 ms. It hasn't been measured on workers.dev.
+- The browser still makes the room code. If the code hits a room in use, the creator joins that room, as before; with D37 they first saw a lobby where they were the host. A code made by the server would fix it, at the cost of an HTTP round trip before the socket. With 24⁴ = 331,776 codes, it waits.

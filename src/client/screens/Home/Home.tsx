@@ -1,9 +1,11 @@
 import { type SubmitEvent, useState } from "react";
-import { NAME_MAX_LENGTH, ROOM_CODE_PATTERN } from "../../../shared/protocol";
+import { MAX_PLAYERS, NAME_MAX_LENGTH, ROOM_CODE_PATTERN } from "../../../shared/protocol";
 import { savedName } from "../../storage";
+import type { JoinFailure } from "../../useRoom";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { Field } from "../../ui/Field";
+import { StillConnecting } from "../../ui/StillConnecting";
 
 const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // no I or O
 
@@ -12,12 +14,18 @@ function newRoomCode(): string {
   return Array.from(bytes, (b) => LETTERS[b % LETTERS.length]).join("");
 }
 
+export type EnterAction = "create" | "join";
+
 type Props = {
   room: string | null; // set when the player opened a share link
-  onEnter: (room: string, name: string, created: boolean) => void;
+  // The button waiting for the room's first state.
+  pending: EnterAction | null;
+  failure: { room: string; reason: JoinFailure } | null;
+  onEnter: (room: string, name: string, action: EnterAction) => void;
+  onCancel: () => void;
 };
 
-export function Home({ room, onEnter }: Props) {
+export function Home({ room, pending, failure, onEnter, onCancel }: Props) {
   const [name, setName] = useState(savedName);
   const [code, setCode] = useState(room ?? "");
 
@@ -26,45 +34,70 @@ export function Home({ room, onEnter }: Props) {
 
   function join(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (nickname && ROOM_CODE_PATTERN.test(joinCode)) onEnter(joinCode, nickname, false);
+    if (nickname && ROOM_CODE_PATTERN.test(joinCode)) onEnter(joinCode, nickname, "join");
   }
 
   return (
     <Card title="Anlio">
       <form onSubmit={join} className="grid gap-4">
-        <Field
-          label="Nickname"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={NAME_MAX_LENGTH}
-          placeholder="Your name"
-          autoFocus
-        />
+        <fieldset disabled={pending !== null} className="grid min-w-0 gap-4">
+          <Field
+            label="Nickname"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={NAME_MAX_LENGTH}
+            placeholder="Your name"
+            autoFocus
+          />
 
-        {!room && (
-          <>
-            <Button disabled={!nickname} onClick={() => onEnter(newRoomCode(), nickname, true)}>
-              Create room
-            </Button>
-            <p className="text-center text-sm font-semibold text-muted">or join with a code</p>
-          </>
+          {!room && (
+            <>
+              <Button
+                disabled={!nickname}
+                busy={pending === "create"}
+                onClick={() => onEnter(newRoomCode(), nickname, "create")}
+              >
+                Create room
+              </Button>
+              <p className="text-center text-sm font-semibold text-muted">or join with a code</p>
+            </>
+          )}
+
+          <Field
+            label="Room code"
+            value={code}
+            onChange={(e) => setCode(e.target.value.toUpperCase())}
+            maxLength={6}
+            placeholder="ABCD"
+            autoCapitalize="characters"
+          />
+          <Button
+            type="submit"
+            variant={room ? "primary" : "secondary"}
+            disabled={!nickname || !ROOM_CODE_PATTERN.test(joinCode)}
+            busy={pending === "join"}
+          >
+            Join room
+          </Button>
+        </fieldset>
+
+        {pending && <StillConnecting onCancel={onCancel} />}
+        {failure && (
+          <p className="text-danger">
+            {failure.reason.kind === "full" ? (
+              <>
+                Room {failure.room} is full. It holds {MAX_PLAYERS} players. Try again when someone
+                leaves, or{" "}
+                <a href="/" className="underline">
+                  start a new room
+                </a>
+                .
+              </>
+            ) : (
+              failure.reason.message
+            )}
+          </p>
         )}
-
-        <Field
-          label="Room code"
-          value={code}
-          onChange={(e) => setCode(e.target.value.toUpperCase())}
-          maxLength={6}
-          placeholder="ABCD"
-          autoCapitalize="characters"
-        />
-        <Button
-          type="submit"
-          variant={room ? "primary" : "secondary"}
-          disabled={!nickname || !ROOM_CODE_PATTERN.test(joinCode)}
-        >
-          Join room
-        </Button>
       </form>
     </Card>
   );

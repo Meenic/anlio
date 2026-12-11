@@ -35,8 +35,6 @@ export function Lobby({
   sidebar,
 }: Props) {
   const shareLink = `${window.location.origin}/${room}`;
-  // The server's list always includes this player, so empty means it hasn't arrived yet.
-  const joined = players.length > 0;
   const host = players.find((p) => p.isHost);
   const isHost = host?.id === selfId;
 
@@ -50,35 +48,29 @@ export function Lobby({
         {shareLink}
       </a>
       <CopyButton link={shareLink} />
-      {joined && !connected && <p className="mt-3 text-muted">Connecting…</p>}
+      {!connected && <p className="mt-3 text-muted">Connecting…</p>}
       {error && <p className="mt-3 text-danger">{error}</p>}
 
-      {joined && (
-        <div className="motion-safe:animate-enter">
-          {/* In the sidebar from md. */}
-          <div className="mt-6 md:hidden">
-            <PlayerList players={players} selfId={selfId} messages={messages} chat={chat} />
-          </div>
-          <div className="mt-6">
-            {isHost ? (
-              <SettingsPicker settings={settings} onChange={onSettings} />
-            ) : (
-              <SettingsSummary settings={settings} />
-            )}
-          </div>
-          <div className="mt-6 grid">
-            {isHost ? (
-              <Button onClick={onStart}>Start game</Button>
-            ) : (
-              host && (
-                <p className="text-center font-semibold text-muted">
-                  Waiting for {host.name} to start
-                </p>
-              )
-            )}
-          </div>
-        </div>
-      )}
+      {/* In the sidebar from md. */}
+      <div className="mt-6 md:hidden">
+        <PlayerList players={players} selfId={selfId} messages={messages} chat={chat} />
+      </div>
+      <div className="mt-6">
+        {isHost ? (
+          <SettingsPicker settings={settings} onChange={onSettings} />
+        ) : (
+          <SettingsSummary settings={settings} />
+        )}
+      </div>
+      <div className="mt-6 grid">
+        {isHost ? (
+          <Button onClick={onStart}>Start game</Button>
+        ) : (
+          host && (
+            <p className="text-center font-semibold text-muted">Waiting for {host.name} to start</p>
+          )
+        )}
+      </div>
     </Card>
   );
 }

@@ -70,6 +70,14 @@ export function ChatIcon({ size }: IconProps) {
   );
 }
 
+export function SpinnerIcon({ size }: IconProps) {
+  return (
+    <Icon size={size}>
+      <path d="M12 3a9 9 0 109 9" />
+    </Icon>
+  );
+}
+
 export function ClockIcon() {
   return (
     <Icon>

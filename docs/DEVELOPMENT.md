@@ -4,7 +4,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 
 ## What works today
 
-- Create a room or join one with its code or share link.
+- Create a room or join one with its code or share link. The button stays pushed in and the form locks until the room answers, then the room shows whole. If the wait passes 1 second, the label turns into a spinner, and past 10 seconds "Still connecting…" offers Cancel. A reload, back or forward into a room shows only the background, and past 1 second a card with a spinner and the same Cancel ([D46](DECISIONS.md#d46-create-and-join-wait-on-home-until-the-room-answers)).
 - A Copy link button under the lobby's link copies it and shows "Copied!" for 2 seconds. If copying fails, it says so and the link stays on screen to select by hand.
 - The lobby lists everyone in the room, marks the host, and updates live as people join and leave.
 - From 768 px wide (Tailwind's `md`), a players sidebar sits beside the card in the lobby, the questions and the reveals. Each row has the avatar, the name, the host badge and "you", "away" or "watching". During the game it is sorted by score with watchers last, and shows each player's score, a ✓ for everyone who has answered the current question, and in the reveal the points just scored. It replaces the lobby's player list and the reveal's scores at that width. The results show only the card.
@@ -13,7 +13,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - Each tab keeps a secret token, so a reload or a dropped connection comes back to the same seat: same name, score and host role. Meanwhile the player lists say "away" and the reveal and results scores show "(away)", and the host role goes to the next player who joined until the host is back.
 - A closed tab can come back: open the room again in the same browser, and the new tab takes the seat while it is away.
 - A second tab with the same token takes the seat, and the older tab stops with "Playing in another tab". A tab opened by this one with an opener starts with a copy of its sessionStorage, token included.
-- A room holds 12 seats, away players and watchers included. A 13th player sees "Room ABCD is full" and the page stops trying. Players who already have a seat can still come back, by reloading or by taking back their away seat in a new tab.
+- A room holds 12 seats, away players and watchers included. A 13th player gets "Room ABCD is full" under the form on Home, and the page stops trying. Players who already have a seat can still come back, by reloading or by taking back their away seat in a new tab.
 - No two players share a name. The server adds a number, ignoring case: "Ana", then "Ana 2", cutting a long name so the number fits 20 characters. A player keeps their number on reload, even after the first Ana leaves.
 - An empty room keeps everything for 2 minutes. If nobody comes back by then, it clears.
 - The host starts a game from the lobby, even alone. Everyone else sees who will start it.
@@ -117,7 +117,7 @@ The game itself:
 
 [useRoom.ts](../src/client/useRoom.ts) keeps the phase, players and settings from `state`, the latest `question`, `reveal` and `results`, and this player's answer to the current question, which it clears when the room goes back to the lobby. It sends the tab's token from [storage.ts](../src/client/storage.ts) in every `join`, and takes this player's id from `welcome`. [Room.tsx](../src/client/Room.tsx) picks the screen from the phase in `state` and passes each screen props and callbacks.
 
-- A tab that just created its room draws the full lobby straight away, before the server answers ([D37](DECISIONS.md#d37-the-rooms-creator-sees-their-lobby-before-the-server-answers)). `App.tsx` remembers the created room in React state only, so a reload, back or forward forgets it, and `useRoom` starts with a stand-in of this player as host with avatar colour 0. `welcome` gives the stand-in the real id, and the first `state` replaces it. Until `welcome`, the lobby shows no "Connecting…", which stays for reconnects, and `useRoom` holds Start and settings changes, then sends them after `welcome`. A held settings change shows the default again until the server's reply, and a name made only of markup gets "Pick a nickname" and no `welcome`, so the stand-in stays ([D37](DECISIONS.md#d37-the-rooms-creator-sees-their-lobby-before-the-server-answers)). Anyone joining by link or code waits for `state` as before.
+- [App.tsx](../src/client/App.tsx) keeps Home on screen while a Create or Join connects, and mounts `Room` beside it, which draws nothing until `useRoom` has its first `state` ([D46](DECISIONS.md#d46-create-and-join-wait-on-home-until-the-room-answers)). `useRoom` then calls `onReady`, and `App` pushes the URL, saves the nickname and drops Home in the same render. A `ref` tells the socket handlers whether that `state` came, since they can run again before React re-renders. Before it, an `error` or close code 4002 calls `onFail` instead, and Home shows the reason; after it, they show in the room as before. A tab that opens a room's URL with this tab's nickname shows `Connecting` instead of Home, and Cancel there holds the room so Home shows its Join form. Every back or forward bumps a counter in `Room`'s key, so it connects afresh. `useAfter` gives the 1-second spinner delay and the 10-second `StillConnecting`. `Connecting` mounts hidden for its first second, so its 10 seconds start with the wait.
 - The host's lobby has three `<select>`s ([SettingsPicker.tsx](../src/client/screens/Lobby/SettingsPicker.tsx)) with a chevron icon in place of the browser's arrow. A change shows straight away and goes to the server as `settings`; the next `state` confirms it.
 - "Question n of N" and the timer bar's full length come from `total` and `timeLimit` in `question`.
 - When a `question` arrives, `useRoom` adds `timeLeft` to `performance.now()` ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). The timer bar draws towards that point with `requestAnimationFrame`, which most browsers pause in background tabs, so a tab you come back to jumps to the right place. With reduced motion it moves once a second.
@@ -135,7 +135,8 @@ index.html              Vite entry
 src/client/             React app
   main.tsx              mounts <App />
   index.css             Tailwind import and design tokens (@theme)
-  App.tsx               picks Home or Room from the URL
+  App.tsx               picks Home or Room from the URL, and keeps Home up while a room connects
+  useAfter.ts           true once some time has passed, for the spinner and "Still connecting…"
   Room.tsx              connects with useRoom and picks the screen from the phase
   useRoom.ts            owns the socket, the latest server state and this player's answer
   storage.ts            nickname, room tokens, mute and the chat badge in localStorage and sessionStorage
@@ -143,11 +144,12 @@ src/client/             React app
   result.ts             right, wrong or time's up for this player in a reveal
   chat.ts               which chat messages are emojis and which are phrases
   screens/Home/         create or join a room
+  screens/Connecting/   the spinner while a reload, back or forward rejoins a room
   screens/Lobby/        share link and button, player list, settings and Start button
   screens/Question/     question, timer bar and answer buttons
   screens/Reveal/       result banner, marked options and the scores
   screens/Results/      final scores and Play again
-  ui/                   AnswerTile, Avatar, Button, Card, ChatBubble, ChatPicker, Field, MuteButton, PlayerList, PlayerStrip, Scoreboard, icons
+  ui/                   AnswerTile, Avatar, Button, Card, ChatBubble, ChatPicker, Field, MuteButton, PlayerList, PlayerStrip, Scoreboard, Spinner, StillConnecting, icons
 src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
@@ -172,7 +174,7 @@ docs/                   these docs
 - Code used by both the client and the server, such as message types and limits: `src/shared/`.
 - Game rules and room state: `src/server/`. Keep `index.ts` to routing. A rule that needs no storage or sockets goes in a plain function outside `room.ts`, so it can be tested.
 - A test: next to the file it tests, named after it, for example `game.test.ts`.
-- A new screen: its own folder in `src/client/screens/`, for example `screens/Question/Question.tsx`. It gets its data as props; `Room.tsx` decides when it shows.
+- A new screen: its own folder in `src/client/screens/`, for example `screens/Question/Question.tsx`. It gets its data as props; `Room.tsx` decides when it shows, or `App.tsx` for Home and Connecting.
 - A piece used by more than one screen, such as a button: `src/client/ui/`. A piece only one screen uses stays in that screen's folder.
 - Talking to the room: `src/client/useRoom.ts`. Screens never touch the socket.
 - A new colour, font or other design token: `@theme` in `src/client/index.css`.

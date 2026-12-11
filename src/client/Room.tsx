@@ -9,18 +9,23 @@ import { playSound } from "./sound";
 import { Card } from "./ui/Card";
 import { PlayerList } from "./ui/PlayerList";
 import { PlayerStrip } from "./ui/PlayerStrip";
-import { useRoom } from "./useRoom";
+import { type JoinFailure, useRoom } from "./useRoom";
 
-type Props = { room: string; name: string; created: boolean };
+type Props = {
+  room: string;
+  name: string;
+  onReady: () => void;
+  onFail: (reason: JoinFailure) => void;
+};
 
-// Connects to the room and shows the screen for its current phase.
-export function Room({ room, name, created }: Props) {
-  const state = useRoom(room, name, created);
+// Connects to the room and shows the screen for its current phase, from its first state.
+export function Room({ room, name, onReady, onFail }: Props) {
+  const state = useRoom(room, name, { onReady, onFail });
   const { phase, players, question, reveal, results, selfId, messages } = state;
   const watching = players.find((p) => p.id === selfId)?.watching ?? false;
   const playing = phase === "question" || phase === "reveal";
   // Watchers don't chat: the strip and the results leave them out.
-  const chat = players.length > 0 && !watching ? state.chat : undefined;
+  const chat = watching ? undefined : state.chat;
   // Once per phase change, not per message.
   const lastPhase = useRef(phase);
   useEffect(() => {
@@ -30,7 +35,7 @@ export function Room({ room, name, created }: Props) {
     if (phase === "results") playSound("results");
   }, [phase, reveal, watching, selfId]);
 
-  const sidebar = players.length > 0 && (
+  const sidebar = (
     <PlayerList
       players={players}
       selfId={selfId}
@@ -41,6 +46,8 @@ export function Room({ room, name, created }: Props) {
     />
   );
   const strip = <PlayerStrip players={players} selfId={selfId} messages={messages} chat={chat} />;
+
+  if (!state.ready) return null;
 
   if (state.replaced) {
     return (
@@ -107,7 +114,7 @@ export function Room({ room, name, created }: Props) {
   return (
     <Lobby
       room={room}
-      connected={state.connected || state.standIn}
+      connected={state.connected}
       players={players}
       settings={state.settings}
       error={state.error}
