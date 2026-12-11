@@ -29,6 +29,25 @@ One entry:
 - `id`: the category's id and a number. It must be unique across all the files, because the room remembers played questions by id.
 - `level`: `normal` or `hard`. A game takes 1 hard question in 5, and a hard question scores double ([D45](../docs/DECISIONS.md#d45-hard-questions-count-double-and-easy-or-mixed-goes)).
 - `en`: the question, the right answer and 3 wrong ones, in English. A question is up to 120 characters and each answer up to 75. The game shuffles the four answers.
+- `tr`, optional: the same in Turkish, below.
+
+## Turkish
+
+Add `tr` beside `en`, with the same three fields ([D48](../docs/DECISIONS.md#d48-each-player-sees-their-own-language)):
+
+```json
+"tr": {
+  "question": "\"AWP\" neyin kısaltması?",
+  "correct": "Arctic Warfare Police",
+  "wrong": ["Arctic Warfare Precision", "Advanced Weapon Prototype", "Assault Weapon Precision"]
+}
+```
+
+- `correct` is the right answer and `wrong` the 3 wrong ones, as in `en`. The game shows the Turkish answers in the same order as the English ones.
+- The same limits: up to 120 characters for the question and 75 for each answer, and the 3 wrong answers different from each other and from the right one.
+- A question without `tr` shows in English to Turkish players. Leave it out for a question that only works in English, such as one about an English word.
+
+`pnpm test` checks every `tr` the same way as `en`.
 
 ## Add a question
 
@@ -41,7 +60,7 @@ pnpm test
 ## Add a category
 
 1. Create `data/questions/<id>.json` with at least 16 normal and 4 hard questions, so a 20-question game fits.
-2. Add `{ id, label }` to `CATEGORIES` in [`protocol.ts`](../src/shared/protocol.ts).
+2. Add the id to `CATEGORIES` in [`protocol.ts`](../src/shared/protocol.ts), and its label to `categories` in [`en.ts`](../src/client/i18n/en.ts) and [`tr.ts`](../src/client/i18n/tr.ts).
 3. Import the file in [`bank.ts`](../src/server/bank.ts) and add it to `BANK`.
 
 ## Licence

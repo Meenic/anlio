@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { MAX_PLAYERS } from "../shared/protocol";
+import { useLang } from "./i18n/lang";
 import { revealResult } from "./result";
 import { Lobby } from "./screens/Lobby/Lobby";
 import { Question } from "./screens/Question/Question";
@@ -21,6 +22,7 @@ type Props = {
 // Connects to the room and shows the screen for its current phase, from its first state.
 export function Room({ room, name, onReady, onFail }: Props) {
   const state = useRoom(room, name, { onReady, onFail });
+  const { t } = useLang();
   const { phase, players, question, reveal, results, selfId, messages } = state;
   const watching = players.find((p) => p.id === selfId)?.watching ?? false;
   const playing = phase === "question" || phase === "reveal";
@@ -51,21 +53,19 @@ export function Room({ room, name, onReady, onFail }: Props) {
 
   if (state.replaced) {
     return (
-      <Card title="Playing in another tab">
-        <p className="font-medium">
-          This seat is open in another tab. Reload this page to play here.
-        </p>
+      <Card title={t.replaced.title}>
+        <p className="font-medium">{t.replaced.body}</p>
       </Card>
     );
   }
 
   if (state.full) {
     return (
-      <Card title={`Room ${room} is full`}>
+      <Card title={t.full.title(room)}>
         <p className="font-medium">
-          It holds {MAX_PLAYERS} players. Reload to try again when someone leaves, or{" "}
+          {t.full.holds(MAX_PLAYERS)} {t.full.reloadToTryAgain}{" "}
           <a href="/" className="underline">
-            start a new room
+            {t.full.newRoom}
           </a>
           .
         </p>
@@ -79,7 +79,7 @@ export function Room({ room, name, onReady, onFail }: Props) {
   let body: ReactNode;
   if (phase === "question" && question) {
     screen = "question";
-    title = `Question ${question.index + 1} of ${question.total}`;
+    title = t.question.title(question.index + 1, question.total);
     body = (
       <Question
         question={question}
@@ -90,7 +90,7 @@ export function Room({ room, name, onReady, onFail }: Props) {
     );
   } else if (phase === "reveal" && question && reveal) {
     screen = "reveal";
-    title = `Question ${question.index + 1} of ${question.total}`;
+    title = t.question.title(question.index + 1, question.total);
     body = (
       <Reveal
         question={question}
@@ -102,7 +102,7 @@ export function Room({ room, name, onReady, onFail }: Props) {
     );
   } else if (phase === "results" && results) {
     screen = "results";
-    title = "Results";
+    title = t.results.title;
     body = (
       <Results
         results={results}
@@ -115,7 +115,7 @@ export function Room({ room, name, onReady, onFail }: Props) {
     );
   } else {
     screen = "lobby";
-    title = `Room ${room}`;
+    title = t.roomTitle(room);
     body = (
       <Lobby
         room={room}

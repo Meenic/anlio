@@ -1,4 +1,5 @@
 import { TOKEN_PATTERN } from "../shared/protocol";
+import { isLang, type Lang } from "./i18n/lang";
 
 // localStorage: the last nickname used, to prefill the form in new tabs.
 // sessionStorage: this tab's nickname, so a reload rejoins the room.
@@ -10,6 +11,8 @@ const tokenKey = (room: string) => `anlio.token.${room}`;
 const MUTED_KEY = "anlio.muted";
 // localStorage: "1" once this browser has sent a chat message.
 const CHAT_USED_KEY = "anlio.chatUsed";
+// localStorage: the language picked in this browser, if one was.
+const LANG_KEY = "anlio.lang";
 
 export function savedName(): string {
   return read(() => localStorage, SAVED_NAME_KEY) ?? "";
@@ -54,6 +57,15 @@ export function savedChatUsed(): boolean {
 
 export function saveChatUsed() {
   write(() => localStorage, CHAT_USED_KEY, "1");
+}
+
+export function savedLang(): Lang | null {
+  const lang = read(() => localStorage, LANG_KEY);
+  return isLang(lang) ? lang : null;
+}
+
+export function saveLang(lang: Lang) {
+  write(() => localStorage, LANG_KEY, lang);
 }
 
 // getRandomValues works outside secure contexts too, e.g. a LAN address in dev.

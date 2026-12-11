@@ -4,6 +4,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 
 ## What works today
 
+- English and Turkish. A browser set to Turkish starts in Turkish, and the button beside the mute button on Home switches language; the browser remembers it. Players in one room can each use their own. Questions show in Turkish once they have a translation, and in English until then; none has one yet ([D48](DECISIONS.md#d48-each-player-sees-their-own-language)).
 - Create a room or join one with its code or share link. The button stays pushed in and the form locks until the room answers, then the room shows whole. If the wait passes 1 second, the label turns into a spinner, and past 10 seconds "Still connecting…" offers Cancel. A reload, back or forward into a room shows only the background, and past 1 second a card with a spinner and the same Cancel ([D46](DECISIONS.md#d46-create-and-join-wait-on-home-until-the-room-answers)).
 - A Copy link button under the lobby's link copies it and shows "Copied!" for 2 seconds. If copying fails, it says so and the link stays on screen to select by hand.
 - The lobby lists everyone in the room, marks the host, and updates live as people join and leave.
@@ -103,7 +104,7 @@ Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-publi
 The game itself:
 
 - `settings` from the host in the lobby is stored, unless nothing changed, and sent to everyone in `state`. No key means the defaults. `loadSettings()` in [messages.ts](../src/server/messages.ts) checks the stored settings on load: a field that is missing or no longer valid gets its default, so an old category becomes Any category, and fields that no longer exist, such as the old difficulty, are dropped.
-- `start` picks the set number of questions from the set category, 1 in 5 of them hard and unplayed ones first, stores the new played ids, shuffles the options, stores the time limit with the game, records who is playing and sends question 0. Each stored question carries `hard`; a game saved before that field existed counts every question as normal.
+- `start` picks the set number of questions from the set category, 1 in 5 of them hard and unplayed ones first, stores the new played ids, shuffles the options, with a Turkish version's in the same order, stores the time limit with the game, records who is playing and sends question 0. Each stored question carries `hard`; a game saved before that field existed counts every question as normal.
 - Each phase change saves the game, sends the phase's message, then `state`. A question or a reveal then sets an alarm for when it ends; results wait for `playAgain`.
 - `onAlarm()` moves question to reveal, then reveal to the next question or to results. An alarm that fires before the stored end time sets itself again.
 - An answer is stored with `Date.now()` from when the message arrived. Points are added at the reveal. An answer that doesn't end the question sends `state`, so everyone sees who has answered.
@@ -127,6 +128,7 @@ The game itself:
 - The sidebar and strip stay mounted between those phases, so their state, a chat bubble's animation and an open picker carry over. `Card` keys its contents by the `screen` name `Room` passes, so they fade in on each new screen. `PlayerList` fades a row in when it mounts, so only new players fade in, and score pops follow `pointsByPlayer` ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)). The results have no sidebar, so Play again mounts it, and every row fades in.
 - `ChatPicker` closes on Escape or a pick, then focuses the button that opened it, which `PlayerList`, `PlayerStrip` or `Scoreboard` passes as `opener`. A `pointerdown` outside the picker and the opener closes it without stopping the event.
 - `useRoom` keeps the chat message showing for each player and removes it after 3 seconds, unless a newer one from that player replaced it. `Room.tsx` passes them to `PlayerList`, `PlayerStrip` and the results' `Scoreboard`, and, for a player who isn't watching, the `chat` that turns their own row or avatar into the button for `ChatPicker`. [chat.ts](../src/client/chat.ts) tells emojis, which go in the avatar, from phrases, which go in a `ChatBubble`. The badge goes away once the browser's localStorage says it has chatted ([D43](DECISIONS.md#d43-a-chat-with-only-preset-phrases-and-emojis)).
+- [LangProvider.tsx](../src/client/i18n/LangProvider.tsx) picks the language: the browser's saved pick, else the first of `navigator.languages` that we have, else English. Components call `useLang()` from [lang.ts](../src/client/i18n/lang.ts) for `t`, the words from [en.ts](../src/client/i18n/en.ts) or [tr.ts](../src/client/i18n/tr.ts), and `lang`. `questionText()` gives a question's Turkish version to Turkish players and the English otherwise. Error codes, category ids and chat ids from the server become words through `t` ([D48](DECISIONS.md#d48-each-player-sees-their-own-language)).
 - [sound.ts](../src/client/sound.ts) makes one `AudioContext` on the page's first `click` and resumes it on any later click while it isn't running. `useRoom`'s `answer` plays the lock-in click. `Room.tsx` plays the reveal and results sounds when the phase changes, so a reconnect that resends a reveal stays quiet, and watchers hear only the results. A sound asked for while the context isn't running is skipped, unless a click's `resume()` starts it within 250 ms ([D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted)). The mute setting lives in `sound.ts` and in localStorage; another open tab sees a change after a reload.
 
 ## Project layout
@@ -140,17 +142,18 @@ src/client/             React app
   useAfter.ts           true once some time has passed, for the spinner and "Still connecting…"
   Room.tsx              connects with useRoom and picks the screen from the phase
   useRoom.ts            owns the socket, the latest server state and this player's answer
-  storage.ts            nickname, room tokens, mute and the chat badge in localStorage and sessionStorage
+  storage.ts            nickname, room tokens, mute, the chat badge and the language in localStorage and sessionStorage
   sound.ts              the Web Audio sounds and the mute setting
   result.ts             right, wrong or time's up for this player in a reveal
   chat.ts               which chat messages are emojis and which are phrases
+  i18n/                 en.ts and tr.ts (the words), lang.ts (useLang, languages), LangProvider.tsx
   screens/Home/         create or join a room
   screens/Connecting/   the spinner while a reload, back or forward rejoins a room
   screens/Lobby/        share link and button, player list, settings and Start button
   screens/Question/     question, timer bar and answer buttons
   screens/Reveal/       result banner, marked options and the scores
   screens/Results/      final scores and Play again
-  ui/                   AnswerTile, Avatar, Button, Card, ChatBubble, ChatPicker, Field, MuteButton, PlayerList, PlayerStrip, Scoreboard, Spinner, StillConnecting, icons
+  ui/                   AnswerTile, Avatar, Button, Card, ChatBubble, ChatPicker, Field, LangButton, MuteButton, PlayerList, PlayerStrip, Scoreboard, Spinner, StillConnecting, icons
 src/server/
   index.ts              Worker entry: routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
@@ -178,6 +181,7 @@ docs/                   these docs
 - A new screen: its own folder in `src/client/screens/`, for example `screens/Question/Question.tsx`. It gets its data as props. A room screen returns only its card's contents, and `Room.tsx` draws the card and decides when it shows. Home and Connecting draw their own card, and `App.tsx` decides when they show.
 - A piece used by more than one screen, such as a button: `src/client/ui/`. A piece only one screen uses stays in that screen's folder.
 - Talking to the room: `src/client/useRoom.ts`. Screens never touch the socket.
+- Words the player sees: a key in both `src/client/i18n/en.ts` and `tr.ts`, read with `useLang()`. Never in a component or from the server.
 - A new colour, font or other design token: `@theme` in `src/client/index.css`.
 - A question or a category: `data/questions/`, as [data/README.md](../data/README.md) says.
 

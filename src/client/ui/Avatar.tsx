@@ -1,4 +1,5 @@
 import type { ChatText } from "../chat";
+import { useLang } from "../i18n/lang";
 import { ChatIcon, CheckIcon } from "./icons";
 
 // Indexed by Player.colour.
@@ -28,6 +29,8 @@ type Props = {
 // `hollow`, `self` and `answered` are styled for the night background.
 export function Avatar({ name, colour, small, hollow, self, answered, emoji, hint }: Props) {
   const look = hollow ? OUTLINES[colour] : `${FILLS[colour]} text-ink`;
+  // In Turkish, i becomes İ.
+  const { lang } = useLang();
   return (
     <span
       aria-hidden="true"
@@ -41,7 +44,7 @@ export function Avatar({ name, colour, small, hollow, self, answered, emoji, hin
           {emoji.text}
         </span>
       ) : (
-        name.slice(0, 1).toUpperCase()
+        name.slice(0, 1).toLocaleUpperCase(lang)
       )}
       {hint && (
         <span className="absolute -top-1 -right-1 grid size-4.5 place-items-center rounded-full bg-sun text-ink">

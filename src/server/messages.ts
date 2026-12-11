@@ -2,7 +2,7 @@ import type { WSMessage } from "partyserver";
 import {
   CATEGORIES,
   type CategoryId,
-  CHAT,
+  CHAT_IDS,
   type ChatId,
   type ClientMessage,
   DEFAULT_SETTINGS,
@@ -73,11 +73,11 @@ function isOneOf(value: unknown, list: readonly number[]): value is number {
 }
 
 function isCategory(value: unknown): value is CategoryId {
-  return CATEGORIES.some((c) => c.id === value);
+  return CATEGORIES.some((id) => id === value);
 }
 
 function isChatId(value: unknown): value is ChatId {
-  return CHAT.some((c) => c.id === value);
+  return CHAT_IDS.some((id) => id === value);
 }
 
 function isToken(value: unknown): value is string {

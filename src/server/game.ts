@@ -1,9 +1,10 @@
-import type { PlayerScore } from "../shared/protocol";
-import type { BankQuestion } from "./bank";
+import type { PlayerScore, QuestionText } from "../shared/protocol";
+import type { BankQuestion, BankText } from "./bank";
 
 // A question as the room asks it: options shuffled, `correct` is an index into them.
+// `text` and `options` are English; `tr` has the options in the same order.
 // `hard` is missing in games saved before hard questions.
-export type GameQuestion = { text: string; options: string[]; correct: number; hard?: boolean };
+export type GameQuestion = QuestionText & { tr?: QuestionText; correct: number; hard?: boolean };
 
 // The running game, as the room stores it.
 export type Game = {
@@ -60,12 +61,15 @@ export function pickQuestions(
   return { questions: shuffle(picked).map(toGameQuestion), played: [...ids] };
 }
 
-function toGameQuestion({ level, en }: BankQuestion): GameQuestion {
-  const all = [en.correct, ...en.wrong];
-  const order = shuffle(all.map((_, i) => i));
+function toGameQuestion({ level, en, tr }: BankQuestion): GameQuestion {
+  const order = shuffle([en.correct, ...en.wrong].map((_, i) => i));
+  const asked = (t: BankText) => {
+    const all = [t.correct, ...t.wrong];
+    return { text: t.question, options: order.map((i) => all[i]) };
+  };
   return {
-    text: en.question,
-    options: order.map((i) => all[i]),
+    ...asked(en),
+    ...(tr && { tr: asked(tr) }),
     correct: order.indexOf(0),
     hard: level === "hard",
   };

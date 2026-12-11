@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useLang } from "../i18n/lang";
 import { CheckIcon, CrossIcon } from "./icons";
 
 // Option i's colour; the answer buttons use the same order.
@@ -17,6 +18,7 @@ type Props = {
 
 // An answer option shown flat, for when it can't be picked.
 export function AnswerTile({ index, mark, plain, compact, children }: Props) {
+  const { t } = useLang();
   let look = plain ? "bg-mist" : BACKGROUNDS[index];
   if (mark === "wrong") look = "bg-mist ring-2 ring-danger ring-inset";
   if (mark === "right") look += " motion-safe:animate-bump";
@@ -31,8 +33,8 @@ export function AnswerTile({ index, mark, plain, compact, children }: Props) {
       )}
       <span className="min-w-0 flex-1">
         {children}
-        {mark === "right" && <span className="sr-only"> (right answer)</span>}
-        {mark === "wrong" && <span className="sr-only"> (your pick)</span>}
+        {mark === "right" && <span className="sr-only">{t.reveal.rightAnswer}</span>}
+        {mark === "wrong" && <span className="sr-only">{t.reveal.yourPick}</span>}
       </span>
       {/* Balances the icon so the text stays centred. */}
       {mark && <span className="size-6 shrink-0" />}

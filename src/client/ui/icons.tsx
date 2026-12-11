@@ -62,6 +62,15 @@ export function SoundOffIcon() {
   );
 }
 
+export function GlobeIcon({ size }: IconProps) {
+  return (
+    <Icon size={size}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18M12 3c-3.5 3.5-3.5 14.5 0 18M12 3c3.5 3.5 3.5 14.5 0 18" />
+    </Icon>
+  );
+}
+
 export function ChatIcon({ size }: IconProps) {
   return (
     <Icon size={size}>

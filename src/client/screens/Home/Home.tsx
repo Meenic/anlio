@@ -1,5 +1,6 @@
 import { type SubmitEvent, useEffect, useRef, useState } from "react";
 import { MAX_PLAYERS, NAME_MAX_LENGTH, ROOM_CODE_PATTERN } from "../../../shared/protocol";
+import { useLang } from "../../i18n/lang";
 import { savedName } from "../../storage";
 import type { JoinFailure } from "../../useRoom";
 import { Button } from "../../ui/Button";
@@ -33,6 +34,7 @@ export function Home({ room, name: tabName, pending, failure, onEnter, onCancel 
   const createButton = useRef<HTMLButtonElement>(null);
   const joinButton = useRef<HTMLButtonElement>(null);
   const lastPending = useRef(pending);
+  const { t } = useLang();
 
   // A failed or cancelled wait gives focus back to the button that started it.
   useEffect(() => {
@@ -50,15 +52,15 @@ export function Home({ room, name: tabName, pending, failure, onEnter, onCancel 
   }
 
   return (
-    <Card title="Anlio">
+    <Card title="Anlio" langButton>
       <form onSubmit={join} className="grid gap-4">
         <fieldset disabled={pending !== null} className="grid min-w-0 gap-4">
           <Field
-            label="Nickname"
+            label={t.home.nickname}
             value={name}
             onChange={(e) => setName(e.target.value)}
             maxLength={NAME_MAX_LENGTH}
-            placeholder="Your name"
+            placeholder={t.home.namePlaceholder}
             autoFocus
           />
 
@@ -70,14 +72,14 @@ export function Home({ room, name: tabName, pending, failure, onEnter, onCancel 
                 busy={pending === "create"}
                 onClick={() => onEnter(newRoomCode(), nickname, "create")}
               >
-                Create room
+                {t.home.create}
               </Button>
-              <p className="text-center text-sm font-semibold text-muted">or join with a code</p>
+              <p className="text-center text-sm font-semibold text-muted">{t.home.orJoin}</p>
             </>
           )}
 
           <Field
-            label="Room code"
+            label={t.home.roomCode}
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             maxLength={6}
@@ -91,7 +93,7 @@ export function Home({ room, name: tabName, pending, failure, onEnter, onCancel 
             disabled={!nickname || !ROOM_CODE_PATTERN.test(joinCode)}
             busy={pending === "join"}
           >
-            Join room
+            {t.home.join}
           </Button>
         </fieldset>
 
@@ -100,15 +102,14 @@ export function Home({ room, name: tabName, pending, failure, onEnter, onCancel 
           <p className="text-danger">
             {failure.reason.kind === "full" ? (
               <>
-                Room {failure.room} is full. It holds {MAX_PLAYERS} players. Try again when someone
-                leaves, or{" "}
+                {t.full.title(failure.room)}. {t.full.holds(MAX_PLAYERS)} {t.full.tryAgain}{" "}
                 <a href="/" className="underline">
-                  start a new room
+                  {t.full.newRoom}
                 </a>
                 .
               </>
             ) : (
-              failure.reason.message
+              t.errors[failure.reason.code]
             )}
           </p>
         )}

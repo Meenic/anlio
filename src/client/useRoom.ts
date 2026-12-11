@@ -5,6 +5,7 @@ import {
   type ChatId,
   type ClientMessage,
   DEFAULT_SETTINGS,
+  type ErrorCode,
   PARTY,
   type Phase,
   type Player,
@@ -38,7 +39,7 @@ export type Chat = {
 export type TimedQuestion = QuestionMessage & { endsAt: number };
 
 // Why the room couldn't be joined, before its first state.
-export type JoinFailure = { kind: "full" } | { kind: "error"; message: string };
+export type JoinFailure = { kind: "full" } | { kind: "error"; code: ErrorCode };
 
 type Callbacks = {
   // The room's first state has arrived.
@@ -62,7 +63,7 @@ export type RoomState = {
   messages: Record<string, ChatBubble>;
   // This player's choice for the current question, or null.
   choice: number | null;
-  error: string | null;
+  error: ErrorCode | null;
   // A newer connection took this seat, so this page stopped.
   replaced: boolean;
   // The room had no seat for this player, so this page stopped.
@@ -94,7 +95,7 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
   const [reveal, setReveal] = useState<RevealMessage | null>(null);
   const [results, setResults] = useState<ResultsMessage | null>(null);
   const [answered, setAnswered] = useState<{ index: number; choice: number } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorCode | null>(null);
   const [connected, setConnected] = useState(false);
   const [messages, setMessages] = useState<Record<string, ChatBubble>>({});
   const chatKey = useRef(0);
@@ -160,8 +161,8 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
           break;
         }
         case "error":
-          if (readyNow.current) setError(msg.message);
-          else onFail({ kind: "error", message: msg.message });
+          if (readyNow.current) setError(msg.code);
+          else onFail({ kind: "error", code: msg.code });
           break;
       }
     },

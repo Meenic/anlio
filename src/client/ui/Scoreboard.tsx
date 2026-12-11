@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { Player, PlayerScore } from "../../shared/protocol";
 import type { ChatBubble as Bubble, Chat } from "../useRoom";
 import { chatEmoji, chatPhrase } from "../chat";
+import { useLang } from "../i18n/lang";
 import { ChatBubble } from "./ChatBubble";
 import { ChatPicker } from "./ChatPicker";
 import { ChatIcon } from "./icons";
@@ -22,6 +23,7 @@ type Props = {
 export function Scoreboard({ scores, players, selfId, points, messages, chat }: Props) {
   const [picking, setPicking] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const { t } = useLang();
   const present = new Set(players.filter((p) => !p.away).map((p) => p.id));
   return (
     <ol className="grid grid-cols-1 gap-1">
@@ -37,13 +39,13 @@ export function Scoreboard({ scores, players, selfId, points, messages, chat }: 
             </span>
             <span className="min-w-0 flex-1 truncate font-medium">
               {p.name}
-              {self && <span className="text-muted"> (you)</span>}
-              {!present.has(p.id) && <span className="text-muted"> (away)</span>}
+              {self && <span className="text-muted"> ({t.players.you})</span>}
+              {!present.has(p.id) && <span className="text-muted"> ({t.players.away})</span>}
             </span>
             {self && chat && (
               <span className="text-muted">
                 <ChatIcon size="size-5" />
-                <span className="sr-only">, chat</span>
+                <span className="sr-only">{t.chat.opens}</span>
               </span>
             )}
             {gained > 0 && (
@@ -77,7 +79,7 @@ export function Scoreboard({ scores, players, selfId, points, messages, chat }: 
             )}
             {/* No avatar here, so emojis get a bubble too. */}
             <ChatBubble
-              message={chatPhrase(message) ?? chatEmoji(message)}
+              message={chatPhrase(message, t) ?? chatEmoji(message)}
               place="inset-y-0 left-12 items-center"
               tail="left"
             />

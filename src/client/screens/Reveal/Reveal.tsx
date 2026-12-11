@@ -1,4 +1,5 @@
 import type { Player, RevealMessage } from "../../../shared/protocol";
+import { questionText, useLang } from "../../i18n/lang";
 import { revealResult } from "../../result";
 import { AnswerTile } from "../../ui/AnswerTile";
 import { CheckIcon, ClockIcon, CrossIcon } from "../../ui/icons";
@@ -17,21 +18,19 @@ export function Reveal({ question, reveal, players, selfId, watching }: Props) {
   const choice = reveal.answersByPlayer[selfId];
   const points = reveal.pointsByPlayer[selfId] ?? 0;
   const result = revealResult(reveal, selfId);
+  const { lang, t } = useLang();
+  const { text, options } = questionText(question, lang);
 
-  let banner = { look: "bg-night", icon: <ClockIcon />, text: "Time's up. +0" };
+  let banner = { look: "bg-night", icon: <ClockIcon />, text: t.reveal.timeUp };
   if (result === "right") {
-    banner = { look: "bg-mint-edge", icon: <CheckIcon />, text: `Correct! +${points}` };
+    banner = { look: "bg-mint-edge", icon: <CheckIcon />, text: t.reveal.correct(points) };
   } else if (result === "wrong") {
-    banner = {
-      look: "bg-danger",
-      icon: <CrossIcon />,
-      text: `You picked ${question.options[choice!]}. +0`,
-    };
+    banner = { look: "bg-danger", icon: <CrossIcon />, text: t.reveal.wrong(options[choice!]) };
   }
 
   return (
     <>
-      <p className="font-semibold text-muted">{question.text}</p>
+      <p className="font-semibold text-muted">{text}</p>
 
       {!watching && (
         <div
@@ -43,7 +42,7 @@ export function Reveal({ question, reveal, players, selfId, watching }: Props) {
       )}
 
       <div className="mt-3 grid gap-2">
-        {question.options.map((option, i) => {
+        {options.map((option, i) => {
           if (i === reveal.correct) {
             return (
               <AnswerTile key={i} index={i} mark="right" compact>
@@ -61,7 +60,7 @@ export function Reveal({ question, reveal, players, selfId, watching }: Props) {
 
       {/* In the sidebar from md. */}
       <div className="md:hidden">
-        <h2 className="mt-6 mb-2 text-lg font-bold">Scores</h2>
+        <h2 className="mt-6 mb-2 text-lg font-bold">{t.reveal.scores}</h2>
         <Scoreboard
           scores={reveal.scores}
           players={players}

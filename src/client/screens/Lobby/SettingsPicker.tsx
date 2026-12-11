@@ -6,16 +6,18 @@ import {
   type Settings,
   TIME_LIMITS_MS,
 } from "../../../shared/protocol";
+import { useLang } from "../../i18n/lang";
 import { ChevronDownIcon } from "../../ui/icons";
 
 type Props = { settings: Settings; onChange: (settings: Settings) => void };
 
 // The host's choices for the next game.
 export function SettingsPicker({ settings, onChange }: Props) {
+  const { t } = useLang();
   return (
     <div className="grid grid-cols-2 gap-3">
       <Select
-        label="Questions"
+        label={t.settings.questions}
         value={String(settings.count)}
         onChange={(e) => onChange({ ...settings, count: Number(e.target.value) })}
       >
@@ -26,7 +28,7 @@ export function SettingsPicker({ settings, onChange }: Props) {
         ))}
       </Select>
       <Select
-        label="Seconds each"
+        label={t.settings.seconds}
         value={String(settings.timeLimit)}
         onChange={(e) => onChange({ ...settings, timeLimit: Number(e.target.value) })}
       >
@@ -38,13 +40,13 @@ export function SettingsPicker({ settings, onChange }: Props) {
       </Select>
       <div className="col-span-2 grid">
         <Select
-          label="Category"
+          label={t.settings.category}
           value={settings.category}
           onChange={(e) => onChange({ ...settings, category: e.target.value as CategoryId })}
         >
-          {CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.label}
+          {CATEGORIES.map((id) => (
+            <option key={id} value={id}>
+              {t.categories[id]}
             </option>
           ))}
         </Select>
@@ -56,10 +58,10 @@ export function SettingsPicker({ settings, onChange }: Props) {
 // What everyone but the host sees: "10 questions · 15 s each · Any category".
 export function SettingsSummary({ settings }: { settings: Settings }) {
   const { count, timeLimit, category } = settings;
-  const categoryLabel = CATEGORIES.find((c) => c.id === category)?.label ?? category;
+  const { t } = useLang();
   return (
     <p className="font-semibold">
-      {count} questions · {timeLimit / 1000} s each · {categoryLabel}
+      {t.settings.summary(count, timeLimit / 1000, t.categories[category])}
     </p>
   );
 }

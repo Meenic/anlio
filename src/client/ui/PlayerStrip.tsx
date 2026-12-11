@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { Player } from "../../shared/protocol";
 import type { ChatBubble as Bubble, Chat } from "../useRoom";
 import { chatEmoji, chatPhrase } from "../chat";
+import { useLang } from "../i18n/lang";
 import { Avatar } from "./Avatar";
 import { ChatBubble } from "./ChatBubble";
 import { ChatPicker } from "./ChatPicker";
@@ -18,9 +19,10 @@ type Props = {
 export function PlayerStrip({ players, selfId, messages, chat }: Props) {
   const [picking, setPicking] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const { t } = useLang();
   return (
     <div className="relative">
-      <ul aria-label="Players" className="flex flex-wrap justify-center gap-2">
+      <ul aria-label={t.players.label} className="flex flex-wrap justify-center gap-2">
         {players
           .filter((p) => !p.watching)
           .map((p) => {
@@ -40,9 +42,9 @@ export function PlayerStrip({ players, selfId, messages, chat }: Props) {
             const label = (
               <span className="sr-only">
                 {p.name}
-                {self && " (you)"}
-                {p.away && ", away"}
-                {p.answered && ", answered"}
+                {self && ` (${t.players.you})`}
+                {p.away && `, ${t.players.away}`}
+                {p.answered && `, ${t.players.answered}`}
               </span>
             );
             return (
@@ -58,7 +60,7 @@ export function PlayerStrip({ players, selfId, messages, chat }: Props) {
                   >
                     {avatar}
                     {label}
-                    <span className="sr-only">, chat</span>
+                    <span className="sr-only">{t.chat.opens}</span>
                   </button>
                 ) : (
                   <>
@@ -67,7 +69,7 @@ export function PlayerStrip({ players, selfId, messages, chat }: Props) {
                   </>
                 )}
                 <ChatBubble
-                  message={chatPhrase(messages[p.id])}
+                  message={chatPhrase(messages[p.id], t)}
                   place="top-full left-1/2 mt-2 -translate-x-1/2"
                   tail="top"
                 />

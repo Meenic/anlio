@@ -144,6 +144,23 @@ describe("pickQuestions", () => {
     }
   });
 
+  it("shuffles a Turkish version in the same order, and leaves it out when missing", () => {
+    const bilingual: BankQuestion = {
+      id: "x",
+      level: "normal",
+      en: { question: "q", correct: "right", wrong: ["b", "c", "d"] },
+      tr: { question: "soru", correct: "doğru", wrong: ["b2", "c2", "d2"] },
+    };
+    const inTurkish: Record<string, string> = { right: "doğru", b: "b2", c: "c2", d: "d2" };
+    for (let i = 0; i < 10; i++) {
+      const [q] = pickQuestions([bilingual], 1, []).questions;
+      expect(q.tr?.text).toBe("soru");
+      expect(q.tr?.options).toEqual(q.options.map((o) => inTurkish[o]));
+      expect(q.tr?.options[q.correct]).toBe("doğru");
+    }
+    expect(pickQuestions(source, 5, []).questions.some((q) => "tr" in q)).toBe(false);
+  });
+
   it("takes 1 hard question in 5 and marks them", () => {
     const { questions } = pickQuestions(source, 10, []);
     expect(questions).toHaveLength(10);

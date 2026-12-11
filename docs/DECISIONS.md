@@ -452,6 +452,8 @@ Friends asked for a chat in the first test. Players pick from a fixed list inste
 - Nothing is stored. Cloudflare doesn't charge for messages a Durable Object sends, and counts incoming ones as requests at 20 to 1 ([Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)). The limit keeps one player from flooding everyone's screen; it doesn't lower the bill, since a dropped message still arrived.
 - The time of each seat's last message lives in memory. Hibernation resets in-memory state, after "a short period" with no events ([Cloudflare docs](https://developers.cloudflare.com/durable-objects/best-practices/websockets/)), which the docs don't put a number on. By that reasoning, not tested: a room only sleeps after a quiet spell with no message from anyone, so a seat's limit is lost only once that seat has been quiet that long. If the spell is ever under 2 seconds, a player could send one message early after a sleep.
 
+2026-12-11: The phrases' words moved to the client's language files, in English and Turkish, and [protocol.ts](../src/shared/protocol.ts) keeps only the ids ([D48](#d48-each-player-sees-their-own-language)).
+
 ## D44. Our own questions replace Open Trivia DB
 
 2026-12-10
@@ -485,6 +487,8 @@ Even on Easy ([D42](#d42-easy-on-any-category-plays-only-broad-categories)), fri
 2026-12-11: A fifth category, Geography, with 45 questions written the same way. The geography questions already in General knowledge stay there.
 
 2026-12-11: A sixth category, History, written the same way: mostly world history, with a few Ottoman and Turkish questions. The history questions already in General knowledge stay there.
+
+2026-12-11: The game reads a question's `tr` when it has one ([D48](#d48-each-player-sees-their-own-language)).
 
 ## D45. Hard questions count double, and Easy or Mixed goes
 
@@ -530,3 +534,20 @@ Each game screen drew its own `Card`, so every phase change rebuilt the card, th
 - On phones the lobby's player list is part of the card, so a picker opened there still closes when the game starts and the strip takes over.
 - The chat picker no longer lays a layer over the page. A press outside it, except on the button that opened it, closes it and still reaches what was pressed, so a tap on an answer answers. Kept open from a reveal, the old layer would have eaten the first tap of the next question, and it already did within a question. MDN describes non-modal popovers the same way: the rest of the page stays usable ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)). A pick or Escape puts focus back on the opener; a press elsewhere leaves focus where it lands. The `popover` attribute itself was left out: it shows in the top layer, so keeping it beside the row would need anchor positioning.
 - Player rows fade in when someone joins, in every phase. The lobby-only rule was there because the game screens rebuilt the list. Score pops still follow the points scored.
+
+## D48. Each player sees their own language
+
+2026-12-11
+
+The owner asked for Turkish. Friends who play together can prefer different languages, so each player picks their own, as the roadmap's Later item said, and a room mixes them.
+
+- Every `question` carries the English and, when the question has one, a `tr` copy: `{text, options}` with the options in the same shuffled order. The client shows its own. The correct index still comes only in the reveal, and it holds for both, since the order is the same. A per-player send was the other option: the server would need each player's language and one send per socket. Sending both costs a few hundred bytes per question, and switching mid-question needs no round trip.
+- `tr` is optional. `text` and `options` stay English, so a tab loaded before this change reads them as before, a game saved mid-question before the deploy plays on in English, and a question without a translation shows in English to Turkish players.
+- The server sends no words. `error` carries a code, such as `nicknameRequired`, and the client has the words, as the chat already sent ids ([D43](#d43-a-chat-with-only-preset-phrases-and-emojis)). Category labels and chat phrases moved from [protocol.ts](../src/shared/protocol.ts) to the client. A tab loaded before the deploy shows an empty error until it reloads.
+- No i18n library. The words live in two typed files, [en.ts](../src/client/i18n/en.ts) and [tr.ts](../src/client/i18n/tr.ts); TypeScript makes `tr` have every key `en` has, and words that take a value, like `Question 3 of 10`, are functions. `useLang()` gives a component the words and the language. Turkish needs almost no plural handling: a noun stays singular after a number ("10 soru"), and `Intl.PluralRules` gives Turkish the same `one` and `other` as English. A library starts to pay off with more languages or translators on a platform.
+- Sentences with a player's name put the name first ("Ana oyunu başlatacak", "Ana will start the game"), so no suffix has to follow the name's vowels.
+- The language: the one picked in this browser, from localStorage, else the first of the browser's languages that Anlio has, else English. `<html lang>` follows it.
+- The switch is a globe button on Home, beside the mute button, naming the other language in its own words: "Türkçe" or "English". Rooms don't have it. bloob.io puts an "EN ▾" select at the top left of its welcome card ([bloob.io](https://bloob.io/)), and Gartic Phone a "🌐 EN" button at the top left of its home panel ([Gartic Phone](https://garticphone.com/)), both seen on their home screens. W3C advises plain links over a dropdown for a handful of languages, near the top, and each language named in itself ([W3C](https://www.w3.org/International/questions/qa-navigation-select)). Every screen was the other option, but room titles like "Question 10 of 20" would lose about 100 px at 375 px.
+- Fredoka keeps ğ, Ğ, ş, Ş and İ in its `latin-ext` file, which loads only when such a letter shows, so the page preloads it too: 4.5 KiB. ı and the other Turkish letters are in the `latin` file.
+- An avatar's initial is uppercased in the reader's language, so "ilker" shows İ in Turkish and I in English. The name's own language is unknown.
+- The questions are translated separately, by the owner ([Roadmap](ROADMAP.md#milestone-8-turkish)). The bank test checks each `tr` like `en`: 3 different wrong answers and the same length limits.

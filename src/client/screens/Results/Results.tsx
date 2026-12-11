@@ -1,5 +1,6 @@
 import type { Player, ResultsMessage } from "../../../shared/protocol";
 import type { Chat, ChatBubble } from "../../useRoom";
+import { useLang } from "../../i18n/lang";
 import { Button } from "../../ui/Button";
 import { Scoreboard } from "../../ui/Scoreboard";
 
@@ -14,6 +15,7 @@ type Props = {
 
 export function Results({ results, players, selfId, messages, chat, onPlayAgain }: Props) {
   const host = players.find((p) => p.isHost);
+  const { t } = useLang();
   return (
     <>
       <Scoreboard
@@ -25,11 +27,11 @@ export function Results({ results, players, selfId, messages, chat, onPlayAgain 
       />
       <div className="mt-6 grid">
         {host?.id === selfId ? (
-          <Button onClick={onPlayAgain}>Play again</Button>
+          <Button onClick={onPlayAgain}>{t.results.playAgain}</Button>
         ) : (
           host && (
             <p className="text-center font-semibold text-muted">
-              Waiting for {host.name} to play again
+              {t.results.waitingToPlayAgain(host.name)}
             </p>
           )
         )}

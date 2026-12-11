@@ -78,6 +78,13 @@ Only a real deploy can show these. Each gets its answer in the docs, or a fix as
 - [x] A History category. 2026-12-11: asked for by the owner. Write 45 questions with 10 hard ones in `data/questions/history.json`, the same way as Geography, then add it to `CATEGORIES` and `BANK` in one commit. Mostly world history across eras, with a few Ottoman and Turkish questions, and surprising facts and names over dates to memorise. The history questions already in General knowledge stay there, and the new ones don't repeat them. 2026-12-11: done, 45 questions with 10 hard ones, and the lobby offers History.
 - [x] A Tech & internet category. 2026-12-11: asked for by the owner. Write 45 questions with 10 hard ones in `data/questions/tech.json`, the same way as History, then add it to `CATEGORIES` and `BANK` in one commit. Everyday tech, internet culture, and inventions with the people behind them, plus a few light "how it works" questions. No programming or jargon, and no video games, which have their own category. The tech questions already in General knowledge stay there, and the new ones don't repeat them. 2026-12-11: done, 45 questions with 10 hard ones, and the lobby offers Tech & internet.
 
+## Milestone 8: Turkish
+
+2026-12-11: asked for by the owner. Each player sees the game in their own language, English or Turkish, in the same room ([D48](DECISIONS.md#d48-each-player-sees-their-own-language)).
+
+- [x] The interface in Turkish. Its words live in `src/client/i18n/en.ts` and `tr.ts`, and the server sends ids and error codes instead of English. A browser set to Turkish gets Turkish, and a button beside the mute button on Home switches it, remembered per browser. `question` gains an optional `tr` with the options in the same order, from a question's `tr` key, so a question without one shows in English. The Turkish wording is a draft for the owner to check. 2026-12-11: done.
+- [ ] Turkish questions. The owner translates each category's file, adding `tr` beside `en` as [data/README.md](../data/README.md#turkish) says, and `pnpm test` checks it. A question that only works in English keeps no `tr`.
+
 ## Owner decisions
 
 - [ ] Choose a licence for the code. The repository is public, and without a licence the code is all rights reserved. 2026-12-10: once our own questions replace Open Trivia DB's ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)), CC BY-SA 4.0 and its credit go too, so the licence covers the question files as well.
@@ -88,6 +95,5 @@ Sounds, then animations.
 
 ## Later
 
-- 2026-12-10: Turkish, for the questions and the interface, with each player seeing their own language. On hold for now. Questions keep their text under an `en` key, so a `tr` one can sit beside it later ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)).
 - 2026-12-08: Switch to pull requests with required CI once someone else contributes or deploys run from `main`. Until then, commits go straight to `main` ([D14](DECISIONS.md#d14-commit-straight-to-main)).
 - 2026-12-08: Tests that run the Room Durable Object, once a bug gets past the unit tests ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).

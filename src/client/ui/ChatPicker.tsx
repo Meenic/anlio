@@ -1,5 +1,6 @@
 import { type RefObject, useEffect, useRef } from "react";
 import { CHAT_EMOJIS, CHAT_PHRASES, type ChatId } from "../../shared/protocol";
+import { useLang } from "../i18n/lang";
 import type { Chat } from "../useRoom";
 
 type Props = {
@@ -16,6 +17,7 @@ type Props = {
 // and still reaches what was pressed.
 export function ChatPicker({ chat, opener, onClose, place }: Props) {
   const panel = useRef<HTMLDivElement>(null);
+  const { t } = useLang();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -46,13 +48,13 @@ export function ChatPicker({ chat, opener, onClose, place }: Props) {
     <div ref={panel} className={`${place} absolute z-30`}>
       <div
         role="dialog"
-        aria-label="Chat"
+        aria-label={t.chat.label}
         className="w-64 rounded-3xl bg-white p-3 text-ink shadow-lg shadow-shadow motion-safe:animate-pop"
       >
         <div className="grid grid-cols-2 gap-1.5">
-          {CHAT_PHRASES.map((c) => (
-            <Option key={c.id} disabled={chat.resting} onClick={() => pick(c.id)}>
-              {c.text}
+          {CHAT_PHRASES.map((id) => (
+            <Option key={id} disabled={chat.resting} onClick={() => pick(id)}>
+              {t.chat.phrases[id]}
             </Option>
           ))}
         </div>

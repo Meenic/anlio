@@ -51,7 +51,7 @@ export class Room extends Server {
   async onMessage(connection: Connection<PlayerState>, message: WSMessage) {
     const msg = parseClientMessage(message);
     if (!msg) {
-      send(connection, { type: "error", message: "Invalid message" });
+      send(connection, { type: "error", code: "invalidMessage" });
       return;
     }
 
@@ -59,7 +59,7 @@ export class Room extends Server {
       case "join": {
         const name = cleanName(msg.name);
         if (!name) {
-          send(connection, { type: "error", message: "Pick a nickname" });
+          send(connection, { type: "error", code: "nicknameRequired" });
           return;
         }
         await this.join(connection, { token: msg.token, resume: msg.resume, name });
@@ -67,7 +67,7 @@ export class Room extends Server {
       }
       case "settings": {
         if (!this.isHost(connection)) {
-          send(connection, { type: "error", message: "Only the host can change the settings" });
+          send(connection, { type: "error", code: "hostOnlySettings" });
           return;
         }
         const { count, timeLimit, category } = msg;
@@ -76,7 +76,7 @@ export class Room extends Server {
       }
       case "start": {
         if (!this.isHost(connection)) {
-          send(connection, { type: "error", message: "Only the host can start the game" });
+          send(connection, { type: "error", code: "hostOnlyStart" });
           return;
         }
         if (!this.game) await this.startGame();
@@ -90,7 +90,7 @@ export class Room extends Server {
       }
       case "playAgain": {
         if (!this.isHost(connection)) {
-          send(connection, { type: "error", message: "Only the host can start a new game" });
+          send(connection, { type: "error", code: "hostOnlyPlayAgain" });
           return;
         }
         if (this.game?.phase === "results") {
@@ -354,13 +354,14 @@ function phaseMessage(game: Game): ServerMessage {
 
 // No correct index until the reveal.
 function questionMessage(game: Game): QuestionMessage {
-  const { text, options, hard = false } = game.questions[game.index];
+  const { text, options, tr, hard = false } = game.questions[game.index];
   const timeLeft = Math.max(game.deadline - Date.now(), 0);
   return {
     type: "question",
     index: game.index,
     text,
     options,
+    ...(tr && { tr }),
     hard,
     total: game.questions.length,
     timeLimit: game.timeLimit,

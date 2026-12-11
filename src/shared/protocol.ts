@@ -10,30 +10,32 @@ export const OPTION_COUNT = 4;
 export const QUESTION_COUNTS = [5, 10, 15, 20];
 export const TIME_LIMITS_MS = [10_000, 15_000, 20_000, 30_000];
 // "any" plays every category; each other id is a file in data/questions/.
+// The client's language files hold the labels.
 export const CATEGORIES = [
-  { id: "any", label: "Any category" },
-  { id: "general", label: "General knowledge" },
-  { id: "games", label: "Video games" },
-  { id: "screen", label: "Film & TV" },
-  { id: "football", label: "Football" },
-  { id: "geography", label: "Geography" },
-  { id: "history", label: "History" },
-  { id: "tech", label: "Tech & internet" },
+  "any",
+  "general",
+  "games",
+  "screen",
+  "football",
+  "geography",
+  "history",
+  "tech",
 ] as const;
 // The only chat messages: players send an id, never text.
+// The client's language files hold the phrases.
 export const CHAT_PHRASES = [
-  { id: "hi", text: "Hi!" },
-  { id: "ready", text: "Ready!" },
-  { id: "luck", text: "Good luck!" },
-  { id: "nice", text: "Nice one!" },
-  { id: "close", text: "So close!" },
-  { id: "gg", text: "GG" },
-  { id: "easy", text: "Too easy" },
-  { id: "guess", text: "Lucky guess" },
-  { id: "rigged", text: "Rigged!" },
-  { id: "brain", text: "Big brain" },
-  { id: "skill", text: "Skill issue" },
-  { id: "hurry", text: "Hurry up!" },
+  "hi",
+  "ready",
+  "luck",
+  "nice",
+  "close",
+  "gg",
+  "easy",
+  "guess",
+  "rigged",
+  "brain",
+  "skill",
+  "hurry",
 ] as const;
 export const CHAT_EMOJIS = [
   { id: "thumbs", text: "👍" },
@@ -47,7 +49,7 @@ export const CHAT_EMOJIS = [
   { id: "devil", text: "😈" },
   { id: "heart", text: "❤️" },
 ] as const;
-export const CHAT = [...CHAT_PHRASES, ...CHAT_EMOJIS];
+export const CHAT_IDS: readonly ChatId[] = [...CHAT_PHRASES, ...CHAT_EMOJIS.map((e) => e.id)];
 // One chat message per seat in this many ms; faster ones are dropped.
 export const CHAT_GAP_MS = 2_000;
 // A tab's secret token: 16 random bytes as hex.
@@ -62,9 +64,22 @@ export const PARTY = "room";
 
 export type Phase = "lobby" | "question" | "reveal" | "results";
 
-export type CategoryId = (typeof CATEGORIES)[number]["id"];
+export type CategoryId = (typeof CATEGORIES)[number];
 
-export type ChatId = (typeof CHAT)[number]["id"];
+export type ChatPhraseId = (typeof CHAT_PHRASES)[number];
+
+export type ChatId = ChatPhraseId | (typeof CHAT_EMOJIS)[number]["id"];
+
+// Why the server refused a message; the client has the words.
+export type ErrorCode =
+  | "invalidMessage"
+  | "nicknameRequired"
+  | "hostOnlySettings"
+  | "hostOnlyStart"
+  | "hostOnlyPlayAgain";
+
+// A question's words in one language, options in the order they are shown.
+export type QuestionText = { text: string; options: string[] };
 
 // The next game's settings. `timeLimit` is in ms.
 export type Settings = {
@@ -111,11 +126,12 @@ export type ClientMessage =
   | { type: "playAgain" }
   | { type: "chat"; id: ChatId };
 
-export type QuestionMessage = {
+// `text` and `options` are English. `tr` has the same options in the same order,
+// when the question has a Turkish version.
+export type QuestionMessage = QuestionText & {
   type: "question";
   index: number;
-  text: string;
-  options: string[];
+  tr?: QuestionText;
   // Scores double.
   hard: boolean;
   // Questions in this game.
@@ -147,4 +163,4 @@ export type ServerMessage =
   | ResultsMessage
   // `from`: the sender's public id.
   | { type: "chat"; from: string; id: ChatId }
-  | { type: "error"; message: string };
+  | { type: "error"; code: ErrorCode };

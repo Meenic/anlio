@@ -1,4 +1,5 @@
-import type { Player, Settings } from "../../../shared/protocol";
+import type { ErrorCode, Player, Settings } from "../../../shared/protocol";
+import { useLang } from "../../i18n/lang";
 import type { Chat, ChatBubble } from "../../useRoom";
 import { Button } from "../../ui/Button";
 import { PlayerList } from "../../ui/PlayerList";
@@ -10,7 +11,7 @@ type Props = {
   connected: boolean;
   players: Player[];
   settings: Settings;
-  error: string | null;
+  error: ErrorCode | null;
   selfId: string;
   messages: Record<string, ChatBubble>;
   chat: Chat | undefined;
@@ -33,10 +34,11 @@ export function Lobby({
   const shareLink = `${window.location.origin}/${room}`;
   const host = players.find((p) => p.isHost);
   const isHost = host?.id === selfId;
+  const { t } = useLang();
 
   return (
     <>
-      <p className="text-sm font-semibold text-muted">Share this link</p>
+      <p className="text-sm font-semibold text-muted">{t.lobby.shareLink}</p>
       <a
         href={shareLink}
         className="mt-1.5 block rounded-2xl bg-mist px-4 py-3 font-medium wrap-anywhere underline"
@@ -44,8 +46,8 @@ export function Lobby({
         {shareLink}
       </a>
       <CopyButton link={shareLink} />
-      {!connected && <p className="mt-3 text-muted">Connecting…</p>}
-      {error && <p className="mt-3 text-danger">{error}</p>}
+      {!connected && <p className="mt-3 text-muted">{t.lobby.connecting}</p>}
+      {error && <p className="mt-3 text-danger">{t.errors[error]}</p>}
 
       {/* In the sidebar from md. */}
       <div className="mt-6 md:hidden">
@@ -60,10 +62,12 @@ export function Lobby({
       </div>
       <div className="mt-6 grid">
         {isHost ? (
-          <Button onClick={onStart}>Start game</Button>
+          <Button onClick={onStart}>{t.lobby.start}</Button>
         ) : (
           host && (
-            <p className="text-center font-semibold text-muted">Waiting for {host.name} to start</p>
+            <p className="text-center font-semibold text-muted">
+              {t.lobby.waitingToStart(host.name)}
+            </p>
           )
         )}
       </div>

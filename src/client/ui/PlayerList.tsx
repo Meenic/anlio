@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import type { Player } from "../../shared/protocol";
 import type { ChatBubble as Bubble, Chat } from "../useRoom";
 import { chatEmoji, chatPhrase } from "../chat";
+import { useLang } from "../i18n/lang";
 import { Avatar } from "./Avatar";
 import { ChatBubble } from "./ChatBubble";
 import { ChatPicker } from "./ChatPicker";
@@ -22,18 +23,21 @@ type Props = {
 export function PlayerList({ players, selfId, scores, points, messages, chat }: Props) {
   const [picking, setPicking] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  const { t } = useLang();
   const sorted = [...players].sort(
     (a, b) => Number(a.watching) - Number(b.watching) || b.score - a.score,
   );
   return (
     <>
-      <h2 className="mb-3 text-lg font-bold">Players ({players.length})</h2>
+      <h2 className="mb-3 text-lg font-bold">{t.players.heading(players.length)}</h2>
       <ul className="grid grid-cols-1 gap-1">
         {sorted.map((p) => {
           const self = p.id === selfId;
-          const status = [self && "you", p.away && "away", p.watching && "watching"].filter(
-            Boolean,
-          );
+          const status = [
+            self && t.players.you,
+            p.away && t.players.away,
+            p.watching && t.players.watching,
+          ].filter(Boolean);
           const gained = points?.[p.id] ?? 0;
           const message = messages?.[p.id];
           const row = (
@@ -49,7 +53,7 @@ export function PlayerList({ players, selfId, scores, points, messages, chat }: 
                   <span className="truncate font-medium">{p.name}</span>
                   {p.isHost && (
                     <span className="shrink-0 rounded-full bg-sun px-2 text-xs font-bold">
-                      host
+                      {t.players.host}
                     </span>
                   )}
                 </span>
@@ -60,7 +64,7 @@ export function PlayerList({ players, selfId, scores, points, messages, chat }: 
               {scores && p.answered && (
                 <span className="flex text-mint-edge motion-safe:animate-grow">
                   <CheckIcon />
-                  <span className="sr-only">answered</span>
+                  <span className="sr-only">{t.players.answered}</span>
                 </span>
               )}
               {scores && gained > 0 && (
@@ -93,13 +97,13 @@ export function PlayerList({ players, selfId, scores, points, messages, chat }: 
                   className={`${look} cursor-pointer tap-highlight-none`}
                 >
                   {row}
-                  <span className="sr-only">, chat</span>
+                  <span className="sr-only">{t.chat.opens}</span>
                 </button>
               ) : (
                 <div className={look}>{row}</div>
               )}
               <ChatBubble
-                message={chatPhrase(message)}
+                message={chatPhrase(message, t)}
                 place="inset-y-0 left-15 items-center"
                 tail="left"
               />

@@ -12,8 +12,12 @@ export type BankQuestion = {
   id: string;
   // "normal" or "hard".
   level: string;
-  en: { question: string; correct: string; wrong: string[] };
+  en: BankText;
+  // Missing until the question is translated; Turkish players then see the English.
+  tr?: BankText;
 };
+
+export type BankText = { question: string; correct: string; wrong: string[] };
 
 export const BANK: Record<Exclude<CategoryId, "any">, readonly BankQuestion[]> = {
   general,

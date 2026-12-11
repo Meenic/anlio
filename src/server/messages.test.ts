@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHAT, DEFAULT_SETTINGS, NAME_MAX_LENGTH } from "../shared/protocol";
+import { CHAT_IDS, DEFAULT_SETTINGS, NAME_MAX_LENGTH } from "../shared/protocol";
 import { cleanName, loadSettings, MAX_MESSAGE_LENGTH, parseClientMessage } from "./messages";
 
 const parse = (value: unknown) => parseClientMessage(JSON.stringify(value));
@@ -121,7 +121,7 @@ describe("parseClientMessage", () => {
   });
 
   it("accepts every chat id in the list, and only its id", () => {
-    for (const { id } of CHAT) {
+    for (const id of CHAT_IDS) {
       expect(parse({ type: "chat", id })).toEqual({ type: "chat", id });
     }
     expect(parse({ type: "chat", id: "gg", text: "<b>free text</b>" })).toEqual({
@@ -138,10 +138,9 @@ describe("parseClientMessage", () => {
   });
 });
 
-describe("CHAT", () => {
-  it("has unique ids and short texts", () => {
-    expect(new Set(CHAT.map((c) => c.id)).size).toBe(CHAT.length);
-    for (const { text } of CHAT) expect(text.length).toBeLessThanOrEqual(12);
+describe("CHAT_IDS", () => {
+  it("has unique ids", () => {
+    expect(new Set(CHAT_IDS).size).toBe(CHAT_IDS.length);
   });
 });
 
