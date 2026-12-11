@@ -1,4 +1,4 @@
-import { type SubmitEvent, useState } from "react";
+import { type SubmitEvent, useEffect, useRef, useState } from "react";
 import { MAX_PLAYERS, NAME_MAX_LENGTH, ROOM_CODE_PATTERN } from "../../../shared/protocol";
 import { savedName } from "../../storage";
 import type { JoinFailure } from "../../useRoom";
@@ -18,6 +18,8 @@ export type EnterAction = "create" | "join";
 
 type Props = {
   room: string | null; // set when the player opened a share link
+  // This tab's nickname, if it has one.
+  name: string | null;
   // The button waiting for the room's first state.
   pending: EnterAction | null;
   failure: { room: string; reason: JoinFailure } | null;
@@ -25,9 +27,19 @@ type Props = {
   onCancel: () => void;
 };
 
-export function Home({ room, pending, failure, onEnter, onCancel }: Props) {
-  const [name, setName] = useState(savedName);
+export function Home({ room, name: tabName, pending, failure, onEnter, onCancel }: Props) {
+  const [name, setName] = useState(() => tabName ?? savedName());
   const [code, setCode] = useState(room ?? "");
+  const createButton = useRef<HTMLButtonElement>(null);
+  const joinButton = useRef<HTMLButtonElement>(null);
+  const lastPending = useRef(pending);
+
+  // A failed or cancelled wait gives focus back to the button that started it.
+  useEffect(() => {
+    const was = lastPending.current;
+    lastPending.current = pending;
+    if (was && !pending) (was === "create" ? createButton : joinButton).current?.focus();
+  }, [pending]);
 
   const nickname = name.trim();
   const joinCode = code.trim().toUpperCase();
@@ -53,6 +65,7 @@ export function Home({ room, pending, failure, onEnter, onCancel }: Props) {
           {!room && (
             <>
               <Button
+                ref={createButton}
                 disabled={!nickname}
                 busy={pending === "create"}
                 onClick={() => onEnter(newRoomCode(), nickname, "create")}
@@ -72,6 +85,7 @@ export function Home({ room, pending, failure, onEnter, onCancel }: Props) {
             autoCapitalize="characters"
           />
           <Button
+            ref={joinButton}
             type="submit"
             variant={room ? "primary" : "secondary"}
             disabled={!nickname || !ROOM_CODE_PATTERN.test(joinCode)}

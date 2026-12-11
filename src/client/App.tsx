@@ -81,6 +81,7 @@ export function App() {
         ) : (
           <Home
             room={room}
+            name={name}
             pending={pending?.action ?? null}
             failure={failure}
             onEnter={enter}

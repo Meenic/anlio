@@ -46,6 +46,8 @@ Each player's nickname and join time are stored on their connection (`connection
 
 localStorage keeps the last nickname to prefill the form in new tabs. sessionStorage keeps the nickname of the current tab, so a reload rejoins the room as the same name. Two tabs in one browser can still play as different people.
 
+2026-12-11: The form prefills the tab's own nickname when it has one, and localStorage's otherwise ([D46](#d46-create-and-join-wait-on-home-until-the-room-answers)).
+
 ## D8. `wrangler dev` builds the client
 
 2026-12-08
@@ -511,3 +513,5 @@ This supersedes [D37](#d37-the-rooms-creator-sees-their-lobby-before-the-server-
 - The spinner turns only with `motion-safe:`, like the other animations ([D38](#d38-short-css-animations-when-something-appears)). With reduced motion it stands still, and after 10 seconds the words say what is happening. It loops once a second, Tailwind's `animate-spin`, which D38's 300 ms limit for animations that play once doesn't cover.
 - The cost: the creator now waits one round trip on Home instead of seeing an instant lobby. On localhost that took about 50 ms. It hasn't been measured on workers.dev.
 - The browser still makes the room code. If the code hits a room in use, the creator joins that room, as before; with D37 they first saw a lobby where they were the host. A code made by the server would fix it, at the cost of an HTTP round trip before the socket. With 24⁴ = 331,776 codes, it waits.
+
+2026-12-11: Two fixes. Home now fills in this tab's nickname when the tab has one, and the browser's last one otherwise, as [D7](#d7-nicknames-are-remembered-in-the-browser) meant for new tabs. Before, Cancel on the rejoin screen could fill in another tab's name and take this tab's seat back under it. And when a wait fails or is cancelled, keyboard focus goes back to the button that started it, since locking the form can drop it.
