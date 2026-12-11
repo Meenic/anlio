@@ -6,6 +6,11 @@
       "question": "What's the first video ever uploaded to YouTube called?",
       "correct": "Me at the zoo",
       "wrong": ["Charlie Bit My Finger", "Evolution of Dance", "Hello YouTube"]
+    },
+    "tr": {
+      "question": "YouTube'a yüklenen ilk videonun adı neydi?",
+      "correct": "Me at the zoo",
+      "wrong": ["Charlie Bit My Finger", "Evolution of Dance", "Hello YouTube"]
     }
   },
   {
@@ -13,6 +18,11 @@
     "level": "normal",
     "en": {
       "question": "Which company made the DynaTAC, the first handheld mobile phone you could buy?",
+      "correct": "Motorola",
+      "wrong": ["Nokia", "Ericsson", "Siemens"]
+    },
+    "tr": {
+      "question": "Satın alınabilen ilk cep telefonu DynaTAC'i hangi şirket yaptı?",
       "correct": "Motorola",
       "wrong": ["Nokia", "Ericsson", "Siemens"]
     }
@@ -24,6 +34,11 @@
       "question": "What did the first text message ever sent, in 1992, say?",
       "correct": "Merry Christmas",
       "wrong": ["Hello world", "Can you hear me?", "Testing 1 2 3"]
+    },
+    "tr": {
+      "question": "1992'de atılan ilk kısa mesajda ne yazıyordu?",
+      "correct": "Mutlu Noeller",
+      "wrong": ["Merhaba dünya", "Beni duyabiliyor musun?", "Deneme 1 2 3"]
     }
   },
   {
@@ -31,6 +46,11 @@
     "level": "normal",
     "en": {
       "question": "Who invented the World Wide Web?",
+      "correct": "Tim Berners-Lee",
+      "wrong": ["Bill Gates", "Steve Jobs", "Vint Cerf"]
+    },
+    "tr": {
+      "question": "World Wide Web'i kim icat etti?",
       "correct": "Tim Berners-Lee",
       "wrong": ["Bill Gates", "Steve Jobs", "Vint Cerf"]
     }
@@ -42,6 +62,11 @@
       "question": "How many characters could a post on Twitter have at first?",
       "correct": "140",
       "wrong": ["100", "160", "280"]
+    },
+    "tr": {
+      "question": "Twitter'da bir gönderi başta en fazla kaç karakter olabiliyordu?",
+      "correct": "140",
+      "wrong": ["100", "160", "280"]
     }
   },
   {
@@ -51,6 +76,11 @@
       "question": "Android versions used to be named after…",
       "correct": "Desserts and sweets",
       "wrong": ["Planets", "Robots", "Cities"]
+    },
+    "tr": {
+      "question": "Android sürümlerine eskiden ne tür adlar verilirdi?",
+      "correct": "Tatlı ve şekerleme adları",
+      "wrong": ["Gezegen adları", "Robot adları", "Şehir adları"]
     }
   },
   {
@@ -60,6 +90,11 @@
       "question": "What was the first thing ever sold on eBay?",
       "correct": "A broken laser pointer",
       "wrong": ["A Pez dispenser", "A Beanie Baby", "A used Game Boy"]
+    },
+    "tr": {
+      "question": "eBay'de satılan ilk ürün neydi?",
+      "correct": "Bozuk bir lazer işaretçi",
+      "wrong": ["Bir Pez şeker kutusu", "Bir Beanie Baby", "İkinci el bir Game Boy"]
     }
   },
   {
@@ -67,6 +102,11 @@
     "level": "normal",
     "en": {
       "question": "What was the Twitter bird's name?",
+      "correct": "Larry",
+      "wrong": ["Tweety", "Robin", "Jack"]
+    },
+    "tr": {
+      "question": "Twitter kuşunun adı neydi?",
       "correct": "Larry",
       "wrong": ["Tweety", "Robin", "Jack"]
     }
@@ -78,6 +118,11 @@
       "question": "Apple's very first logo showed which scientist?",
       "correct": "Isaac Newton",
       "wrong": ["Albert Einstein", "Galileo Galilei", "Charles Darwin"]
+    },
+    "tr": {
+      "question": "Apple'ın ilk logosunda hangi bilim insanı vardı?",
+      "correct": "Isaac Newton",
+      "wrong": ["Albert Einstein", "Galileo Galilei", "Charles Darwin"]
     }
   },
   {
@@ -87,6 +132,11 @@
       "question": "Before phones, Nokia started out in 1865 as a…",
       "correct": "Pulp mill",
       "wrong": ["Shipyard", "Brewery", "Watchmaker"]
+    },
+    "tr": {
+      "question": "Nokia, telefonlardan önce 1865'te ne olarak kurulmuştu?",
+      "correct": "Kâğıt hamuru fabrikası",
+      "wrong": ["Tersane", "Bira fabrikası", "Saatçi dükkânı"]
     }
   },
   {
@@ -96,6 +146,11 @@
       "question": "Which emoji was Oxford Dictionaries' Word of the Year in 2015?",
       "correct": "😂 Face with Tears of Joy",
       "wrong": ["❤️ Red Heart", "👍 Thumbs Up", "😍 Heart Eyes"]
+    },
+    "tr": {
+      "question": "2015'te Oxford Dictionaries'in Yılın Kelimesi hangi emojiydi?",
+      "correct": "😂 Sevinçten Ağlayan Yüz",
+      "wrong": ["❤️ Kırmızı Kalp", "👍 Başparmak Yukarı", "😍 Kalp Gözlü Yüz"]
     }
   },
   {
@@ -103,6 +158,11 @@
     "level": "hard",
     "en": {
       "question": "What was Amazon called when Jeff Bezos founded it in 1994?",
+      "correct": "Cadabra",
+      "wrong": ["Bookworm", "Pagemaster", "Shelfspace"]
+    },
+    "tr": {
+      "question": "Jeff Bezos 1994'te kurduğunda Amazon'un adı neydi?",
       "correct": "Cadabra",
       "wrong": ["Bookworm", "Pagemaster", "Shelfspace"]
     }
@@ -114,6 +174,11 @@
       "question": "Who first used the @ sign in email addresses?",
       "correct": "Ray Tomlinson",
       "wrong": ["Tim Berners-Lee", "Vint Cerf", "Steve Wozniak"]
+    },
+    "tr": {
+      "question": "E-posta adreslerinde @ işaretini ilk kim kullandı?",
+      "correct": "Ray Tomlinson",
+      "wrong": ["Tim Berners-Lee", "Vint Cerf", "Steve Wozniak"]
     }
   },
   {
@@ -123,6 +188,11 @@
       "question": "The world's first webcam was pointed at a…",
       "correct": "Coffee pot",
       "wrong": ["Fish tank", "Front door", "Car park"]
+    },
+    "tr": {
+      "question": "Dünyanın ilk web kamerası neye doğrultulmuştu?",
+      "correct": "Kahve makinesi",
+      "wrong": ["Akvaryum", "Ön kapı", "Otopark"]
     }
   },
   {
@@ -132,6 +202,11 @@
       "question": "QR codes were invented to label…",
       "correct": "Car parts",
       "wrong": ["Airline luggage", "Library books", "Hospital patients"]
+    },
+    "tr": {
+      "question": "QR kodlar başta neyi etiketlemek için icat edildi?",
+      "correct": "Araba parçalarını",
+      "wrong": ["Havayolu bagajlarını", "Kütüphane kitaplarını", "Hastanedeki hastaları"]
     }
   },
   {
@@ -139,6 +214,11 @@
     "level": "normal",
     "en": {
       "question": "In which year did the first iPhone come out?",
+      "correct": "2007",
+      "wrong": ["2005", "2008", "2010"]
+    },
+    "tr": {
+      "question": "İlk iPhone hangi yıl çıktı?",
       "correct": "2007",
       "wrong": ["2005", "2008", "2010"]
     }
@@ -150,6 +230,11 @@
       "question": "Which company bought YouTube in 2006?",
       "correct": "Google",
       "wrong": ["Microsoft", "Yahoo", "Facebook"]
+    },
+    "tr": {
+      "question": "2006'da YouTube'u hangi şirket satın aldı?",
+      "correct": "Google",
+      "wrong": ["Microsoft", "Yahoo", "Facebook"]
     }
   },
   {
@@ -157,6 +242,11 @@
     "level": "normal",
     "en": {
       "question": "What was the first YouTube video to reach a billion views?",
+      "correct": "Gangnam Style",
+      "wrong": ["Despacito", "Baby", "Charlie Bit My Finger"]
+    },
+    "tr": {
+      "question": "Bir milyar izlenmeye ulaşan ilk YouTube videosu hangisiydi?",
       "correct": "Gangnam Style",
       "wrong": ["Despacito", "Baby", "Charlie Bit My Finger"]
     }
@@ -168,6 +258,11 @@
       "question": "Getting \"Rickrolled\" means being tricked into hearing which song?",
       "correct": "Never Gonna Give You Up",
       "wrong": ["Take On Me", "Together Forever", "Africa"]
+    },
+    "tr": {
+      "question": "\"Rickroll\" yapılmak, hangi şarkıyı dinlemeye kandırılmak demek?",
+      "correct": "Never Gonna Give You Up",
+      "wrong": ["Take On Me", "Together Forever", "Africa"]
     }
   },
   {
@@ -177,6 +272,11 @@
       "question": "Which country is Spotify from?",
       "correct": "Sweden",
       "wrong": ["Norway", "Denmark", "Netherlands"]
+    },
+    "tr": {
+      "question": "Spotify hangi ülkeden çıktı?",
+      "correct": "İsveç",
+      "wrong": ["Norveç", "Danimarka", "Hollanda"]
     }
   },
   {
@@ -184,6 +284,11 @@
     "level": "normal",
     "en": {
       "question": "What does \"USB\" stand for?",
+      "correct": "Universal Serial Bus",
+      "wrong": ["Universal System Bridge", "United Serial Board", "Unified Storage Bus"]
+    },
+    "tr": {
+      "question": "\"USB\" neyin kısaltması?",
       "correct": "Universal Serial Bus",
       "wrong": ["Universal System Bridge", "United Serial Board", "Unified Storage Bus"]
     }
@@ -195,6 +300,11 @@
       "question": "What does \"GIF\" stand for?",
       "correct": "Graphics Interchange Format",
       "wrong": ["Graphic Image File", "General Image Format", "Graphics Internet File"]
+    },
+    "tr": {
+      "question": "\"GIF\" neyin kısaltması?",
+      "correct": "Graphics Interchange Format",
+      "wrong": ["Graphic Image File", "General Image Format", "Graphics Internet File"]
     }
   },
   {
@@ -202,6 +312,11 @@
     "level": "normal",
     "en": {
       "question": "What's the name of Snapchat's ghost mascot?",
+      "correct": "Ghostface Chillah",
+      "wrong": ["Casper", "Boo", "Snappy"]
+    },
+    "tr": {
+      "question": "Snapchat'in hayalet maskotunun adı ne?",
       "correct": "Ghostface Chillah",
       "wrong": ["Casper", "Boo", "Snappy"]
     }
@@ -213,6 +328,11 @@
       "question": "Before it was named \"Like\", Facebook's thumbs-up button was called the…",
       "correct": "Awesome button",
       "wrong": ["Cool button", "Love button", "Yes button"]
+    },
+    "tr": {
+      "question": "Facebook'un başparmak butonu \"Beğen\" adını almadan önce ne diye anılıyordu?",
+      "correct": "Harika butonu",
+      "wrong": ["Havalı butonu", "Aşk butonu", "Evet butonu"]
     }
   },
   {
@@ -220,6 +340,11 @@
     "level": "normal",
     "en": {
       "question": "Spam email is named after a sketch by…",
+      "correct": "Monty Python",
+      "wrong": ["Mr. Bean", "The Simpsons", "Saturday Night Live"]
+    },
+    "tr": {
+      "question": "Spam e-postalar adını kimin skecinden alır?",
       "correct": "Monty Python",
       "wrong": ["Mr. Bean", "The Simpsons", "Saturday Night Live"]
     }
@@ -231,6 +356,11 @@
       "question": "Grace Hopper made famous the story of a computer \"bug\" that was a real…",
       "correct": "Moth",
       "wrong": ["Cockroach", "Spider", "Beetle"]
+    },
+    "tr": {
+      "question": "Grace Hopper'ın ünlü hâle getirdiği bilgisayar \"bug\" hikâyesindeki böcek aslında neydi?",
+      "correct": "Güve",
+      "wrong": ["Hamam böceği", "Örümcek", "Kınkanatlı böcek"]
     }
   },
   {
@@ -240,6 +370,11 @@
       "question": "What does \"Samsung\" mean in Korean?",
       "correct": "Three stars",
       "wrong": ["Big sea", "Golden river", "New dawn"]
+    },
+    "tr": {
+      "question": "\"Samsung\" Korecede ne anlama gelir?",
+      "correct": "Üç yıldız",
+      "wrong": ["Büyük deniz", "Altın nehir", "Yeni şafak"]
     }
   },
   {
@@ -249,6 +384,11 @@
       "question": "How much did Apple's first computer, the Apple I, cost in 1976?",
       "correct": "$666.66",
       "wrong": ["$99.99", "$1,000", "$2,495"]
+    },
+    "tr": {
+      "question": "Apple'ın ilk bilgisayarı Apple I, 1976'da kaç dolardı?",
+      "correct": "666,66 dolar",
+      "wrong": ["99,99 dolar", "1.000 dolar", "2.495 dolar"]
     }
   },
   {
@@ -256,6 +396,11 @@
     "level": "hard",
     "en": {
       "question": "What was the first .com domain ever registered?",
+      "correct": "symbolics.com",
+      "wrong": ["ibm.com", "apple.com", "xerox.com"]
+    },
+    "tr": {
+      "question": "Kaydedilen ilk .com alan adı hangisiydi?",
       "correct": "symbolics.com",
       "wrong": ["ibm.com", "apple.com", "xerox.com"]
     }
@@ -267,6 +412,11 @@
       "question": "The first Google Doodle, in 1998, said the founders were away at…",
       "correct": "Burning Man",
       "wrong": ["Woodstock", "Coachella", "Comic-Con"]
+    },
+    "tr": {
+      "question": "1998'deki ilk Google Doodle'a göre kurucular nereye gitmişti?",
+      "correct": "Burning Man",
+      "wrong": ["Woodstock", "Coachella", "Comic-Con"]
     }
   },
   {
@@ -274,6 +424,11 @@
     "level": "normal",
     "en": {
       "question": "Who founded Microsoft with Bill Gates?",
+      "correct": "Paul Allen",
+      "wrong": ["Steve Ballmer", "Steve Wozniak", "Larry Ellison"]
+    },
+    "tr": {
+      "question": "Microsoft'u Bill Gates ile birlikte kim kurdu?",
       "correct": "Paul Allen",
       "wrong": ["Steve Ballmer", "Steve Wozniak", "Larry Ellison"]
     }
@@ -285,6 +440,11 @@
       "question": "Which company made the Walkman?",
       "correct": "Sony",
       "wrong": ["Panasonic", "Philips", "Toshiba"]
+    },
+    "tr": {
+      "question": "Walkman'i hangi şirket üretti?",
+      "correct": "Sony",
+      "wrong": ["Panasonic", "Philips", "Toshiba"]
     }
   },
   {
@@ -292,6 +452,11 @@
     "level": "normal",
     "en": {
       "question": "Which Chinese company created TikTok?",
+      "correct": "ByteDance",
+      "wrong": ["Tencent", "Alibaba", "Huawei"]
+    },
+    "tr": {
+      "question": "TikTok'u hangi Çinli şirket kurdu?",
       "correct": "ByteDance",
       "wrong": ["Tencent", "Alibaba", "Huawei"]
     }
@@ -303,6 +468,11 @@
       "question": "Which company bought WhatsApp in 2014?",
       "correct": "Facebook",
       "wrong": ["Google", "Microsoft", "Apple"]
+    },
+    "tr": {
+      "question": "2014'te WhatsApp'ı hangi şirket satın aldı?",
+      "correct": "Facebook",
+      "wrong": ["Google", "Microsoft", "Apple"]
     }
   },
   {
@@ -310,6 +480,11 @@
     "level": "normal",
     "en": {
       "question": "Which website calls itself \"the front page of the internet\"?",
+      "correct": "Reddit",
+      "wrong": ["Yahoo", "Tumblr", "Digg"]
+    },
+    "tr": {
+      "question": "Hangi site kendine \"internetin ön sayfası\" diyor?",
       "correct": "Reddit",
       "wrong": ["Yahoo", "Tumblr", "Digg"]
     }
@@ -321,6 +496,11 @@
       "question": "The first website ever was made at…",
       "correct": "CERN",
       "wrong": ["NASA", "MIT", "Stanford University"]
+    },
+    "tr": {
+      "question": "İlk web sitesi nerede yapıldı?",
+      "correct": "CERN",
+      "wrong": ["NASA", "MIT", "Stanford Üniversitesi"]
     }
   },
   {
@@ -328,6 +508,11 @@
     "level": "normal",
     "en": {
       "question": "Before it was Instagram, the app was called…",
+      "correct": "Burbn",
+      "wrong": ["Snapr", "Pixly", "Filtr"]
+    },
+    "tr": {
+      "question": "Instagram olmadan önce uygulamanın adı neydi?",
       "correct": "Burbn",
       "wrong": ["Snapr", "Pixly", "Filtr"]
     }
@@ -339,6 +524,11 @@
       "question": "The \"wiki\" in Wikipedia comes from a Hawaiian word meaning…",
       "correct": "Quick",
       "wrong": ["Open", "Shared", "Knowledge"]
+    },
+    "tr": {
+      "question": "Wikipedia'daki \"wiki\" Hawaii dilinde ne demek?",
+      "correct": "Hızlı",
+      "wrong": ["Açık", "Paylaşılan", "Bilgi"]
     }
   },
   {
@@ -348,6 +538,11 @@
       "question": "\"Firefox\" comes from a nickname for which animal?",
       "correct": "Red panda",
       "wrong": ["Arctic fox", "Raccoon", "Lynx"]
+    },
+    "tr": {
+      "question": "\"Firefox\" hangi hayvanın takma adından geliyor?",
+      "correct": "Kızıl panda",
+      "wrong": ["Kutup tilkisi", "Rakun", "Vaşak"]
     }
   },
   {
@@ -357,6 +552,11 @@
       "question": "What was the first computer mouse's shell made of?",
       "correct": "Wood",
       "wrong": ["Metal", "Plastic", "Rubber"]
+    },
+    "tr": {
+      "question": "İlk bilgisayar faresinin kabuğu neyden yapılmıştı?",
+      "correct": "Ahşap",
+      "wrong": ["Metal", "Plastik", "Kauçuk"]
     }
   },
   {
@@ -364,6 +564,11 @@
     "level": "normal",
     "en": {
       "question": "What's the name of Linux's penguin mascot?",
+      "correct": "Tux",
+      "wrong": ["Pingu", "Linus", "Waddles"]
+    },
+    "tr": {
+      "question": "Linux'un penguen maskotunun adı ne?",
       "correct": "Tux",
       "wrong": ["Pingu", "Linus", "Waddles"]
     }
@@ -375,6 +580,11 @@
       "question": "What was Clippy's official name in Microsoft Office?",
       "correct": "Clippit",
       "wrong": ["Clipster", "Paperclip Pete", "Mr. Clip"]
+    },
+    "tr": {
+      "question": "Microsoft Office'teki Clippy'nin resmi adı neydi?",
+      "correct": "Clippit",
+      "wrong": ["Clipster", "Paperclip Pete", "Mr. Clip"]
     }
   },
   {
@@ -382,6 +592,11 @@
     "level": "hard",
     "en": {
       "question": "The first secure online purchase, in 1994, was a CD by…",
+      "correct": "Sting",
+      "wrong": ["Madonna", "Nirvana", "Michael Jackson"]
+    },
+    "tr": {
+      "question": "1994'teki ilk güvenli online alışveriş hangi sanatçının CD'siydi?",
       "correct": "Sting",
       "wrong": ["Madonna", "Nirvana", "Michael Jackson"]
     }
@@ -393,6 +608,11 @@
       "question": "The \".tv\" web address belongs to which country?",
       "correct": "Tuvalu",
       "wrong": ["Tonga", "Togo", "Taiwan"]
+    },
+    "tr": {
+      "question": "\".tv\" alan adı hangi ülkeye ait?",
+      "correct": "Tuvalu",
+      "wrong": ["Tonga", "Togo", "Tayvan"]
     }
   },
   {
@@ -400,6 +620,11 @@
     "level": "hard",
     "en": {
       "question": "The name \"Hotmail\" was chosen because it hides which letters?",
+      "correct": "HTML",
+      "wrong": ["HOT", "MAIL", "HTTP"]
+    },
+    "tr": {
+      "question": "\"Hotmail\" adı, içine hangi harfleri gizlediği için seçildi?",
       "correct": "HTML",
       "wrong": ["HOT", "MAIL", "HTTP"]
     }

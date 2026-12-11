@@ -6,6 +6,11 @@
       "question": "What was the name of the first animal to orbit the Earth?",
       "correct": "Laika",
       "wrong": ["Belka", "Strelka", "Ham"]
+    },
+    "tr": {
+      "question": "Dünya yörüngesine giren ilk hayvanın adı neydi?",
+      "correct": "Laika",
+      "wrong": ["Belka", "Strelka", "Ham"]
     }
   },
   {
@@ -13,6 +18,11 @@
     "level": "normal",
     "en": {
       "question": "Which ship carried the Pilgrims to America in 1620?",
+      "correct": "Mayflower",
+      "wrong": ["Santa María", "Endeavour", "Beagle"]
+    },
+    "tr": {
+      "question": "1620'de Pilgrim'leri Amerika'ya götüren gemi hangisiydi?",
       "correct": "Mayflower",
       "wrong": ["Santa María", "Endeavour", "Beagle"]
     }
@@ -24,6 +34,11 @@
       "question": "Who was the first Roman emperor?",
       "correct": "Augustus",
       "wrong": ["Julius Caesar", "Nero", "Caligula"]
+    },
+    "tr": {
+      "question": "İlk Roma imparatoru kimdi?",
+      "correct": "Augustus",
+      "wrong": ["Julius Caesar", "Nero", "Caligula"]
     }
   },
   {
@@ -31,8 +46,13 @@
     "level": "normal",
     "en": {
       "question": "Which Ottoman sultan ruled the longest?",
-      "correct": "Suleiman the Magnificent",
+      "correct": "Suleiman I",
       "wrong": ["Mehmed II", "Selim I", "Abdulhamid II"]
+    },
+    "tr": {
+      "question": "En uzun süre tahtta kalan Osmanlı padişahı hangisidir?",
+      "correct": "I. Süleyman",
+      "wrong": ["II. Mehmed", "I. Selim", "II. Abdülhamid"]
     }
   },
   {
@@ -42,6 +62,11 @@
       "question": "Which of the Seven Wonders of the Ancient World still stands?",
       "correct": "Great Pyramid of Giza",
       "wrong": ["Colossus of Rhodes", "Lighthouse of Alexandria", "Hanging Gardens of Babylon"]
+    },
+    "tr": {
+      "question": "Antik Dünyanın Yedi Harikası'ndan hangisi hâlâ ayakta?",
+      "correct": "Gize Büyük Piramidi",
+      "wrong": ["Rodos Heykeli", "İskenderiye Feneri", "Babil'in Asma Bahçeleri"]
     }
   },
   {
@@ -49,6 +74,11 @@
     "level": "normal",
     "en": {
       "question": "From which port did the Titanic leave on her maiden voyage?",
+      "correct": "Southampton",
+      "wrong": ["Belfast", "Liverpool", "Plymouth"]
+    },
+    "tr": {
+      "question": "Titanic ilk seferine hangi limandan yola çıktı?",
       "correct": "Southampton",
       "wrong": ["Belfast", "Liverpool", "Plymouth"]
     }
@@ -60,6 +90,15 @@
       "question": "Who is the Ottoman Empire named after?",
       "correct": "Its founder, Osman I",
       "wrong": ["A river in Anatolia", "Its first capital", "A Turkic word for \"brave\""]
+    },
+    "tr": {
+      "question": "Osmanlı İmparatorluğu adını kimden alır?",
+      "correct": "Kurucusu I. Osman'dan",
+      "wrong": [
+        "Anadolu'daki bir nehirden",
+        "İlk başkentinden",
+        "Türkçede \"cesur\" anlamına gelen bir sözcükten"
+      ]
     }
   },
   {
@@ -69,6 +108,11 @@
       "question": "According to legend, which animal did Emperor Caligula plan to make a consul?",
       "correct": "His horse",
       "wrong": ["His dog", "His cat", "His monkey"]
+    },
+    "tr": {
+      "question": "Efsaneye göre İmparator Caligula hangi hayvanı konsül yapmayı planlamış?",
+      "correct": "Atını",
+      "wrong": ["Köpeğini", "Kedisini", "Maymununu"]
     }
   },
   {
@@ -78,6 +122,11 @@
       "question": "What does the name \"Mesopotamia\" mean?",
       "correct": "Between rivers",
       "wrong": ["Land of kings", "Fertile land", "Cradle of life"]
+    },
+    "tr": {
+      "question": "\"Mezopotamya\" adı ne anlama gelir?",
+      "correct": "İki nehir arası",
+      "wrong": ["Kralların ülkesi", "Verimli toprak", "Yaşamın beşiği"]
     }
   },
   {
@@ -87,6 +136,11 @@
       "question": "Which date is the Ides of March, when Julius Caesar was killed?",
       "correct": "15 March",
       "wrong": ["1 March", "13 March", "31 March"]
+    },
+    "tr": {
+      "question": "Julius Caesar'ın öldürüldüğü Mart İdesi hangi tarihe denk gelir?",
+      "correct": "15 Mart",
+      "wrong": ["1 Mart", "13 Mart", "31 Mart"]
     }
   },
   {
@@ -96,6 +150,11 @@
       "question": "How long did the Hundred Years' War last?",
       "correct": "116 years",
       "wrong": ["100 years", "99 years", "125 years"]
+    },
+    "tr": {
+      "question": "Yüz Yıl Savaşları ne kadar sürdü?",
+      "correct": "116 yıl",
+      "wrong": ["100 yıl", "99 yıl", "125 yıl"]
     }
   },
   {
@@ -105,6 +164,11 @@
       "question": "Which was the largest empire in history?",
       "correct": "British Empire",
       "wrong": ["Mongol Empire", "Russian Empire", "Spanish Empire"]
+    },
+    "tr": {
+      "question": "Tarihin en büyük imparatorluğu hangisiydi?",
+      "correct": "Britanya İmparatorluğu",
+      "wrong": ["Moğol İmparatorluğu", "Rus İmparatorluğu", "İspanyol İmparatorluğu"]
     }
   },
   {
@@ -114,6 +178,11 @@
       "question": "Traditionally, how many deaths were recorded in the Great Fire of London of 1666?",
       "correct": "6",
       "wrong": ["60", "600", "6,000"]
+    },
+    "tr": {
+      "question": "Resmi kayıtlara göre 1666 Büyük Londra Yangını'nda kaç kişi öldü?",
+      "correct": "6",
+      "wrong": ["60", "600", "6.000"]
     }
   },
   {
@@ -123,6 +192,11 @@
       "question": "Ancient Egyptians tested for pregnancy by watering what with urine?",
       "correct": "Wheat and barley seeds",
       "wrong": ["Onions", "Lentils", "Lotus flowers"]
+    },
+    "tr": {
+      "question": "Eski Mısırlılar hamilelik testi için idrarla neyi sulardı?",
+      "correct": "Buğday ve arpa tohumlarını",
+      "wrong": ["Soğanları", "Mercimekleri", "Lotus çiçeklerini"]
     }
   },
   {
@@ -132,6 +206,11 @@
       "question": "Vikings reached North America about how long before Columbus?",
       "correct": "About 500 years",
       "wrong": ["About 50 years", "About 200 years", "About 1,000 years"]
+    },
+    "tr": {
+      "question": "Vikingler Kuzey Amerika'ya Kolomb'dan yaklaşık ne kadar önce ulaştı?",
+      "correct": "Yaklaşık 500 yıl",
+      "wrong": ["Yaklaşık 50 yıl", "Yaklaşık 200 yıl", "Yaklaşık 1.000 yıl"]
     }
   },
   {
@@ -139,6 +218,11 @@
     "level": "normal",
     "en": {
       "question": "Who was the second person to walk on the Moon?",
+      "correct": "Buzz Aldrin",
+      "wrong": ["Michael Collins", "Yuri Gagarin", "John Glenn"]
+    },
+    "tr": {
+      "question": "Ay'da yürüyen ikinci insan kimdi?",
       "correct": "Buzz Aldrin",
       "wrong": ["Michael Collins", "Yuri Gagarin", "John Glenn"]
     }
@@ -150,6 +234,11 @@
       "question": "Whose expedition was the first to sail around the world?",
       "correct": "Ferdinand Magellan's",
       "wrong": ["Christopher Columbus's", "Vasco da Gama's", "Francis Drake's"]
+    },
+    "tr": {
+      "question": "Dünyanın çevresini ilk dolaşan sefer hangi kâşifindi?",
+      "correct": "Ferdinand Magellan",
+      "wrong": ["Kristof Kolomb", "Vasco da Gama", "Francis Drake"]
     }
   },
   {
@@ -157,6 +246,11 @@
     "level": "normal",
     "en": {
       "question": "Who was the first woman to win a Nobel Prize?",
+      "correct": "Marie Curie",
+      "wrong": ["Florence Nightingale", "Rosalind Franklin", "Ada Lovelace"]
+    },
+    "tr": {
+      "question": "Nobel Ödülü kazanan ilk kadın kimdir?",
       "correct": "Marie Curie",
       "wrong": ["Florence Nightingale", "Rosalind Franklin", "Ada Lovelace"]
     }
@@ -168,6 +262,11 @@
       "question": "Which city did the Ottomans besiege in 1529 and 1683 but never take?",
       "correct": "Vienna",
       "wrong": ["Budapest", "Rome", "Venice"]
+    },
+    "tr": {
+      "question": "Osmanlılar 1529 ve 1683'te hangi şehri kuşattı ama alamadı?",
+      "correct": "Viyana",
+      "wrong": ["Budapeşte", "Roma", "Venedik"]
     }
   },
   {
@@ -177,6 +276,11 @@
       "question": "Which Roman emperor built a wall across northern Britain?",
       "correct": "Hadrian",
       "wrong": ["Trajan", "Nero", "Constantine"]
+    },
+    "tr": {
+      "question": "Hangi Roma imparatoru kuzey Britanya boyunca bir duvar yaptırdı?",
+      "correct": "Hadrianus",
+      "wrong": ["Traianus", "Nero", "Konstantin"]
     }
   },
   {
@@ -184,6 +288,11 @@
     "level": "normal",
     "en": {
       "question": "What was the name of the first artificial satellite?",
+      "correct": "Sputnik 1",
+      "wrong": ["Explorer 1", "Vostok 1", "Telstar"]
+    },
+    "tr": {
+      "question": "İlk yapay uydunun adı neydi?",
       "correct": "Sputnik 1",
       "wrong": ["Explorer 1", "Vostok 1", "Telstar"]
     }
@@ -195,6 +304,11 @@
       "question": "Who is the longest-reigning British monarch?",
       "correct": "Elizabeth II",
       "wrong": ["Victoria", "Elizabeth I", "George III"]
+    },
+    "tr": {
+      "question": "Britanya'nın en uzun süre tahtta kalan hükümdarı kimdir?",
+      "correct": "II. Elizabeth",
+      "wrong": ["Victoria", "I. Elizabeth", "III. George"]
     }
   },
   {
@@ -202,6 +316,11 @@
     "level": "normal",
     "en": {
       "question": "Which city was the Ottoman capital right before Constantinople?",
+      "correct": "Edirne",
+      "wrong": ["Bursa", "Konya", "Ankara"]
+    },
+    "tr": {
+      "question": "İstanbul'dan hemen önce Osmanlı'nın başkenti hangi şehirdi?",
       "correct": "Edirne",
       "wrong": ["Bursa", "Konya", "Ankara"]
     }
@@ -213,6 +332,11 @@
       "question": "What colour was the Statue of Liberty when it was new?",
       "correct": "Shiny reddish-brown",
       "wrong": ["Gold", "Silver-grey", "White"]
+    },
+    "tr": {
+      "question": "Özgürlük Anıtı yeni yapıldığında ne renkti?",
+      "correct": "Parlak kızıl kahverengi",
+      "wrong": ["Altın sarısı", "Gümüş grisi", "Beyaz"]
     }
   },
   {
@@ -220,6 +344,11 @@
     "level": "normal",
     "en": {
       "question": "\"Quarantine\" comes from a word meaning how many days?",
+      "correct": "40",
+      "wrong": ["10", "14", "30"]
+    },
+    "tr": {
+      "question": "\"Karantina\" sözcüğü kaç gün anlamına gelen bir kelimeden türemiştir?",
       "correct": "40",
       "wrong": ["10", "14", "30"]
     }
@@ -231,6 +360,11 @@
       "question": "The military term \"D-Day\" was first used in which war?",
       "correct": "World War I",
       "wrong": ["World War II", "American Civil War", "Korean War"]
+    },
+    "tr": {
+      "question": "\"D-Day\" askerî terimi ilk olarak hangi savaşta kullanıldı?",
+      "correct": "I. Dünya Savaşı",
+      "wrong": ["II. Dünya Savaşı", "Amerikan İç Savaşı", "Kore Savaşı"]
     }
   },
   {
@@ -240,6 +374,11 @@
       "question": "The Rosetta Stone was the key to reading which script?",
       "correct": "Egyptian hieroglyphs",
       "wrong": ["Cuneiform", "Linear B", "Maya glyphs"]
+    },
+    "tr": {
+      "question": "Rosetta Taşı hangi yazının okunmasının anahtarı oldu?",
+      "correct": "Mısır hiyeroglifleri",
+      "wrong": ["Çivi yazısı", "Linear B", "Maya yazısı"]
     }
   },
   {
@@ -249,6 +388,11 @@
       "question": "Which country elected the world's first female prime minister?",
       "correct": "Sri Lanka",
       "wrong": ["India", "Israel", "United Kingdom"]
+    },
+    "tr": {
+      "question": "Dünyanın ilk kadın başbakanını hangi ülke seçti?",
+      "correct": "Sri Lanka",
+      "wrong": ["Hindistan", "İsrail", "Birleşik Krallık"]
     }
   },
   {
@@ -256,6 +400,11 @@
     "level": "hard",
     "en": {
       "question": "When it was built, the Eiffel Tower was meant to come down after how many years?",
+      "correct": "20",
+      "wrong": ["5", "50", "100"]
+    },
+    "tr": {
+      "question": "Eyfel Kulesi yapıldığında kaç yıl sonra yıkılması planlanmıştı?",
       "correct": "20",
       "wrong": ["5", "50", "100"]
     }
@@ -267,6 +416,11 @@
       "question": "Which was the first country to make Christianity its state religion?",
       "correct": "Armenia",
       "wrong": ["Roman Empire", "Ethiopia", "Greece"]
+    },
+    "tr": {
+      "question": "Hristiyanlığı devlet dini yapan ilk ülke hangisiydi?",
+      "correct": "Ermenistan",
+      "wrong": ["Roma İmparatorluğu", "Etiyopya", "Yunanistan"]
     }
   },
   {
@@ -276,6 +430,11 @@
       "question": "Which Greek city-state led the 300 at the Battle of Thermopylae?",
       "correct": "Sparta",
       "wrong": ["Athens", "Corinth", "Thebes"]
+    },
+    "tr": {
+      "question": "Thermopylae Savaşı'nda o 300 kişiyi hangi Yunan şehir devleti yönetti?",
+      "correct": "Sparta",
+      "wrong": ["Atina", "Korint", "Teb"]
     }
   },
   {
@@ -285,6 +444,11 @@
       "question": "Who was the first emperor of a unified China?",
       "correct": "Qin Shi Huang",
       "wrong": ["Kublai Khan", "Genghis Khan", "Puyi"]
+    },
+    "tr": {
+      "question": "Birleşik Çin'in ilk imparatoru kimdi?",
+      "correct": "Qin Shi Huang",
+      "wrong": ["Kubilay Han", "Cengiz Han", "Puyi"]
     }
   },
   {
@@ -294,6 +458,11 @@
       "question": "Which civilisation built Machu Picchu?",
       "correct": "Inca",
       "wrong": ["Aztec", "Maya", "Olmec"]
+    },
+    "tr": {
+      "question": "Machu Picchu'yu hangi medeniyet inşa etti?",
+      "correct": "İnka",
+      "wrong": ["Aztek", "Maya", "Olmek"]
     }
   },
   {
@@ -301,6 +470,11 @@
     "level": "normal",
     "en": {
       "question": "Who painted the ceiling of the Sistine Chapel?",
+      "correct": "Michelangelo",
+      "wrong": ["Leonardo da Vinci", "Raphael", "Botticelli"]
+    },
+    "tr": {
+      "question": "Sistina Şapeli'nin tavanındaki freskleri kim yaptı?",
       "correct": "Michelangelo",
       "wrong": ["Leonardo da Vinci", "Raphael", "Botticelli"]
     }
@@ -312,6 +486,11 @@
       "question": "What was the title of Japan's military rulers until 1868?",
       "correct": "Shogun",
       "wrong": ["Daimyo", "Samurai", "Ronin"]
+    },
+    "tr": {
+      "question": "1868'e kadar Japonya'nın askerî yöneticilerinin unvanı neydi?",
+      "correct": "Şogun",
+      "wrong": ["Daimyo", "Samuray", "Ronin"]
     }
   },
   {
@@ -321,6 +500,11 @@
       "question": "Which philosopher tutored the young Alexander the Great?",
       "correct": "Aristotle",
       "wrong": ["Plato", "Socrates", "Pythagoras"]
+    },
+    "tr": {
+      "question": "Büyük İskender'e gençliğinde hangi filozof hocalık yaptı?",
+      "correct": "Aristoteles",
+      "wrong": ["Platon", "Sokrates", "Pisagor"]
     }
   },
   {
@@ -330,13 +514,23 @@
       "question": "Which pharaoh's tomb was found in 1922, still full of treasure?",
       "correct": "Tutankhamun",
       "wrong": ["Ramesses II", "Akhenaten", "Khufu"]
+    },
+    "tr": {
+      "question": "Hangi firavunun mezarı 1922'de hâlâ hazine dolu hâlde bulundu?",
+      "correct": "Tutankamon",
+      "wrong": ["II. Ramses", "Akhenaton", "Keops"]
     }
   },
   {
     "id": "history-038",
     "level": "normal",
     "en": {
-      "question": "In which year could women in Turkey first vote in national elections?",
+      "question": "In which year did women in Turkey win the right to vote in national elections?",
+      "correct": "1934",
+      "wrong": ["1923", "1946", "1950"]
+    },
+    "tr": {
+      "question": "Türkiye'de kadınlar milletvekili seçme hakkını hangi yıl kazandı?",
       "correct": "1934",
       "wrong": ["1923", "1946", "1950"]
     }
@@ -348,6 +542,11 @@
       "question": "What does the word \"Renaissance\" mean?",
       "correct": "Rebirth",
       "wrong": ["Golden age", "Awakening", "Revolution"]
+    },
+    "tr": {
+      "question": "\"Rönesans\" sözcüğü ne anlama gelir?",
+      "correct": "Yeniden doğuş",
+      "wrong": ["Altın çağ", "Uyanış", "Devrim"]
     }
   },
   {
@@ -357,6 +556,11 @@
       "question": "What did the Aztecs and Maya use as money?",
       "correct": "Cacao beans",
       "wrong": ["Coffee beans", "Salt", "Maize"]
+    },
+    "tr": {
+      "question": "Aztekler ve Mayalar para olarak neyi kullanırdı?",
+      "correct": "Kakao çekirdeği",
+      "wrong": ["Kahve çekirdeği", "Tuz", "Mısır"]
     }
   },
   {
@@ -366,6 +570,11 @@
       "question": "The marathon is named after…",
       "correct": "A battle in Ancient Greece",
       "wrong": ["A Greek god", "A Persian king", "A Roman general"]
+    },
+    "tr": {
+      "question": "Maraton adını neyden alır?",
+      "correct": "Antik Yunanistan'daki bir savaştan",
+      "wrong": ["Bir Yunan tanrısından", "Bir Pers kralından", "Bir Romalı komutandan"]
     }
   },
   {
@@ -375,6 +584,11 @@
       "question": "What did athletes at the ancient Olympic Games usually wear?",
       "correct": "Nothing",
       "wrong": ["Short tunics", "Togas", "Leather armour"]
+    },
+    "tr": {
+      "question": "Antik Olimpiyat Oyunları'nda sporcular genellikle ne giyerdi?",
+      "correct": "Hiçbir şey",
+      "wrong": ["Kısa tunik", "Toga", "Deri zırh"]
     }
   },
   {
@@ -384,6 +598,11 @@
       "question": "After Rome fell in the West in 476, the Byzantine Empire lasted about how much longer?",
       "correct": "About 1,000 years",
       "wrong": ["About 100 years", "About 300 years", "About 500 years"]
+    },
+    "tr": {
+      "question": "Batı Roma 476'da yıkıldıktan sonra Bizans İmparatorluğu yaklaşık ne kadar daha yaşadı?",
+      "correct": "Yaklaşık 1.000 yıl",
+      "wrong": ["Yaklaşık 100 yıl", "Yaklaşık 300 yıl", "Yaklaşık 500 yıl"]
     }
   },
   {
@@ -393,6 +612,11 @@
       "question": "On which island was Napoleon born?",
       "correct": "Corsica",
       "wrong": ["Elba", "Saint Helena", "Sardinia"]
+    },
+    "tr": {
+      "question": "Napolyon hangi adada doğdu?",
+      "correct": "Korsika",
+      "wrong": ["Elba", "Saint Helena", "Sardinya"]
     }
   },
   {
@@ -400,6 +624,11 @@
     "level": "hard",
     "en": {
       "question": "How old was Alexander the Great when he died?",
+      "correct": "32",
+      "wrong": ["27", "45", "51"]
+    },
+    "tr": {
+      "question": "Büyük İskender öldüğünde kaç yaşındaydı?",
       "correct": "32",
       "wrong": ["27", "45", "51"]
     }

@@ -4,7 +4,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 
 ## What works today
 
-- English and Turkish. A browser set to Turkish starts in Turkish, and the button beside the mute button on Home switches language; the browser remembers it. Players in one room can each use their own. Questions show in Turkish once they have a translation, and in English until then; none has one yet ([D48](DECISIONS.md#d48-each-player-sees-their-own-language)).
+- English and Turkish. A browser set to Turkish starts in Turkish, and the button beside the mute button on Home switches language; the browser remembers it. Players in one room can each use their own. 311 of the 315 questions have a Turkish version; the four about English words show in English to everyone ([D48](DECISIONS.md#d48-each-player-sees-their-own-language)).
 - Create a room or join one with its code or share link. The button stays pushed in and the form locks until the room answers, then the room shows whole. If the wait passes 1 second, the label turns into a spinner, and past 10 seconds "Still connecting…" offers Cancel. A reload, back or forward into a room shows only the background, and past 1 second a card with a spinner and the same Cancel ([D46](DECISIONS.md#d46-create-and-join-wait-on-home-until-the-room-answers)).
 - A Copy link button under the lobby's link copies it and shows "Copied!" for 2 seconds. If copying fails, it says so and the link stays on screen to select by hand.
 - The lobby lists everyone in the room, marks the host, and updates live as people join and leave.

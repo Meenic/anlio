@@ -6,6 +6,11 @@
       "question": "How much does an AWP cost in Counter-Strike?",
       "correct": "$4,750",
       "wrong": ["$5,000", "$4,200", "$3,700"]
+    },
+    "tr": {
+      "question": "Counter-Strike'ta bir AWP kaç dolar?",
+      "correct": "$4.750",
+      "wrong": ["$5.000", "$4.200", "$3.700"]
     }
   },
   {
@@ -15,6 +20,11 @@
       "question": "How long is the C4 timer in competitive Counter-Strike?",
       "correct": "40 seconds",
       "wrong": ["35 seconds", "45 seconds", "60 seconds"]
+    },
+    "tr": {
+      "question": "Counter-Strike'ın rekabetçi modunda C4 sayacı kaç saniyedir?",
+      "correct": "40 saniye",
+      "wrong": ["35 saniye", "45 saniye", "60 saniye"]
     }
   },
   {
@@ -22,6 +32,11 @@
     "level": "normal",
     "en": {
       "question": "On which Counter-Strike map is \"Banana\"?",
+      "correct": "Inferno",
+      "wrong": ["Mirage", "Dust II", "Overpass"]
+    },
+    "tr": {
+      "question": "\"Banana\" hangi Counter-Strike haritasında bulunur?",
       "correct": "Inferno",
       "wrong": ["Mirage", "Dust II", "Overpass"]
     }
@@ -33,6 +48,11 @@
       "question": "What is Jett's ultimate called in Valorant?",
       "correct": "Blade Storm",
       "wrong": ["Showstopper", "Hunter's Fury", "Orbital Strike"]
+    },
+    "tr": {
+      "question": "Valorant'ta Jett'in ultisinin adı nedir?",
+      "correct": "Blade Storm",
+      "wrong": ["Showstopper", "Hunter's Fury", "Orbital Strike"]
     }
   },
   {
@@ -40,6 +60,11 @@
     "level": "normal",
     "en": {
       "question": "In which year is Red Dead Redemption 2 set?",
+      "correct": "1899",
+      "wrong": ["1911", "1885", "1905"]
+    },
+    "tr": {
+      "question": "Red Dead Redemption 2 hangi yılda geçer?",
       "correct": "1899",
       "wrong": ["1911", "1885", "1905"]
     }
@@ -51,6 +76,11 @@
       "question": "Who is the main character of Assassin's Creed IV: Black Flag?",
       "correct": "Edward Kenway",
       "wrong": ["Connor Kenway", "Haytham Kenway", "Shay Cormac"]
+    },
+    "tr": {
+      "question": "Assassin's Creed IV: Black Flag'in ana karakteri kimdir?",
+      "correct": "Edward Kenway",
+      "wrong": ["Connor Kenway", "Haytham Kenway", "Shay Cormac"]
     }
   },
   {
@@ -58,6 +88,11 @@
     "level": "normal",
     "en": {
       "question": "In FIFA Ultimate Team, what's the lowest rating for a gold card?",
+      "correct": "75",
+      "wrong": ["70", "80", "65"]
+    },
+    "tr": {
+      "question": "FIFA Ultimate Team'de bir gold kartın en düşük reytingi kaçtır?",
       "correct": "75",
       "wrong": ["70", "80", "65"]
     }
@@ -69,6 +104,11 @@
       "question": "What type is Gengar?",
       "correct": "Ghost/Poison",
       "wrong": ["Ghost/Dark", "Dark/Poison", "Ghost/Psychic"]
+    },
+    "tr": {
+      "question": "Gengar hangi tiptedir?",
+      "correct": "Ghost/Poison",
+      "wrong": ["Ghost/Dark", "Dark/Poison", "Ghost/Psychic"]
     }
   },
   {
@@ -76,6 +116,11 @@
     "level": "normal",
     "en": {
       "question": "How many frames does a Minecraft End portal have?",
+      "correct": "12",
+      "wrong": ["8", "10", "16"]
+    },
+    "tr": {
+      "question": "Minecraft'taki End portalı kaç çerçeveden oluşur?",
       "correct": "12",
       "wrong": ["8", "10", "16"]
     }
@@ -87,6 +132,11 @@
       "question": "What was Rockstar North called before?",
       "correct": "DMA Design",
       "wrong": ["Rockstar Leeds", "Bungie", "Codemasters"]
+    },
+    "tr": {
+      "question": "Rockstar North'un eski adı neydi?",
+      "correct": "DMA Design",
+      "wrong": ["Rockstar Leeds", "Bungie", "Codemasters"]
     }
   },
   {
@@ -94,6 +144,11 @@
     "level": "hard",
     "en": {
       "question": "In which year did the first Counter-Strike come out, as a Half-Life mod?",
+      "correct": "1999",
+      "wrong": ["1998", "2000", "2003"]
+    },
+    "tr": {
+      "question": "Half-Life modu olarak çıkan ilk Counter-Strike hangi yıl yayımlandı?",
       "correct": "1999",
       "wrong": ["1998", "2000", "2003"]
     }
@@ -105,6 +160,11 @@
       "question": "What does \"AWP\" stand for?",
       "correct": "Arctic Warfare Police",
       "wrong": ["Arctic Warfare Precision", "Advanced Weapon Prototype", "Assault Weapon Precision"]
+    },
+    "tr": {
+      "question": "\"AWP\" neyin kısaltmasıdır?",
+      "correct": "Arctic Warfare Police",
+      "wrong": ["Arctic Warfare Precision", "Advanced Weapon Prototype", "Assault Weapon Precision"]
     }
   },
   {
@@ -112,6 +172,11 @@
     "level": "normal",
     "en": {
       "question": "What was Mario called in the first Donkey Kong?",
+      "correct": "Jumpman",
+      "wrong": ["Hammerman", "Red Cap", "Mr. Barrel"]
+    },
+    "tr": {
+      "question": "İlk Donkey Kong'da Mario'nun adı neydi?",
       "correct": "Jumpman",
       "wrong": ["Hammerman", "Red Cap", "Mr. Barrel"]
     }
@@ -123,6 +188,11 @@
       "question": "What language do the Sims speak?",
       "correct": "Simlish",
       "wrong": ["Simglish", "Simese", "Plumbob"]
+    },
+    "tr": {
+      "question": "Sims karakterleri hangi dili konuşur?",
+      "correct": "Simlish",
+      "wrong": ["Simglish", "Simese", "Plumbob"]
     }
   },
   {
@@ -130,6 +200,11 @@
     "level": "normal",
     "en": {
       "question": "At what level does Magikarp evolve into Gyarados?",
+      "correct": "20",
+      "wrong": ["15", "25", "30"]
+    },
+    "tr": {
+      "question": "Magikarp kaçıncı seviyede Gyarados'a evrimleşir?",
       "correct": "20",
       "wrong": ["15", "25", "30"]
     }
@@ -141,6 +216,11 @@
       "question": "In Breath of the Wild, who hides seeds for Link to find all over Hyrule?",
       "correct": "Koroks",
       "wrong": ["Gorons", "Kokiri", "Zoras"]
+    },
+    "tr": {
+      "question": "Breath of the Wild'da Hyrule'un dört bir yanına Link'in bulması için tohum saklayanlar kimlerdir?",
+      "correct": "Koroklar",
+      "wrong": ["Goronlar", "Kokiriler", "Zoralar"]
     }
   },
   {
@@ -148,6 +228,11 @@
     "level": "normal",
     "en": {
       "question": "What's the currency you collect from enemies in Elden Ring?",
+      "correct": "Runes",
+      "wrong": ["Souls", "Blood Echoes", "Sen"]
+    },
+    "tr": {
+      "question": "Elden Ring'de düşmanlardan topladığın para birimi nedir?",
       "correct": "Runes",
       "wrong": ["Souls", "Blood Echoes", "Sen"]
     }
@@ -159,6 +244,11 @@
       "question": "What's the name of Kratos's son in God of War (2018)?",
       "correct": "Atreus",
       "wrong": ["Baldur", "Magni", "Modi"]
+    },
+    "tr": {
+      "question": "God of War'da (2018) Kratos'un oğlunun adı nedir?",
+      "correct": "Atreus",
+      "wrong": ["Baldur", "Magni", "Modi"]
     }
   },
   {
@@ -166,6 +256,11 @@
     "level": "normal",
     "en": {
       "question": "What was the first map in Among Us?",
+      "correct": "The Skeld",
+      "wrong": ["Polus", "MIRA HQ", "The Airship"]
+    },
+    "tr": {
+      "question": "Among Us'ın ilk haritası hangisiydi?",
       "correct": "The Skeld",
       "wrong": ["Polus", "MIRA HQ", "The Airship"]
     }
@@ -177,6 +272,11 @@
       "question": "How many kills in a row does the Tactical Nuke need in Modern Warfare 2 (2009)?",
       "correct": "25",
       "wrong": ["20", "15", "30"]
+    },
+    "tr": {
+      "question": "Modern Warfare 2'de (2009) Tactical Nuke için üst üste kaç kill gerekir?",
+      "correct": "25",
+      "wrong": ["20", "15", "30"]
     }
   },
   {
@@ -184,6 +284,11 @@
     "level": "normal",
     "en": {
       "question": "In League of Legends, what does \"ADC\" stand for?",
+      "correct": "Attack Damage Carry",
+      "wrong": ["Advanced Damage Champion", "Area Damage Control", "Attack Defense Combo"]
+    },
+    "tr": {
+      "question": "League of Legends'ta \"ADC\" neyin kısaltmasıdır?",
       "correct": "Attack Damage Carry",
       "wrong": ["Advanced Damage Champion", "Area Damage Control", "Attack Defense Combo"]
     }
@@ -195,6 +300,11 @@
       "question": "\"Tetris\" mixes \"tetra\" (four) with which sport?",
       "correct": "Tennis",
       "wrong": ["Chess", "Cricket", "Basketball"]
+    },
+    "tr": {
+      "question": "\"Tetris\" adı, \"tetra\" (dört) ile hangi sporun birleşimidir?",
+      "correct": "Tenis",
+      "wrong": ["Satranç", "Kriket", "Basketbol"]
     }
   },
   {
@@ -202,6 +312,11 @@
     "level": "normal",
     "en": {
       "question": "What is \"Sega\" short for?",
+      "correct": "Service Games",
+      "wrong": ["Seven Games", "Sega Electronics", "Segment Games"]
+    },
+    "tr": {
+      "question": "\"Sega\" neyin kısaltmasıdır?",
       "correct": "Service Games",
       "wrong": ["Seven Games", "Sega Electronics", "Segment Games"]
     }
@@ -213,6 +328,11 @@
       "question": "What is Tails's real name in Sonic?",
       "correct": "Miles Prower",
       "wrong": ["Max Tailor", "Tyler Fox", "Miles Vector"]
+    },
+    "tr": {
+      "question": "Sonic'teki Tails'in gerçek adı nedir?",
+      "correct": "Miles Prower",
+      "wrong": ["Max Tailor", "Tyler Fox", "Miles Vector"]
     }
   },
   {
@@ -220,6 +340,11 @@
     "level": "normal",
     "en": {
       "question": "Where does the name \"Xbox\" come from?",
+      "correct": "DirectX Box",
+      "wrong": ["Extreme Box", "Xenon Box", "Box Ten"]
+    },
+    "tr": {
+      "question": "\"Xbox\" adı nereden geliyor?",
       "correct": "DirectX Box",
       "wrong": ["Extreme Box", "Xenon Box", "Box Ten"]
     }
@@ -231,6 +356,11 @@
       "question": "What was Minecraft called in its first version?",
       "correct": "Cave Game",
       "wrong": ["Block World", "Mine World", "Craft Cave"]
+    },
+    "tr": {
+      "question": "Minecraft'ın ilk sürümünün adı neydi?",
+      "correct": "Cave Game",
+      "wrong": ["Block World", "Mine World", "Craft Cave"]
     }
   },
   {
@@ -238,6 +368,11 @@
     "level": "hard",
     "en": {
       "question": "Which studio made the first Assassin's Creed?",
+      "correct": "Ubisoft Montreal",
+      "wrong": ["Ubisoft Quebec", "Ubisoft Paris", "Ubisoft Toronto"]
+    },
+    "tr": {
+      "question": "İlk Assassin's Creed'i hangi stüdyo yaptı?",
       "correct": "Ubisoft Montreal",
       "wrong": ["Ubisoft Quebec", "Ubisoft Paris", "Ubisoft Toronto"]
     }
@@ -249,6 +384,11 @@
       "question": "Which card game can you play all over The Witcher 3?",
       "correct": "Gwent",
       "wrong": ["Triple Triad", "Pazaak", "Caravan"]
+    },
+    "tr": {
+      "question": "The Witcher 3'te her yerde oynayabildiğin kart oyunu hangisi?",
+      "correct": "Gwent",
+      "wrong": ["Triple Triad", "Pazaak", "Caravan"]
     }
   },
   {
@@ -256,6 +396,11 @@
     "level": "normal",
     "en": {
       "question": "In Skyrim, what's the shout \"Fus Ro Dah\" called?",
+      "correct": "Unrelenting Force",
+      "wrong": ["Whirlwind Sprint", "Fire Breath", "Become Ethereal"]
+    },
+    "tr": {
+      "question": "Skyrim'de \"Fus Ro Dah\" bağırışının adı nedir?",
       "correct": "Unrelenting Force",
       "wrong": ["Whirlwind Sprint", "Fire Breath", "Become Ethereal"]
     }
@@ -267,6 +412,11 @@
       "question": "Which Fortnite mode came before Battle Royale?",
       "correct": "Save the World",
       "wrong": ["Creative", "Zero Build", "Team Rumble"]
+    },
+    "tr": {
+      "question": "Fortnite'ta Battle Royale'den önce gelen mod hangisiydi?",
+      "correct": "Save the World",
+      "wrong": ["Creative", "Zero Build", "Team Rumble"]
     }
   },
   {
@@ -274,6 +424,11 @@
     "level": "normal",
     "en": {
       "question": "How much boost does a small boost pad give in Rocket League?",
+      "correct": "12",
+      "wrong": ["10", "20", "25"]
+    },
+    "tr": {
+      "question": "Rocket League'de küçük boost padi ne kadar boost verir?",
       "correct": "12",
       "wrong": ["10", "20", "25"]
     }
@@ -285,6 +440,11 @@
       "question": "What's the research facility in Half-Life called?",
       "correct": "Black Mesa",
       "wrong": ["Aperture Science", "Umbrella", "Vault-Tec"]
+    },
+    "tr": {
+      "question": "Half-Life'taki araştırma tesisinin adı nedir?",
+      "correct": "Black Mesa",
+      "wrong": ["Aperture Science", "Umbrella", "Vault-Tec"]
     }
   },
   {
@@ -292,6 +452,11 @@
     "level": "normal",
     "en": {
       "question": "In Street Fighter, what does Ryu shout when he throws a fireball?",
+      "correct": "Hadouken",
+      "wrong": ["Shoryuken", "Tatsumaki", "Sonic Boom"]
+    },
+    "tr": {
+      "question": "Street Fighter'da Ryu ateş topu atarken ne bağırır?",
       "correct": "Hadouken",
       "wrong": ["Shoryuken", "Tatsumaki", "Sonic Boom"]
     }
@@ -303,6 +468,11 @@
       "question": "Who is the mayor of Pelican Town in Stardew Valley?",
       "correct": "Lewis",
       "wrong": ["Pierre", "Gus", "Willy"]
+    },
+    "tr": {
+      "question": "Stardew Valley'de Pelican Town'ın belediye başkanı kim?",
+      "correct": "Lewis",
+      "wrong": ["Pierre", "Gus", "Willy"]
     }
   },
   {
@@ -310,6 +480,11 @@
     "level": "normal",
     "en": {
       "question": "What's the official name of Mario Kart's \"blue shell\"?",
+      "correct": "Spiny Shell",
+      "wrong": ["Koopa Shell", "Buzzy Shell", "Leader Shell"]
+    },
+    "tr": {
+      "question": "Mario Kart'taki \"mavi kabuğun\" resmi adı nedir?",
       "correct": "Spiny Shell",
       "wrong": ["Koopa Shell", "Buzzy Shell", "Leader Shell"]
     }
@@ -321,6 +496,11 @@
       "question": "What was Pac-Man called when it first came out in Japan?",
       "correct": "Puck Man",
       "wrong": ["Paku Man", "Pac Ghost", "Munch Man"]
+    },
+    "tr": {
+      "question": "Pac-Man Japonya'da ilk çıktığında adı neydi?",
+      "correct": "Puck Man",
+      "wrong": ["Paku Man", "Pac Ghost", "Munch Man"]
     }
   },
   {
@@ -328,6 +508,11 @@
     "level": "normal",
     "en": {
       "question": "What does \"Dota\" stand for?",
+      "correct": "Defense of the Ancients",
+      "wrong": ["Duel of the Ancients", "Defenders of the Arena", "Domination of the Ancients"]
+    },
+    "tr": {
+      "question": "\"Dota\" neyin kısaltmasıdır?",
       "correct": "Defense of the Ancients",
       "wrong": ["Duel of the Ancients", "Defenders of the Arena", "Domination of the Ancients"]
     }
@@ -343,6 +528,15 @@
         "Global Logic and Data Operating System",
         "Guided Learning and Detection Operating System"
       ]
+    },
+    "tr": {
+      "question": "Portal'daki \"GLaDOS\" neyin kısaltmasıdır?",
+      "correct": "Genetic Lifeform and Disk Operating System",
+      "wrong": [
+        "General Laboratory Defense Operating System",
+        "Global Logic and Data Operating System",
+        "Guided Learning and Detection Operating System"
+      ]
     }
   },
   {
@@ -352,6 +546,15 @@
       "question": "Who was Kirby named after?",
       "correct": "A lawyer who defended Nintendo",
       "wrong": ["A Nintendo programmer", "A vacuum cleaner salesman", "Miyamoto's neighbour"]
+    },
+    "tr": {
+      "question": "Kirby'nin adı kimden geliyor?",
+      "correct": "Nintendo'yu savunan bir avukat",
+      "wrong": [
+        "Bir Nintendo programcısı",
+        "Bir elektrik süpürgesi satıcısı",
+        "Miyamoto'nun komşusu"
+      ]
     }
   },
   {
@@ -359,6 +562,11 @@
     "level": "hard",
     "en": {
       "question": "Which classic puzzle game was made by the studio behind GTA?",
+      "correct": "Lemmings",
+      "wrong": ["Worms", "Tetris", "Puzzle Bobble"]
+    },
+    "tr": {
+      "question": "GTA'nın arkasındaki stüdyonun yaptığı klasik bulmaca oyunu hangisi?",
       "correct": "Lemmings",
       "wrong": ["Worms", "Tetris", "Puzzle Bobble"]
     }
@@ -370,6 +578,11 @@
       "question": "Angry Birds and Clash of Clans both come from which country?",
       "correct": "Finland",
       "wrong": ["Sweden", "Denmark", "Canada"]
+    },
+    "tr": {
+      "question": "Angry Birds ve Clash of Clans hangi ülkeden çıktı?",
+      "correct": "Finlandiya",
+      "wrong": ["İsveç", "Danimarka", "Kanada"]
     }
   },
   {
@@ -379,6 +592,11 @@
       "question": "What did Nintendo make when it was founded in 1889?",
       "correct": "Playing cards",
       "wrong": ["Toys", "Board games", "Instant rice"]
+    },
+    "tr": {
+      "question": "Nintendo 1889'da kurulduğunda ne üretiyordu?",
+      "correct": "Oyun kâğıdı",
+      "wrong": ["Oyuncak", "Kutu oyunu", "Hazır pilav"]
     }
   },
   {
@@ -386,6 +604,11 @@
     "level": "hard",
     "en": {
       "question": "The PlayStation began as a CD add-on for which company's console?",
+      "correct": "Nintendo",
+      "wrong": ["Sega", "Atari", "Philips"]
+    },
+    "tr": {
+      "question": "PlayStation, hangi şirketin konsoluna CD eklentisi olarak başladı?",
       "correct": "Nintendo",
       "wrong": ["Sega", "Atari", "Philips"]
     }
@@ -397,6 +620,11 @@
       "question": "In which year did the first PlayStation come out in Japan?",
       "correct": "1994",
       "wrong": ["1993", "1995", "1996"]
+    },
+    "tr": {
+      "question": "İlk PlayStation Japonya'da hangi yıl çıktı?",
+      "correct": "1994",
+      "wrong": ["1993", "1995", "1996"]
     }
   },
   {
@@ -406,6 +634,11 @@
       "question": "Who was Overwatch's McCree originally named after?",
       "correct": "A Blizzard developer",
       "wrong": ["A Western film actor", "A famous outlaw", "The game director's dog"]
+    },
+    "tr": {
+      "question": "Overwatch'taki McCree'nin adı aslen kimden geliyordu?",
+      "correct": "Bir Blizzard geliştiricisi",
+      "wrong": ["Bir western filmi oyuncusu", "Ünlü bir kanun kaçağı", "Oyun yönetmeninin köpeği"]
     }
   }
 ]

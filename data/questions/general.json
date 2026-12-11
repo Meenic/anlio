@@ -24,6 +24,11 @@
       "question": "How many hearts does an octopus have?",
       "correct": "3",
       "wrong": ["1", "2", "8"]
+    },
+    "tr": {
+      "question": "Bir ahtapotun kaç kalbi vardır?",
+      "correct": "3",
+      "wrong": ["1", "2", "8"]
     }
   },
   {
@@ -33,6 +38,11 @@
       "question": "What colour is a polar bear's skin?",
       "correct": "Black",
       "wrong": ["White", "Pink", "Grey"]
+    },
+    "tr": {
+      "question": "Kutup ayısının derisi ne renktir?",
+      "correct": "Siyah",
+      "wrong": ["Beyaz", "Pembe", "Gri"]
     }
   },
   {
@@ -40,6 +50,11 @@
     "level": "normal",
     "en": {
       "question": "How many bones does an adult human have?",
+      "correct": "206",
+      "wrong": ["186", "226", "256"]
+    },
+    "tr": {
+      "question": "Yetişkin bir insanda kaç kemik vardır?",
       "correct": "206",
       "wrong": ["186", "226", "256"]
     }
@@ -51,6 +66,11 @@
       "question": "Which blood type is known as the universal donor?",
       "correct": "O negative",
       "wrong": ["AB positive", "A negative", "O positive"]
+    },
+    "tr": {
+      "question": "Hangi kan grubu evrensel verici olarak bilinir?",
+      "correct": "O negatif",
+      "wrong": ["AB pozitif", "A negatif", "O pozitif"]
     }
   },
   {
@@ -60,6 +80,11 @@
       "question": "Which element has the symbol \"Au\"?",
       "correct": "Gold",
       "wrong": ["Silver", "Aluminium", "Argon"]
+    },
+    "tr": {
+      "question": "Simgesi \"Au\" olan element hangisidir?",
+      "correct": "Altın",
+      "wrong": ["Gümüş", "Alüminyum", "Argon"]
     }
   },
   {
@@ -69,6 +94,11 @@
       "question": "What's the smallest country in the world?",
       "correct": "Vatican City",
       "wrong": ["Monaco", "San Marino", "Liechtenstein"]
+    },
+    "tr": {
+      "question": "Dünyanın en küçük ülkesi hangisidir?",
+      "correct": "Vatikan",
+      "wrong": ["Monako", "San Marino", "Lihtenştayn"]
     }
   },
   {
@@ -76,6 +106,11 @@
     "level": "normal",
     "en": {
       "question": "How many keys does a standard piano have?",
+      "correct": "88",
+      "wrong": ["76", "92", "64"]
+    },
+    "tr": {
+      "question": "Standart bir piyanoda kaç tuş vardır?",
       "correct": "88",
       "wrong": ["76", "92", "64"]
     }
@@ -87,6 +122,11 @@
       "question": "How many sides does a stop sign usually have?",
       "correct": "8",
       "wrong": ["6", "7", "10"]
+    },
+    "tr": {
+      "question": "Bir dur tabelasının genelde kaç kenarı vardır?",
+      "correct": "8",
+      "wrong": ["6", "7", "10"]
     }
   },
   {
@@ -94,6 +134,11 @@
     "level": "normal",
     "en": {
       "question": "About how long is a giraffe's tongue?",
+      "correct": "45 cm",
+      "wrong": ["15 cm", "25 cm", "1 m"]
+    },
+    "tr": {
+      "question": "Bir zürafanın dili yaklaşık ne kadar uzunluktadır?",
       "correct": "45 cm",
       "wrong": ["15 cm", "25 cm", "1 m"]
     }
@@ -114,6 +159,11 @@
       "question": "What does \"emoji\" mean in Japanese?",
       "correct": "Picture character",
       "wrong": ["Emotion icon", "Smiling face", "Small image"]
+    },
+    "tr": {
+      "question": "Japoncada \"emoji\" ne demek?",
+      "correct": "Resimli karakter",
+      "wrong": ["Duygu simgesi", "Gülen yüz", "Küçük resim"]
     }
   },
   {
@@ -122,6 +172,11 @@
     "en": {
       "question": "What does \"SOS\" stand for?",
       "correct": "Nothing, it's just easy in Morse code",
+      "wrong": ["Save Our Souls", "Save Our Ship", "Send Out Signal"]
+    },
+    "tr": {
+      "question": "\"SOS\" neyin kısaltmasıdır?",
+      "correct": "Hiçbir şeyin, Mors alfabesinde sadece kolay olduğu için seçildi",
       "wrong": ["Save Our Souls", "Save Our Ship", "Send Out Signal"]
     }
   },
@@ -132,6 +187,11 @@
       "question": "What's the area between your eyebrows called?",
       "correct": "Glabella",
       "wrong": ["Philtrum", "Septum", "Lunula"]
+    },
+    "tr": {
+      "question": "Kaşların arasındaki bölgeye ne denir?",
+      "correct": "Glabella",
+      "wrong": ["Filtrum", "Septum", "Lunula"]
     }
   },
   {
@@ -141,6 +201,11 @@
       "question": "Bluetooth is named after a…",
       "correct": "Viking king",
       "wrong": ["Dentist", "Blue shark", "Swedish town"]
+    },
+    "tr": {
+      "question": "Bluetooth adı nereden geliyor?",
+      "correct": "Bir Viking kralı",
+      "wrong": ["Bir diş hekimi", "Bir mavi köpekbalığı", "Bir İsveç kasabası"]
     }
   },
   {
@@ -150,6 +215,11 @@
       "question": "Which country has the most time zones?",
       "correct": "France",
       "wrong": ["Russia", "United States", "China"]
+    },
+    "tr": {
+      "question": "En çok saat dilimine sahip ülke hangisidir?",
+      "correct": "Fransa",
+      "wrong": ["Rusya", "Amerika Birleşik Devletleri", "Çin"]
     }
   },
   {
@@ -159,6 +229,11 @@
       "question": "Oxford University was already teaching before which of these was founded?",
       "correct": "The Aztec city of Tenochtitlan",
       "wrong": ["The Roman Empire", "The first Olympic Games", "The Viking Age"]
+    },
+    "tr": {
+      "question": "Oxford Üniversitesi, şunlardan hangisi kurulmadan önce bile ders veriyordu?",
+      "correct": "Aztek şehri Tenochtitlan",
+      "wrong": ["Roma İmparatorluğu", "İlk Olimpiyat Oyunları", "Viking Çağı"]
     }
   },
   {
@@ -168,6 +243,11 @@
       "question": "Who lived closer in time to the Moon landing than to the building of the Great Pyramid?",
       "correct": "Cleopatra",
       "wrong": ["Tutankhamun", "Ramesses II", "Nefertiti"]
+    },
+    "tr": {
+      "question": "Hangisi, Büyük Piramit'in yapılışından çok Ay'a inişe yakın bir dönemde yaşadı?",
+      "correct": "Kleopatra",
+      "wrong": ["Tutankamon", "II. Ramses", "Nefertiti"]
     }
   },
   {
@@ -177,6 +257,11 @@
       "question": "Which planet spins on its side?",
       "correct": "Uranus",
       "wrong": ["Neptune", "Saturn", "Jupiter"]
+    },
+    "tr": {
+      "question": "Hangi gezegen yan yatmış halde döner?",
+      "correct": "Uranüs",
+      "wrong": ["Neptün", "Satürn", "Jüpiter"]
     }
   },
   {
@@ -186,6 +271,11 @@
       "question": "About how long does sunlight take to reach Earth?",
       "correct": "About 8 minutes",
       "wrong": ["About 8 seconds", "About 1 hour", "About 1 day"]
+    },
+    "tr": {
+      "question": "Güneş ışığının Dünya'ya ulaşması yaklaşık ne kadar sürer?",
+      "correct": "Yaklaşık 8 dakika",
+      "wrong": ["Yaklaşık 8 saniye", "Yaklaşık 1 saat", "Yaklaşık 1 gün"]
     }
   },
   {
@@ -193,6 +283,11 @@
     "level": "normal",
     "en": {
       "question": "How many time zones does China use?",
+      "correct": "1",
+      "wrong": ["2", "3", "4"]
+    },
+    "tr": {
+      "question": "Çin kaç saat dilimi kullanır?",
       "correct": "1",
       "wrong": ["2", "3", "4"]
     }
@@ -204,6 +299,11 @@
       "question": "Which country has the longest coastline?",
       "correct": "Canada",
       "wrong": ["Russia", "Australia", "Indonesia"]
+    },
+    "tr": {
+      "question": "En uzun kıyı şeridine sahip ülke hangisidir?",
+      "correct": "Kanada",
+      "wrong": ["Rusya", "Avustralya", "Endonezya"]
     }
   },
   {
@@ -213,6 +313,11 @@
       "question": "Which is the hottest planet in the solar system?",
       "correct": "Venus",
       "wrong": ["Mercury", "Mars", "Jupiter"]
+    },
+    "tr": {
+      "question": "Güneş Sistemi'ndeki en sıcak gezegen hangisidir?",
+      "correct": "Venüs",
+      "wrong": ["Merkür", "Mars", "Jüpiter"]
     }
   },
   {
@@ -222,6 +327,11 @@
       "question": "How many bones are in a shark's skeleton?",
       "correct": "None",
       "wrong": ["About 100", "About 200", "About 300"]
+    },
+    "tr": {
+      "question": "Bir köpekbalığının iskeletinde kaç kemik vardır?",
+      "correct": "Hiç yok",
+      "wrong": ["Yaklaşık 100", "Yaklaşık 200", "Yaklaşık 300"]
     }
   },
   {
@@ -231,6 +341,11 @@
       "question": "Which animal's fingerprints are hard to tell apart from a human's?",
       "correct": "Koala",
       "wrong": ["Sloth", "Panda", "Raccoon"]
+    },
+    "tr": {
+      "question": "Hangi hayvanın parmak izi insanınkinden zor ayırt edilir?",
+      "correct": "Koala",
+      "wrong": ["Tembel hayvan", "Panda", "Rakun"]
     }
   },
   {
@@ -240,6 +355,11 @@
       "question": "Which mammal has the longest pregnancy?",
       "correct": "Elephant",
       "wrong": ["Blue whale", "Giraffe", "Rhinoceros"]
+    },
+    "tr": {
+      "question": "Hangi memelinin gebelik süresi en uzundur?",
+      "correct": "Fil",
+      "wrong": ["Mavi balina", "Zürafa", "Gergedan"]
     }
   },
   {
@@ -249,6 +369,11 @@
       "question": "Which was the first country where all women could vote in national elections?",
       "correct": "New Zealand",
       "wrong": ["United Kingdom", "United States", "Finland"]
+    },
+    "tr": {
+      "question": "Tüm kadınların ulusal seçimlerde oy kullanabildiği ilk ülke hangisidir?",
+      "correct": "Yeni Zelanda",
+      "wrong": ["Birleşik Krallık", "Amerika Birleşik Devletleri", "Finlandiya"]
     }
   },
   {
@@ -258,6 +383,11 @@
       "question": "Which country has the only national flag that isn't a rectangle?",
       "correct": "Nepal",
       "wrong": ["Bhutan", "Sri Lanka", "Mongolia"]
+    },
+    "tr": {
+      "question": "Hangi ülkenin bayrağı dikdörtgen olmayan tek ulusal bayraktır?",
+      "correct": "Nepal",
+      "wrong": ["Butan", "Sri Lanka", "Moğolistan"]
     }
   },
   {
@@ -267,6 +397,11 @@
       "question": "Before Tokyo, which city was Japan's capital for over 1,000 years?",
       "correct": "Kyoto",
       "wrong": ["Osaka", "Nara", "Hiroshima"]
+    },
+    "tr": {
+      "question": "Tokyo'dan önce Japonya'nın 1.000 yıldan fazla başkenti olan şehir hangisidir?",
+      "correct": "Kyoto",
+      "wrong": ["Osaka", "Nara", "Hiroşima"]
     }
   },
   {
@@ -289,6 +424,15 @@
         "Light Activated Sensor of Electromagnetic Radiation",
         "Luminous Amplification by Simulated Emission of Rays"
       ]
+    },
+    "tr": {
+      "question": "\"Laser\" neyin kısaltmasıdır?",
+      "correct": "Light Amplification by Stimulated Emission of Radiation",
+      "wrong": [
+        "Linear Amplification by Stimulated Energy Release",
+        "Light Activated Sensor of Electromagnetic Radiation",
+        "Luminous Amplification by Simulated Emission of Rays"
+      ]
     }
   },
   {
@@ -298,6 +442,11 @@
       "question": "What's the groove between your nose and upper lip called?",
       "correct": "Philtrum",
       "wrong": ["Septum", "Tragus", "Columella"]
+    },
+    "tr": {
+      "question": "Burun ile üst dudak arasındaki oluğa ne denir?",
+      "correct": "Filtrum",
+      "wrong": ["Septum", "Tragus", "Kolumella"]
     }
   },
   {
@@ -305,6 +454,11 @@
     "level": "normal",
     "en": {
       "question": "What was Google called when it was a Stanford research project?",
+      "correct": "BackRub",
+      "wrong": ["Googol", "PageRank", "WebCrawler"]
+    },
+    "tr": {
+      "question": "Google, Stanford'da bir araştırma projesiyken adı neydi?",
       "correct": "BackRub",
       "wrong": ["Googol", "PageRank", "WebCrawler"]
     }
@@ -316,6 +470,11 @@
       "question": "The word \"robot\" comes from a Czech word meaning…",
       "correct": "Forced labour",
       "wrong": ["Metal man", "Thinking machine", "Helper"]
+    },
+    "tr": {
+      "question": "\"Robot\" kelimesinin kökü olan Çekçe sözcük ne anlama gelir?",
+      "correct": "Angarya",
+      "wrong": ["Metal adam", "Düşünen makine", "Yardımcı"]
     }
   },
   {
@@ -325,6 +484,11 @@
       "question": "Which of these is a berry, botanically?",
       "correct": "Banana",
       "wrong": ["Strawberry", "Raspberry", "Blackberry"]
+    },
+    "tr": {
+      "question": "Botanik açıdan bunlardan hangisi üzümsü meyvedir (bakka)?",
+      "correct": "Muz",
+      "wrong": ["Çilek", "Ahududu", "Böğürtlen"]
     }
   },
   {
@@ -334,6 +498,11 @@
       "question": "What's Scotland's national animal?",
       "correct": "Unicorn",
       "wrong": ["Red deer", "Golden eagle", "Highland cow"]
+    },
+    "tr": {
+      "question": "İskoçya'nın ulusal hayvanı nedir?",
+      "correct": "Tekboynuz",
+      "wrong": ["Kızıl geyik", "Altın kartal", "Highland sığırı"]
     }
   },
   {
@@ -343,6 +512,11 @@
       "question": "What's the medical word for \"pins and needles\"?",
       "correct": "Paresthesia",
       "wrong": ["Neuralgia", "Vertigo", "Tinnitus"]
+    },
+    "tr": {
+      "question": "\"Karıncalanma\" için kullanılan tıbbi terim nedir?",
+      "correct": "Parestezi",
+      "wrong": ["Nevralji", "Vertigo", "Tinnitus"]
     }
   },
   {
@@ -352,6 +526,11 @@
       "question": "Measured from its base on the sea floor, which mountain is the world's tallest?",
       "correct": "Mauna Kea",
       "wrong": ["Mount Everest", "K2", "Kilimanjaro"]
+    },
+    "tr": {
+      "question": "Deniz tabanındaki kökünden ölçüldüğünde dünyanın en yüksek dağı hangisidir?",
+      "correct": "Mauna Kea",
+      "wrong": ["Everest Dağı", "K2", "Kilimanjaro"]
     }
   },
   {
@@ -361,6 +540,11 @@
       "question": "Which of these was invented first?",
       "correct": "Fax machine",
       "wrong": ["Telephone", "Radio", "Television"]
+    },
+    "tr": {
+      "question": "Bunlardan hangisi en önce icat edildi?",
+      "correct": "Faks makinesi",
+      "wrong": ["Telefon", "Radyo", "Televizyon"]
     }
   },
   {
@@ -370,6 +554,11 @@
       "question": "Woolly mammoths were still alive when which of these was built?",
       "correct": "Great Pyramid of Giza",
       "wrong": ["The Colosseum", "The Parthenon", "Machu Picchu"]
+    },
+    "tr": {
+      "question": "Yünlü mamutlar hâlâ yaşıyorken bunlardan hangisi inşa edildi?",
+      "correct": "Gize Büyük Piramidi",
+      "wrong": ["Kolezyum", "Partenon", "Machu Picchu"]
     }
   },
   {
@@ -379,6 +568,11 @@
       "question": "How long did the shortest war on record last?",
       "correct": "Under an hour",
       "wrong": ["About a day", "About a week", "About a month"]
+    },
+    "tr": {
+      "question": "Kayıtlara geçen en kısa savaş ne kadar sürdü?",
+      "correct": "Bir saatten az",
+      "wrong": ["Yaklaşık bir gün", "Yaklaşık bir hafta", "Yaklaşık bir ay"]
     }
   },
   {
@@ -388,6 +582,11 @@
       "question": "Pluto's surface area is just a bit bigger than which country's?",
       "correct": "Russia",
       "wrong": ["Canada", "China", "Australia"]
+    },
+    "tr": {
+      "question": "Plüton'un yüzey alanı hangi ülkeninkinden biraz daha büyüktür?",
+      "correct": "Rusya",
+      "wrong": ["Kanada", "Çin", "Avustralya"]
     }
   },
   {
@@ -397,6 +596,11 @@
       "question": "What was the first item scanned with a barcode at a shop checkout?",
       "correct": "A pack of chewing gum",
       "wrong": ["A box of cereal", "A can of soup", "A bottle of cola"]
+    },
+    "tr": {
+      "question": "Bir market kasasında barkodla okutulan ilk ürün neydi?",
+      "correct": "Bir paket sakız",
+      "wrong": ["Bir kutu mısır gevreği", "Bir konserve çorba", "Bir şişe kola"]
     }
   },
   {
@@ -406,6 +610,11 @@
       "question": "What were kiwifruit called before New Zealand growers renamed them for export?",
       "correct": "Chinese gooseberry",
       "wrong": ["Fuzzy plum", "Hairy melon", "Green apricot"]
+    },
+    "tr": {
+      "question": "Yeni Zelandalı üreticiler ihracat için adını değiştirmeden önce kivi neyle anılıyordu?",
+      "correct": "Çin bektaşi üzümü",
+      "wrong": ["Tüylü erik", "Tüylü kavun", "Yeşil kayısı"]
     }
   }
 ]

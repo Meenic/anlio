@@ -6,6 +6,11 @@
       "question": "What's the capital of New Zealand?",
       "correct": "Wellington",
       "wrong": ["Auckland", "Christchurch", "Queenstown"]
+    },
+    "tr": {
+      "question": "Yeni Zelanda'nın başkenti neresi?",
+      "correct": "Wellington",
+      "wrong": ["Auckland", "Christchurch", "Queenstown"]
     }
   },
   {
@@ -15,6 +20,11 @@
       "question": "Which river flows through four national capitals, more than any other?",
       "correct": "Danube",
       "wrong": ["Rhine", "Nile", "Volga"]
+    },
+    "tr": {
+      "question": "Dört ülke başkentinden geçerek bu konuda rekor sahibi olan nehir hangisi?",
+      "correct": "Tuna",
+      "wrong": ["Ren", "Nil", "Volga"]
     }
   },
   {
@@ -24,6 +34,11 @@
       "question": "In which trench is the deepest known point of the ocean?",
       "correct": "Mariana Trench",
       "wrong": ["Tonga Trench", "Puerto Rico Trench", "Java Trench"]
+    },
+    "tr": {
+      "question": "Okyanusun bilinen en derin noktası hangi çukurda?",
+      "correct": "Mariana Çukuru",
+      "wrong": ["Tonga Çukuru", "Porto Riko Çukuru", "Java Çukuru"]
     }
   },
   {
@@ -33,6 +48,11 @@
       "question": "Which country is completely surrounded by South Africa?",
       "correct": "Lesotho",
       "wrong": ["Eswatini", "Botswana", "Namibia"]
+    },
+    "tr": {
+      "question": "Hangi ülke tamamen Güney Afrika'yla çevrilidir?",
+      "correct": "Lesotho",
+      "wrong": ["Esvatini", "Botsvana", "Namibya"]
     }
   },
   {
@@ -42,6 +62,11 @@
       "question": "Which two countries share the world's longest border by total length?",
       "correct": "Canada and the US",
       "wrong": ["Russia and Kazakhstan", "Chile and Argentina", "China and Mongolia"]
+    },
+    "tr": {
+      "question": "Hangi iki ülke dünyanın en uzun ortak sınırını paylaşır?",
+      "correct": "Kanada ve ABD",
+      "wrong": ["Rusya ve Kazakistan", "Şili ve Arjantin", "Çin ve Moğolistan"]
     }
   },
   {
@@ -51,6 +76,11 @@
       "question": "Which continent has the most countries?",
       "correct": "Africa",
       "wrong": ["Asia", "Europe", "South America"]
+    },
+    "tr": {
+      "question": "En çok ülkeye sahip kıta hangisi?",
+      "correct": "Afrika",
+      "wrong": ["Asya", "Avrupa", "Güney Amerika"]
     }
   },
   {
@@ -60,6 +90,11 @@
       "question": "Which country's flag has a cedar tree on it?",
       "correct": "Lebanon",
       "wrong": ["Cyprus", "Canada", "Jordan"]
+    },
+    "tr": {
+      "question": "Hangi ülkenin bayrağında sedir ağacı var?",
+      "correct": "Lübnan",
+      "wrong": ["Kıbrıs", "Kanada", "Ürdün"]
     }
   },
   {
@@ -69,6 +104,11 @@
       "question": "Which are South America's only two landlocked countries?",
       "correct": "Bolivia and Paraguay",
       "wrong": ["Bolivia and Uruguay", "Paraguay and Ecuador", "Bolivia and Peru"]
+    },
+    "tr": {
+      "question": "Güney Amerika'da denize kıyısı olmayan tek iki ülke hangileri?",
+      "correct": "Bolivya ve Paraguay",
+      "wrong": ["Bolivya ve Uruguay", "Paraguay ve Ekvador", "Bolivya ve Peru"]
     }
   },
   {
@@ -76,6 +116,11 @@
     "level": "normal",
     "en": {
       "question": "What's the northernmost capital of an independent country?",
+      "correct": "Reykjavík",
+      "wrong": ["Oslo", "Helsinki", "Tallinn"]
+    },
+    "tr": {
+      "question": "Bağımsız bir ülkenin en kuzeydeki başkenti neresi?",
       "correct": "Reykjavík",
       "wrong": ["Oslo", "Helsinki", "Tallinn"]
     }
@@ -87,6 +132,11 @@
       "question": "Argentina's name comes from the Latin word for which metal?",
       "correct": "Silver",
       "wrong": ["Gold", "Copper", "Tin"]
+    },
+    "tr": {
+      "question": "Arjantin'in adı, hangi metalin Latince karşılığından gelir?",
+      "correct": "Gümüş",
+      "wrong": ["Altın", "Bakır", "Kalay"]
     }
   },
   {
@@ -96,6 +146,11 @@
       "question": "What does the name \"Venezuela\" mean?",
       "correct": "Little Venice",
       "wrong": ["Land of Silver", "Golden Valley", "Great Water"]
+    },
+    "tr": {
+      "question": "\"Venezuela\" adı ne anlama gelir?",
+      "correct": "Küçük Venedik",
+      "wrong": ["Gümüş Diyarı", "Altın Vadi", "Büyük Su"]
     }
   },
   {
@@ -105,6 +160,11 @@
       "question": "What's the largest desert in the world?",
       "correct": "Antarctic Desert",
       "wrong": ["Sahara", "Gobi", "Arabian Desert"]
+    },
+    "tr": {
+      "question": "Dünyanın en büyük çölü hangisi?",
+      "correct": "Antarktika Çölü",
+      "wrong": ["Sahra", "Gobi", "Arap Çölü"]
     }
   },
   {
@@ -114,6 +174,11 @@
       "question": "Which is the only country in all four hemispheres?",
       "correct": "Kiribati",
       "wrong": ["Fiji", "Indonesia", "Ecuador"]
+    },
+    "tr": {
+      "question": "Dört yarımkürenin hepsinde yer alan tek ülke hangisi?",
+      "correct": "Kiribati",
+      "wrong": ["Fiji", "Endonezya", "Ekvador"]
     }
   },
   {
@@ -123,6 +188,11 @@
       "question": "Which country has more ancient pyramids than Egypt?",
       "correct": "Sudan",
       "wrong": ["Mexico", "Peru", "Libya"]
+    },
+    "tr": {
+      "question": "Hangi ülkede Mısır'dan daha fazla antik piramit var?",
+      "correct": "Sudan",
+      "wrong": ["Meksika", "Peru", "Libya"]
     }
   },
   {
@@ -132,6 +202,11 @@
       "question": "Which is the only named sea with no coastline?",
       "correct": "Sargasso Sea",
       "wrong": ["Coral Sea", "Weddell Sea", "Tasman Sea"]
+    },
+    "tr": {
+      "question": "Kıyısı olmayan tek adlandırılmış deniz hangisi?",
+      "correct": "Sargasso Denizi",
+      "wrong": ["Mercan Denizi", "Weddell Denizi", "Tasman Denizi"]
     }
   },
   {
@@ -139,6 +214,11 @@
     "level": "normal",
     "en": {
       "question": "What's the capital of Canada?",
+      "correct": "Ottawa",
+      "wrong": ["Toronto", "Vancouver", "Montreal"]
+    },
+    "tr": {
+      "question": "Kanada'nın başkenti neresi?",
       "correct": "Ottawa",
       "wrong": ["Toronto", "Vancouver", "Montreal"]
     }
@@ -150,6 +230,11 @@
       "question": "Which country has more lakes than any other?",
       "correct": "Canada",
       "wrong": ["Finland", "Russia", "Sweden"]
+    },
+    "tr": {
+      "question": "Hangi ülke diğer tüm ülkelerden daha fazla göle sahip?",
+      "correct": "Kanada",
+      "wrong": ["Finlandiya", "Rusya", "İsveç"]
     }
   },
   {
@@ -159,6 +244,11 @@
       "question": "What's the largest island in the world?",
       "correct": "Greenland",
       "wrong": ["New Guinea", "Borneo", "Madagascar"]
+    },
+    "tr": {
+      "question": "Dünyanın en büyük adası hangisi?",
+      "correct": "Grönland",
+      "wrong": ["Yeni Gine", "Borneo", "Madagaskar"]
     }
   },
   {
@@ -168,6 +258,11 @@
       "question": "Which mountain range forms part of the border between Europe and Asia?",
       "correct": "Ural Mountains",
       "wrong": ["Alps", "Carpathians", "Altai Mountains"]
+    },
+    "tr": {
+      "question": "Hangi dağ silsilesi Avrupa ile Asya arasındaki sınırın bir parçasını oluşturur?",
+      "correct": "Ural Dağları",
+      "wrong": ["Alpler", "Karpatlar", "Altay Dağları"]
     }
   },
   {
@@ -177,6 +272,11 @@
       "question": "Which strait splits Istanbul between Europe and Asia?",
       "correct": "Bosporus",
       "wrong": ["Dardanelles", "Strait of Gibraltar", "Strait of Hormuz"]
+    },
+    "tr": {
+      "question": "Karadeniz'i Marmara Denizi'ne bağlayan boğaz hangisi?",
+      "correct": "İstanbul Boğazı",
+      "wrong": ["Çanakkale Boğazı", "Cebelitarık Boğazı", "Hürmüz Boğazı"]
     }
   },
   {
@@ -186,6 +286,11 @@
       "question": "Where is the lowest land on Earth?",
       "correct": "Dead Sea shore",
       "wrong": ["Death Valley", "Caspian Depression", "Lake Assal"]
+    },
+    "tr": {
+      "question": "Dünyanın en alçak kara noktası neresi?",
+      "correct": "Ölü Deniz kıyısı",
+      "wrong": ["Ölüm Vadisi", "Hazar Çöküntüsü", "Assal Gölü"]
     }
   },
   {
@@ -195,6 +300,11 @@
       "question": "What's the longest mountain range on land?",
       "correct": "Andes",
       "wrong": ["Rocky Mountains", "Himalayas", "Alps"]
+    },
+    "tr": {
+      "question": "Karadaki en uzun dağ silsilesi hangisi?",
+      "correct": "And Dağları",
+      "wrong": ["Kayalık Dağlar", "Himalayalar", "Alpler"]
     }
   },
   {
@@ -204,6 +314,11 @@
       "question": "Which country splits its government between three capital cities?",
       "correct": "South Africa",
       "wrong": ["Nigeria", "Kenya", "Egypt"]
+    },
+    "tr": {
+      "question": "Hangi ülke hükümetini üç başkent arasında bölüştürür?",
+      "correct": "Güney Afrika",
+      "wrong": ["Nijerya", "Kenya", "Mısır"]
     }
   },
   {
@@ -213,6 +328,11 @@
       "question": "What does \"Sahara\" mean in Arabic?",
       "correct": "Desert",
       "wrong": ["Sand sea", "Sun land", "Great dry"]
+    },
+    "tr": {
+      "question": "\"Sahra\" Arapçada ne demek?",
+      "correct": "Çöl",
+      "wrong": ["Kum denizi", "Güneş diyarı", "Büyük kuraklık"]
     }
   },
   {
@@ -222,6 +342,11 @@
       "question": "What does \"Rio de Janeiro\" mean?",
       "correct": "January River",
       "wrong": ["River of Gold", "River of Kings", "River of Joy"]
+    },
+    "tr": {
+      "question": "\"Rio de Janeiro\" ne anlama gelir?",
+      "correct": "Ocak Nehri",
+      "wrong": ["Altın Nehri", "Kralların Nehri", "Neşe Nehri"]
     }
   },
   {
@@ -231,6 +356,11 @@
       "question": "What's the world's largest lake?",
       "correct": "Caspian Sea",
       "wrong": ["Lake Superior", "Lake Victoria", "Lake Baikal"]
+    },
+    "tr": {
+      "question": "Dünyanın en büyük gölü hangisi?",
+      "correct": "Hazar Denizi",
+      "wrong": ["Superior Gölü", "Victoria Gölü", "Baykal Gölü"]
     }
   },
   {
@@ -240,6 +370,11 @@
       "question": "Which is the only national capital that borders two countries?",
       "correct": "Bratislava",
       "wrong": ["Vienna", "Vaduz", "Luxembourg"]
+    },
+    "tr": {
+      "question": "İki ülkeyle sınırı olan tek başkent hangisi?",
+      "correct": "Bratislava",
+      "wrong": ["Viyana", "Vaduz", "Lüksemburg"]
     }
   },
   {
@@ -249,6 +384,11 @@
       "question": "Which two countries are doubly landlocked, surrounded only by landlocked countries?",
       "correct": "Liechtenstein and Uzbekistan",
       "wrong": ["Switzerland and Mongolia", "Austria and Kazakhstan", "Andorra and Nepal"]
+    },
+    "tr": {
+      "question": "Hangi iki ülke çifte denize kıyısızdır, yani yalnızca denize kıyısı olmayan ülkelerle çevrilidir?",
+      "correct": "Liechtenstein ve Özbekistan",
+      "wrong": ["İsviçre ve Moğolistan", "Avusturya ve Kazakistan", "Andorra ve Nepal"]
     }
   },
   {
@@ -258,6 +398,11 @@
       "question": "What's the name of the point in the ocean farthest from any land?",
       "correct": "Point Nemo",
       "wrong": ["Point Zero", "Point Omega", "Point Abyss"]
+    },
+    "tr": {
+      "question": "Okyanusta herhangi bir karadan en uzak noktanın adı nedir?",
+      "correct": "Nemo Noktası",
+      "wrong": ["Sıfır Noktası", "Omega Noktası", "Uçurum Noktası"]
     }
   },
   {
@@ -267,6 +412,11 @@
       "question": "Which is the only country crossed by both the Equator and the Tropic of Capricorn?",
       "correct": "Brazil",
       "wrong": ["Ecuador", "Indonesia", "Kenya"]
+    },
+    "tr": {
+      "question": "Hem Ekvator'un hem de Oğlak Dönencesi'nin geçtiği tek ülke hangisi?",
+      "correct": "Brezilya",
+      "wrong": ["Ekvador", "Endonezya", "Kenya"]
     }
   },
   {
@@ -276,6 +426,11 @@
       "question": "Which city is built on 118 small islands linked by canals and bridges?",
       "correct": "Venice",
       "wrong": ["Amsterdam", "Bruges", "Stockholm"]
+    },
+    "tr": {
+      "question": "Kanallar ve köprülerle birbirine bağlı 118 küçük adanın üzerine kurulu şehir hangisi?",
+      "correct": "Venedik",
+      "wrong": ["Amsterdam", "Bruges", "Stokholm"]
     }
   },
   {
@@ -285,6 +440,11 @@
       "question": "Mount Everest's summit sits on the border of Nepal and which country?",
       "correct": "China",
       "wrong": ["India", "Bhutan", "Pakistan"]
+    },
+    "tr": {
+      "question": "Everest'in zirvesi Nepal ile hangi ülkenin sınırında yer alır?",
+      "correct": "Çin",
+      "wrong": ["Hindistan", "Butan", "Pakistan"]
     }
   },
   {
@@ -294,6 +454,11 @@
       "question": "Which country's flag has a dragon on it?",
       "correct": "Bhutan",
       "wrong": ["Nepal", "Sri Lanka", "Mongolia"]
+    },
+    "tr": {
+      "question": "Hangi ülkenin bayrağında ejderha var?",
+      "correct": "Butan",
+      "wrong": ["Nepal", "Sri Lanka", "Moğolistan"]
     }
   },
   {
@@ -301,6 +466,11 @@
     "level": "normal",
     "en": {
       "question": "What's Uluru's other official name?",
+      "correct": "Ayers Rock",
+      "wrong": ["Kings Rock", "Sturt Rock", "Red Centre Rock"]
+    },
+    "tr": {
+      "question": "Uluru'nun diğer resmi adı nedir?",
       "correct": "Ayers Rock",
       "wrong": ["Kings Rock", "Sturt Rock", "Red Centre Rock"]
     }
@@ -312,6 +482,11 @@
       "question": "What's the world's tallest uninterrupted waterfall?",
       "correct": "Angel Falls",
       "wrong": ["Victoria Falls", "Niagara Falls", "Iguazu Falls"]
+    },
+    "tr": {
+      "question": "Dünyanın kesintisiz en yüksek şelalesi hangisi?",
+      "correct": "Angel Şelalesi",
+      "wrong": ["Victoria Şelalesi", "Niagara Şelalesi", "Iguazu Şelalesi"]
     }
   },
   {
@@ -321,6 +496,11 @@
       "question": "Which country was called Ceylon until 1972?",
       "correct": "Sri Lanka",
       "wrong": ["Myanmar", "Bangladesh", "Maldives"]
+    },
+    "tr": {
+      "question": "1972'ye kadar Seylan adıyla anılan ülke hangisi?",
+      "correct": "Sri Lanka",
+      "wrong": ["Myanmar", "Bangladeş", "Maldivler"]
     }
   },
   {
@@ -330,6 +510,11 @@
       "question": "Which sea separates Italy from the Balkans?",
       "correct": "Adriatic Sea",
       "wrong": ["Aegean Sea", "Tyrrhenian Sea", "Ligurian Sea"]
+    },
+    "tr": {
+      "question": "İtalya'yı Balkanlar'dan ayıran deniz hangisi?",
+      "correct": "Adriyatik Denizi",
+      "wrong": ["Ege Denizi", "Tiren Denizi", "Liguria Denizi"]
     }
   },
   {
@@ -339,6 +524,11 @@
       "question": "Which river flows through Baghdad?",
       "correct": "Tigris",
       "wrong": ["Euphrates", "Jordan", "Nile"]
+    },
+    "tr": {
+      "question": "Bağdat'ın içinden hangi nehir geçer?",
+      "correct": "Dicle",
+      "wrong": ["Fırat", "Ürdün", "Nil"]
     }
   },
   {
@@ -348,6 +538,11 @@
       "question": "Which country do the Galápagos Islands belong to?",
       "correct": "Ecuador",
       "wrong": ["Peru", "Chile", "Colombia"]
+    },
+    "tr": {
+      "question": "Galápagos Adaları hangi ülkeye ait?",
+      "correct": "Ekvador",
+      "wrong": ["Peru", "Şili", "Kolombiya"]
     }
   },
   {
@@ -357,6 +552,11 @@
       "question": "What does \"Himalaya\" mean in Sanskrit?",
       "correct": "Abode of snow",
       "wrong": ["Roof of the world", "Home of the gods", "Land of clouds"]
+    },
+    "tr": {
+      "question": "\"Himalaya\" Sanskritçede ne anlama gelir?",
+      "correct": "Karların yurdu",
+      "wrong": ["Dünyanın çatısı", "Tanrıların evi", "Bulutlar diyarı"]
     }
   },
   {
@@ -366,6 +566,11 @@
       "question": "What does the name \"Mississippi\" mean?",
       "correct": "Great River",
       "wrong": ["Muddy Water", "Long Snake", "Father of Waters"]
+    },
+    "tr": {
+      "question": "\"Mississippi\" adı ne anlama gelir?",
+      "correct": "Büyük Nehir",
+      "wrong": ["Çamurlu Su", "Uzun Yılan", "Suların Babası"]
     }
   },
   {
@@ -375,6 +580,11 @@
       "question": "What does the name \"Hong Kong\" mean?",
       "correct": "Fragrant harbour",
       "wrong": ["Deep harbour", "Pearl harbour", "Golden harbour"]
+    },
+    "tr": {
+      "question": "\"Hong Kong\" adı ne anlama gelir?",
+      "correct": "Kokulu liman",
+      "wrong": ["Derin liman", "İnci limanı", "Altın liman"]
     }
   },
   {
@@ -384,6 +594,11 @@
       "question": "Lake Baikal holds about how much of the world's unfrozen fresh water?",
       "correct": "About a fifth",
       "wrong": ["About a tenth", "About a third", "About half"]
+    },
+    "tr": {
+      "question": "Baykal Gölü, dünyadaki donmamış tatlı suyun yaklaşık ne kadarını barındırır?",
+      "correct": "Yaklaşık beşte birini",
+      "wrong": ["Yaklaşık onda birini", "Yaklaşık üçte birini", "Yaklaşık yarısını"]
     }
   },
   {
@@ -393,6 +608,11 @@
       "question": "Which is the largest country with no permanent rivers?",
       "correct": "Saudi Arabia",
       "wrong": ["Libya", "Algeria", "Egypt"]
+    },
+    "tr": {
+      "question": "Kalıcı nehri olmayan en büyük ülke hangisi?",
+      "correct": "Suudi Arabistan",
+      "wrong": ["Libya", "Cezayir", "Mısır"]
     }
   },
   {
@@ -402,6 +622,11 @@
       "question": "The Diomede Islands, under 4 km apart, belong to which two countries?",
       "correct": "Russia and the US",
       "wrong": ["Canada and the US", "Russia and Japan", "Canada and Russia"]
+    },
+    "tr": {
+      "question": "Aralarında 4 km'den az mesafe bulunan Diomede Adaları hangi iki ülkeye ait?",
+      "correct": "Rusya ve ABD",
+      "wrong": ["Kanada ve ABD", "Rusya ve Japonya", "Kanada ve Rusya"]
     }
   }
 ]

@@ -6,6 +6,11 @@
       "question": "Which country won the very first World Cup, in 1930?",
       "correct": "Uruguay",
       "wrong": ["Argentina", "Brazil", "Italy"]
+    },
+    "tr": {
+      "question": "1930'daki ilk Dünya Kupası'nı hangi ülke kazandı?",
+      "correct": "Uruguay",
+      "wrong": ["Arjantin", "Brezilya", "İtalya"]
     }
   },
   {
@@ -15,6 +20,11 @@
       "question": "Maradona's \"Hand of God\" goal at the 1986 World Cup was scored against which team?",
       "correct": "England",
       "wrong": ["West Germany", "Belgium", "Italy"]
+    },
+    "tr": {
+      "question": "Maradona'nın 1986 Dünya Kupası'ndaki \"Tanrı'nın Eli\" golü hangi takıma atıldı?",
+      "correct": "İngiltere",
+      "wrong": ["Batı Almanya", "Belçika", "İtalya"]
     }
   },
   {
@@ -22,6 +32,11 @@
     "level": "normal",
     "en": {
       "question": "Who scored the winning goal in the 2010 World Cup final, in extra time?",
+      "correct": "Andrés Iniesta",
+      "wrong": ["Xavi", "David Villa", "Fernando Torres"]
+    },
+    "tr": {
+      "question": "2010 Dünya Kupası finalinde uzatmalarda galibiyet golünü kim attı?",
       "correct": "Andrés Iniesta",
       "wrong": ["Xavi", "David Villa", "Fernando Torres"]
     }
@@ -33,6 +48,11 @@
       "question": "Who scored a hat-trick for England in the 1966 World Cup final?",
       "correct": "Geoff Hurst",
       "wrong": ["Bobby Charlton", "Martin Peters", "Bobby Moore"]
+    },
+    "tr": {
+      "question": "1966 Dünya Kupası finalinde İngiltere adına hat-trick yapan oyuncu kim?",
+      "correct": "Geoff Hurst",
+      "wrong": ["Bobby Charlton", "Martin Peters", "Bobby Moore"]
     }
   },
   {
@@ -40,6 +60,11 @@
     "level": "normal",
     "en": {
       "question": "Which Italian did Zinedine Zidane headbutt in the 2006 World Cup final?",
+      "correct": "Marco Materazzi",
+      "wrong": ["Gennaro Gattuso", "Fabio Cannavaro", "Gianluigi Buffon"]
+    },
+    "tr": {
+      "question": "Zinedine Zidane 2006 Dünya Kupası finalinde hangi İtalyan oyuncuya kafa attı?",
       "correct": "Marco Materazzi",
       "wrong": ["Gennaro Gattuso", "Fabio Cannavaro", "Gianluigi Buffon"]
     }
@@ -51,6 +76,11 @@
       "question": "Agüero's stoppage-time goal on the last day of 2011–12 clinched City the title against which club?",
       "correct": "QPR",
       "wrong": ["Stoke City", "Wigan Athletic", "Blackburn Rovers"]
+    },
+    "tr": {
+      "question": "2011-12'nin son haftasında Agüero'nun uzatma dakikalarındaki golüyle City şampiyon oldu. Rakip hangi takımdı?",
+      "correct": "QPR",
+      "wrong": ["Stoke City", "Wigan Athletic", "Blackburn Rovers"]
     }
   },
   {
@@ -60,6 +90,11 @@
       "question": "In the 2005 Champions League final, Liverpool came back from 3–0 down to draw with which club?",
       "correct": "AC Milan",
       "wrong": ["Juventus", "Inter Milan", "Real Madrid"]
+    },
+    "tr": {
+      "question": "2005 Şampiyonlar Ligi finalinde Liverpool 3-0'dan dönerek hangi takımla berabere kaldı?",
+      "correct": "AC Milan",
+      "wrong": ["Juventus", "Inter", "Real Madrid"]
     }
   },
   {
@@ -69,6 +104,11 @@
       "question": "How far from the goal line is the penalty mark?",
       "correct": "12 yards",
       "wrong": ["10 yards", "14 yards", "9 yards"]
+    },
+    "tr": {
+      "question": "Penaltı noktası kale çizgisinden kaç metre uzaklıktadır?",
+      "correct": "11 metre",
+      "wrong": ["10 metre", "12 metre", "9 metre"]
     }
   },
   {
@@ -78,6 +118,11 @@
       "question": "How wide is a full-size football goal, measured between the posts?",
       "correct": "8 yards",
       "wrong": ["7 yards", "9 yards", "10 yards"]
+    },
+    "tr": {
+      "question": "Standart boyutta bir futbol kalesinin direkleri arası kaç metredir?",
+      "correct": "7,32 metre",
+      "wrong": ["6,40 metre", "8,23 metre", "9,14 metre"]
     }
   },
   {
@@ -87,6 +132,11 @@
       "question": "Which country kept the original World Cup trophy for good after winning it a third time in 1970?",
       "correct": "Brazil",
       "wrong": ["Italy", "Uruguay", "West Germany"]
+    },
+    "tr": {
+      "question": "1970'te kupayı üçüncü kez kazanıp orijinal Dünya Kupası'nı kalıcı olarak alan ülke hangisi?",
+      "correct": "Brezilya",
+      "wrong": ["İtalya", "Uruguay", "Batı Almanya"]
     }
   },
   {
@@ -94,8 +144,13 @@
     "level": "normal",
     "en": {
       "question": "Negative play at which World Cup led to goalkeepers being banned from handling back-passes?",
-      "correct": "Italia 1990",
+      "correct": "Italy 1990",
       "wrong": ["Mexico 1986", "USA 1994", "Spain 1982"]
+    },
+    "tr": {
+      "question": "Hangi Dünya Kupası'ndaki negatif oyun, kalecilerin geri pası elle almasının yasaklanmasına yol açtı?",
+      "correct": "İtalya 1990",
+      "wrong": ["Meksika 1986", "ABD 1994", "İspanya 1982"]
     }
   },
   {
@@ -103,6 +158,11 @@
     "level": "normal",
     "en": {
       "question": "Which Italian missed the decisive penalty in the 1994 World Cup final shootout?",
+      "correct": "Roberto Baggio",
+      "wrong": ["Paolo Maldini", "Dino Baggio", "Alessandro Costacurta"]
+    },
+    "tr": {
+      "question": "1994 Dünya Kupası finalindeki penaltı atışlarında kritik penaltıyı kaçıran İtalyan kim?",
       "correct": "Roberto Baggio",
       "wrong": ["Paolo Maldini", "Dino Baggio", "Alessandro Costacurta"]
     }
@@ -114,6 +174,11 @@
       "question": "At which World Cup was VAR used for the first time?",
       "correct": "2018",
       "wrong": ["2014", "2010", "2022"]
+    },
+    "tr": {
+      "question": "VAR bir Dünya Kupası'nda ilk kez hangi yıl kullanıldı?",
+      "correct": "2018",
+      "wrong": ["2014", "2010", "2022"]
     }
   },
   {
@@ -123,6 +188,11 @@
       "question": "Which unfancied team beat hosts Portugal in the Euro 2004 final?",
       "correct": "Greece",
       "wrong": ["Czech Republic", "Netherlands", "France"]
+    },
+    "tr": {
+      "question": "Euro 2004 finalinde ev sahibi Portekiz'i yenen sürpriz takım hangisi?",
+      "correct": "Yunanistan",
+      "wrong": ["Çekya", "Hollanda", "Fransa"]
     }
   },
   {
@@ -130,6 +200,11 @@
     "level": "normal",
     "en": {
       "question": "Which club became the first British side to win the European Cup, in 1967?",
+      "correct": "Celtic",
+      "wrong": ["Manchester United", "Liverpool", "Rangers"]
+    },
+    "tr": {
+      "question": "1967'de Avrupa Kupası'nı kazanan ilk Britanya kulübü hangisi oldu?",
       "correct": "Celtic",
       "wrong": ["Manchester United", "Liverpool", "Rangers"]
     }
@@ -141,6 +216,11 @@
       "question": "Which club won each of the first five European Cups, from 1956 to 1960?",
       "correct": "Real Madrid",
       "wrong": ["Benfica", "AC Milan", "Barcelona"]
+    },
+    "tr": {
+      "question": "1956'dan 1960'a kadar ilk beş Avrupa Kupası'nın hepsini hangi kulüp kazandı?",
+      "correct": "Real Madrid",
+      "wrong": ["Benfica", "AC Milan", "Barcelona"]
     }
   },
   {
@@ -148,6 +228,11 @@
     "level": "normal",
     "en": {
       "question": "Which English club did Galatasaray beat on penalties in the 2000 UEFA Cup final?",
+      "correct": "Arsenal",
+      "wrong": ["Chelsea", "Liverpool", "Tottenham Hotspur"]
+    },
+    "tr": {
+      "question": "Galatasaray 2000 UEFA Kupası finalinde hangi İngiliz takımını penaltılarla yendi?",
       "correct": "Arsenal",
       "wrong": ["Chelsea", "Liverpool", "Tottenham Hotspur"]
     }
@@ -159,6 +244,11 @@
       "question": "Which two countries co-hosted the 2002 World Cup, the first held in Asia?",
       "correct": "Japan and South Korea",
       "wrong": ["Japan and China", "South Korea and China", "South Korea and North Korea"]
+    },
+    "tr": {
+      "question": "Asya'da yapılan ilk Dünya Kupası olan 2002'ye hangi iki ülke ortak ev sahipliği yaptı?",
+      "correct": "Japonya ve Güney Kore",
+      "wrong": ["Japonya ve Çin", "Güney Kore ve Çin", "Güney Kore ve Kuzey Kore"]
     }
   },
   {
@@ -168,6 +258,11 @@
       "question": "Which team became the first from Africa to reach a World Cup quarter-final, in 1990?",
       "correct": "Cameroon",
       "wrong": ["Nigeria", "Senegal", "Ghana"]
+    },
+    "tr": {
+      "question": "1990'da Dünya Kupası çeyrek finaline çıkan ilk Afrika takımı hangisi oldu?",
+      "correct": "Kamerun",
+      "wrong": ["Nijerya", "Senegal", "Gana"]
     }
   },
   {
@@ -175,6 +270,11 @@
     "level": "normal",
     "en": {
       "question": "Which London club's badge shows a cockerel standing on a football?",
+      "correct": "Tottenham Hotspur",
+      "wrong": ["West Ham United", "Crystal Palace", "Millwall"]
+    },
+    "tr": {
+      "question": "Armasında top üzerinde duran bir horoz bulunan Londra kulübü hangisi?",
       "correct": "Tottenham Hotspur",
       "wrong": ["West Ham United", "Crystal Palace", "Millwall"]
     }
@@ -186,6 +286,11 @@
       "question": "Newton Heath, the team that became Manchester United, was formed by workers from which industry?",
       "correct": "The railways",
       "wrong": ["Coal mining", "Cotton mills", "Shipbuilding"]
+    },
+    "tr": {
+      "question": "Manchester United'a dönüşen Newton Heath, hangi sektörün işçileri tarafından kuruldu?",
+      "correct": "Demiryolu",
+      "wrong": ["Kömür madenciliği", "Pamuk fabrikaları", "Gemi inşası"]
     }
   },
   {
@@ -193,6 +298,11 @@
     "level": "normal",
     "en": {
       "question": "Juventus's black-and-white stripes were inspired by which English club?",
+      "correct": "Notts County",
+      "wrong": ["Newcastle United", "Grimsby Town", "Sunderland"]
+    },
+    "tr": {
+      "question": "Juventus'un siyah-beyaz çizgili formasına hangi İngiliz kulübü ilham verdi?",
       "correct": "Notts County",
       "wrong": ["Newcastle United", "Grimsby Town", "Sunderland"]
     }
@@ -204,6 +314,11 @@
       "question": "Besides football, which sport appears in the full name of Genoa, founded in 1893?",
       "correct": "Cricket",
       "wrong": ["Rowing", "Rugby", "Athletics"]
+    },
+    "tr": {
+      "question": "1893'te kurulan Genoa'nın tam adında futbolun yanında hangi spor geçer?",
+      "correct": "Kriket",
+      "wrong": ["Kürek çekme", "Ragbi", "Atletizm"]
     }
   },
   {
@@ -213,6 +328,11 @@
       "question": "Which everyday sight gave referee Ken Aston the idea for yellow and red cards?",
       "correct": "Traffic lights",
       "wrong": ["Railway signals", "Ambulance lights", "Race flags"]
+    },
+    "tr": {
+      "question": "Hakem Ken Aston'a sarı ve kırmızı kart fikrini hangi günlük görüntü verdi?",
+      "correct": "Trafik lambaları",
+      "wrong": ["Tren sinyalleri", "Ambulans ışıkları", "Yarış bayrakları"]
     }
   },
   {
@@ -222,6 +342,11 @@
       "question": "The term \"hat-trick\" was first used in which sport?",
       "correct": "Cricket",
       "wrong": ["Rugby", "Horse racing", "Golf"]
+    },
+    "tr": {
+      "question": "\"Hat-trick\" terimi ilk olarak hangi sporda kullanıldı?",
+      "correct": "Kriket",
+      "wrong": ["Ragbi", "At yarışı", "Golf"]
     }
   },
   {
@@ -231,6 +356,11 @@
       "question": "Italy's nickname \"Azzurri\" comes from the blue of which royal house?",
       "correct": "House of Savoy",
       "wrong": ["House of Medici", "House of Bourbon", "House of Habsburg"]
+    },
+    "tr": {
+      "question": "İtalya'nın \"Azzurri\" lakabı hangi hanedanın mavisinden gelir?",
+      "correct": "Savoy Hanedanı",
+      "wrong": ["Medici Hanedanı", "Bourbon Hanedanı", "Habsburg Hanedanı"]
     }
   },
   {
@@ -240,6 +370,11 @@
       "question": "What does \"Camp Nou\", Barcelona's stadium name, mean in Catalan?",
       "correct": "New Field",
       "wrong": ["Big Ground", "Blue Field", "Old Stadium"]
+    },
+    "tr": {
+      "question": "Barcelona'nın stadyumu \"Camp Nou\", Katalancada ne anlama gelir?",
+      "correct": "Yeni Saha",
+      "wrong": ["Büyük Stadyum", "Mavi Saha", "Eski Stadyum"]
     }
   },
   {
@@ -247,6 +382,11 @@
     "level": "normal",
     "en": {
       "question": "Milan's San Siro stadium is officially named after which former player?",
+      "correct": "Giuseppe Meazza",
+      "wrong": ["Gianni Rivera", "Sandro Mazzola", "Paolo Maldini"]
+    },
+    "tr": {
+      "question": "Milano'daki San Siro stadyumunun resmi adı hangi eski futbolcudan gelir?",
       "correct": "Giuseppe Meazza",
       "wrong": ["Gianni Rivera", "Sandro Mazzola", "Paolo Maldini"]
     }
@@ -258,6 +398,11 @@
       "question": "PSV Eindhoven began as a sports club for employees of which company?",
       "correct": "Philips",
       "wrong": ["DAF", "Fokker", "Heineken"]
+    },
+    "tr": {
+      "question": "PSV Eindhoven, hangi şirketin çalışanları için kurulan bir spor kulübü olarak başladı?",
+      "correct": "Philips",
+      "wrong": ["DAF", "Fokker", "Heineken"]
     }
   },
   {
@@ -267,6 +412,11 @@
       "question": "\"Borussia\", as in Borussia Dortmund, is the Latin name for which place?",
       "correct": "Prussia",
       "wrong": ["Bavaria", "Saxony", "Swabia"]
+    },
+    "tr": {
+      "question": "Borussia Dortmund'daki \"Borussia\", hangi yerin Latince adıdır?",
+      "correct": "Prusya",
+      "wrong": ["Bavyera", "Saksonya", "Svabya"]
     }
   },
   {
@@ -276,6 +426,11 @@
       "question": "Ajax of Amsterdam is named after a hero of which ancient war?",
       "correct": "The Trojan War",
       "wrong": ["The Persian Wars", "The Peloponnesian War", "The Punic Wars"]
+    },
+    "tr": {
+      "question": "Amsterdam'ın Ajax'ı adını hangi antik savaşın kahramanından alır?",
+      "correct": "Truva Savaşı",
+      "wrong": ["Pers Savaşları", "Peloponnesos Savaşı", "Pön Savaşları"]
     }
   },
   {
@@ -283,6 +438,11 @@
     "level": "normal",
     "en": {
       "question": "Atlético Madrid began as a youth branch of which Basque club?",
+      "correct": "Athletic Bilbao",
+      "wrong": ["Real Sociedad", "Deportivo Alavés", "Eibar"]
+    },
+    "tr": {
+      "question": "Atlético Madrid, hangi Bask kulübünün gençlik şubesi olarak başladı?",
       "correct": "Athletic Bilbao",
       "wrong": ["Real Sociedad", "Deportivo Alavés", "Eibar"]
     }
@@ -294,6 +454,11 @@
       "question": "Barcelona's founder, Joan Gamper, was born in which country?",
       "correct": "Switzerland",
       "wrong": ["England", "Germany", "Austria"]
+    },
+    "tr": {
+      "question": "Barcelona'nın kurucusu Joan Gamper hangi ülkede doğdu?",
+      "correct": "İsviçre",
+      "wrong": ["İngiltere", "Almanya", "Avusturya"]
     }
   },
   {
@@ -303,6 +468,11 @@
       "question": "The chipped \"Panenka\" penalty is named after a player from which country?",
       "correct": "Czechoslovakia",
       "wrong": ["Poland", "Hungary", "Yugoslavia"]
+    },
+    "tr": {
+      "question": "Aşırtma \"Panenka\" penaltısı, hangi ülkeden bir futbolcunun adını taşır?",
+      "correct": "Çekoslovakya",
+      "wrong": ["Polonya", "Macaristan", "Yugoslavya"]
     }
   },
   {
@@ -312,6 +482,11 @@
       "question": "What does \"La Bombonera\", the nickname of Boca Juniors' stadium, mean in English?",
       "correct": "The Chocolate Box",
       "wrong": ["The Cauldron", "The Bullring", "The Fortress"]
+    },
+    "tr": {
+      "question": "Boca Juniors stadyumunun lakabı \"La Bombonera\" Türkçede ne demek?",
+      "correct": "Çikolata Kutusu",
+      "wrong": ["Kazan", "Boğa Güreşi Arenası", "Kale"]
     }
   },
   {
@@ -321,6 +496,11 @@
       "question": "The first Cruyff turn, at the 1974 World Cup, was done to a defender from which country?",
       "correct": "Sweden",
       "wrong": ["West Germany", "Argentina", "Brazil"]
+    },
+    "tr": {
+      "question": "1974 Dünya Kupası'nda ilk Cruyff dönüşü hangi ülkenin savunmacısına yapıldı?",
+      "correct": "İsveç",
+      "wrong": ["Batı Almanya", "Arjantin", "Brezilya"]
     }
   },
   {
@@ -328,6 +508,11 @@
     "level": "hard",
     "en": {
       "question": "Who won the first Ballon d'Or, in 1956?",
+      "correct": "Stanley Matthews",
+      "wrong": ["Alfredo Di Stéfano", "Raymond Kopa", "Ferenc Puskás"]
+    },
+    "tr": {
+      "question": "1956'daki ilk Ballon d'Or'u kim kazandı?",
       "correct": "Stanley Matthews",
       "wrong": ["Alfredo Di Stéfano", "Raymond Kopa", "Ferenc Puskás"]
     }
@@ -339,6 +524,11 @@
       "question": "What was the name of the dog that found the stolen World Cup trophy in London in 1966?",
       "correct": "Pickles",
       "wrong": ["Rover", "Scout", "Lucky"]
+    },
+    "tr": {
+      "question": "1966'da Londra'da çalınan Dünya Kupası'nı bulan köpeğin adı neydi?",
+      "correct": "Pickles",
+      "wrong": ["Rover", "Scout", "Lucky"]
     }
   },
   {
@@ -348,6 +538,11 @@
       "question": "Which country won the first European Championship, in 1960?",
       "correct": "Soviet Union",
       "wrong": ["Yugoslavia", "France", "Czechoslovakia"]
+    },
+    "tr": {
+      "question": "1960'taki ilk Avrupa Şampiyonası'nı hangi ülke kazandı?",
+      "correct": "Sovyetler Birliği",
+      "wrong": ["Yugoslavya", "Fransa", "Çekoslovakya"]
     }
   },
   {
@@ -355,6 +550,11 @@
     "level": "hard",
     "en": {
       "question": "Who scored the first goal in World Cup history, in 1930?",
+      "correct": "Lucien Laurent",
+      "wrong": ["Guillermo Stábile", "Pedro Cea", "Bert Patenaude"]
+    },
+    "tr": {
+      "question": "1930'da Dünya Kupası tarihinin ilk golünü kim attı?",
       "correct": "Lucien Laurent",
       "wrong": ["Guillermo Stábile", "Pedro Cea", "Bert Patenaude"]
     }
@@ -366,6 +566,11 @@
       "question": "Which club won the first FA Cup final, in 1872?",
       "correct": "Wanderers",
       "wrong": ["Royal Engineers", "Oxford University", "Old Etonians"]
+    },
+    "tr": {
+      "question": "1872'deki ilk FA Cup finalini hangi kulüp kazandı?",
+      "correct": "Wanderers",
+      "wrong": ["Royal Engineers", "Oxford University", "Old Etonians"]
     }
   },
   {
@@ -375,6 +580,11 @@
       "question": "Denmark won Euro 1992 after a late call-up to replace which team?",
       "correct": "Yugoslavia",
       "wrong": ["Czechoslovakia", "Romania", "Bulgaria"]
+    },
+    "tr": {
+      "question": "Danimarka, hangi takımın yerine son anda davet edilip Euro 1992'yi kazandı?",
+      "correct": "Yugoslavya",
+      "wrong": ["Çekoslovakya", "Romanya", "Bulgaristan"]
     }
   },
   {
@@ -388,6 +598,15 @@
         "Manchester City and Portsmouth",
         "Everton and Newcastle United"
       ]
+    },
+    "tr": {
+      "question": "1933'te numaralı formaların ilk kez giyildiği FA Cup finalini hangi iki kulüp oynadı?",
+      "correct": "Everton ve Manchester City",
+      "wrong": [
+        "Arsenal ve Huddersfield Town",
+        "Manchester City ve Portsmouth",
+        "Everton ve Newcastle United"
+      ]
     }
   },
   {
@@ -397,6 +616,11 @@
       "question": "William McCrum, the Irishman who invented the penalty kick, played in which position?",
       "correct": "Goalkeeper",
       "wrong": ["Striker", "Left-back", "Centre-half"]
+    },
+    "tr": {
+      "question": "Penaltı atışını icat eden İrlandalı William McCrum hangi pozisyonda oynardı?",
+      "correct": "Kaleci",
+      "wrong": ["Forvet", "Sol bek", "Stoper"]
     }
   },
   {
@@ -406,6 +630,11 @@
       "question": "Linesman Tofiq Bahramov, of the 1966 final, has a national stadium named after him in which country?",
       "correct": "Azerbaijan",
       "wrong": ["Russia", "Georgia", "Armenia"]
+    },
+    "tr": {
+      "question": "1966 finalinin yan hakemi Tofiq Bahramov'un adı hangi ülkenin ulusal stadyumuna verilmiştir?",
+      "correct": "Azerbaycan",
+      "wrong": ["Rusya", "Gürcistan", "Ermenistan"]
     }
   }
 ]

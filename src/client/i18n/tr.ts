@@ -71,7 +71,7 @@ export const tr: Messages = {
   players: {
     heading: (n) => `Oyuncular (${n})`,
     label: "Oyuncular",
-    host: "yönetici",
+    host: "host",
     you: "sen",
     away: "bağlı değil",
     watching: "izliyor",
@@ -99,8 +99,8 @@ export const tr: Messages = {
   errors: {
     invalidMessage: "Geçersiz mesaj",
     nicknameRequired: "Bir takma ad seç",
-    hostOnlySettings: "Ayarları sadece yönetici değiştirebilir",
-    hostOnlyStart: "Oyunu sadece yönetici başlatabilir",
-    hostOnlyPlayAgain: "Yeni oyunu sadece yönetici başlatabilir",
+    hostOnlySettings: "Ayarları sadece host değiştirebilir",
+    hostOnlyStart: "Oyunu sadece host başlatabilir",
+    hostOnlyPlayAgain: "Yeni oyunu sadece host başlatabilir",
   },
 };

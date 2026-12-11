@@ -45,6 +45,7 @@ Add `tr` beside `en`, with the same three fields ([D48](../docs/DECISIONS.md#d48
 
 - `correct` is the right answer and `wrong` the 3 wrong ones, as in `en`. The game shows the Turkish answers in the same order as the English ones.
 - The same limits: up to 120 characters for the question and 75 for each answer, and the 3 wrong answers different from each other and from the right one.
+- Units and names can follow what Turkish players know, as long as the fact stays the same: football-008 asks for the penalty spot in metres, and games-008 keeps Pokémon types in English.
 - A question without `tr` shows in English to Turkish players. Leave it out for a question that only works in English, such as one about an English word.
 
 `pnpm test` checks every `tr` the same way as `en`.

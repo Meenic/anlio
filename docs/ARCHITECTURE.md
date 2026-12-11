@@ -101,15 +101,15 @@ The Worker bundles the question files, so the game calls no outside service whil
 
 ## Limits we design around
 
-| Limit                               | Free plan                                                                         | Source                                                                                                    |
-| ----------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Worker requests                     | 100,000 a day, then Error 1027                                                    | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
-| Worker CPU time                     | 10 ms per request                                                                 | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
-| Worker size                         | 64 MiB uncompressed; Anlio's is about 125 KiB with the 315 questions              | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
-| Durable Object requests             | 100,000 a day, including alarms and incoming WebSocket messages (counted 20 to 1) | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |
-| Durable Object duration             | 13,000 GB-s a day                                                                 | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |
-| Durable Object storage rows written | 100,000 a day                                                                     | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |
-| Static file requests                | Free and unlimited                                                                | [Static assets billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) |
+| Limit                               | Free plan                                                                             | Source                                                                                                    |
+| ----------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Worker requests                     | 100,000 a day, then Error 1027                                                        | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
+| Worker CPU time                     | 10 ms per request                                                                     | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
+| Worker size                         | 64 MiB uncompressed; Anlio's is about 205 KiB with the 315 questions in two languages | [Workers limits](https://developers.cloudflare.com/workers/platform/limits/)                              |
+| Durable Object requests             | 100,000 a day, including alarms and incoming WebSocket messages (counted 20 to 1)     | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |
+| Durable Object duration             | 13,000 GB-s a day                                                                     | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |
+| Durable Object storage rows written | 100,000 a day                                                                         | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)            |
+| Static file requests                | Free and unlimited                                                                    | [Static assets billing](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/) |
 
 Daily limits reset at 00:00 UTC. For the design, that means: keep message handlers small, count storage writes against the 100,000 rows a day, and keep page loads on static files.
 
