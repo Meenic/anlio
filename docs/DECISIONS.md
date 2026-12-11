@@ -476,6 +476,8 @@ Even on Easy ([D42](#d42-easy-on-any-category-plays-only-broad-categories)), fri
 
 2026-12-11: A fifth category, Geography, with 45 questions written the same way. The geography questions already in General knowledge stay there.
 
+2026-12-11: A sixth category, History, written the same way: mostly world history, with a few Ottoman and Turkish questions. The history questions already in General knowledge stay there.
+
 ## D45. Hard questions count double, and Easy or Mixed goes
 
 2026-12-10

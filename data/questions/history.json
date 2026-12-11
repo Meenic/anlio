@@ -1,0 +1,407 @@
+[
+  {
+    "id": "history-001",
+    "level": "normal",
+    "en": {
+      "question": "What was the name of the first animal to orbit the Earth?",
+      "correct": "Laika",
+      "wrong": ["Belka", "Strelka", "Ham"]
+    }
+  },
+  {
+    "id": "history-002",
+    "level": "normal",
+    "en": {
+      "question": "Which ship carried the Pilgrims to America in 1620?",
+      "correct": "Mayflower",
+      "wrong": ["Santa María", "Endeavour", "Beagle"]
+    }
+  },
+  {
+    "id": "history-003",
+    "level": "normal",
+    "en": {
+      "question": "Who was the first Roman emperor?",
+      "correct": "Augustus",
+      "wrong": ["Julius Caesar", "Nero", "Caligula"]
+    }
+  },
+  {
+    "id": "history-004",
+    "level": "normal",
+    "en": {
+      "question": "Which Ottoman sultan ruled the longest?",
+      "correct": "Suleiman the Magnificent",
+      "wrong": ["Mehmed II", "Selim I", "Abdulhamid II"]
+    }
+  },
+  {
+    "id": "history-005",
+    "level": "normal",
+    "en": {
+      "question": "Which of the Seven Wonders of the Ancient World still stands?",
+      "correct": "Great Pyramid of Giza",
+      "wrong": ["Colossus of Rhodes", "Lighthouse of Alexandria", "Hanging Gardens of Babylon"]
+    }
+  },
+  {
+    "id": "history-006",
+    "level": "normal",
+    "en": {
+      "question": "From which port did the Titanic leave on her maiden voyage?",
+      "correct": "Southampton",
+      "wrong": ["Belfast", "Liverpool", "Plymouth"]
+    }
+  },
+  {
+    "id": "history-007",
+    "level": "normal",
+    "en": {
+      "question": "Who is the Ottoman Empire named after?",
+      "correct": "Its founder, Osman I",
+      "wrong": ["A river in Anatolia", "Its first capital", "A Turkic word for \"brave\""]
+    }
+  },
+  {
+    "id": "history-008",
+    "level": "normal",
+    "en": {
+      "question": "According to legend, which animal did Emperor Caligula plan to make a consul?",
+      "correct": "His horse",
+      "wrong": ["His dog", "His cat", "His monkey"]
+    }
+  },
+  {
+    "id": "history-009",
+    "level": "normal",
+    "en": {
+      "question": "What does the name \"Mesopotamia\" mean?",
+      "correct": "Between rivers",
+      "wrong": ["Land of kings", "Fertile land", "Cradle of life"]
+    }
+  },
+  {
+    "id": "history-010",
+    "level": "normal",
+    "en": {
+      "question": "Which date is the Ides of March, when Julius Caesar was killed?",
+      "correct": "15 March",
+      "wrong": ["1 March", "13 March", "31 March"]
+    }
+  },
+  {
+    "id": "history-011",
+    "level": "normal",
+    "en": {
+      "question": "How long did the Hundred Years' War last?",
+      "correct": "116 years",
+      "wrong": ["100 years", "99 years", "125 years"]
+    }
+  },
+  {
+    "id": "history-012",
+    "level": "hard",
+    "en": {
+      "question": "Which was the largest empire in history?",
+      "correct": "British Empire",
+      "wrong": ["Mongol Empire", "Russian Empire", "Spanish Empire"]
+    }
+  },
+  {
+    "id": "history-013",
+    "level": "hard",
+    "en": {
+      "question": "Traditionally, how many deaths were recorded in the Great Fire of London of 1666?",
+      "correct": "6",
+      "wrong": ["60", "600", "6,000"]
+    }
+  },
+  {
+    "id": "history-014",
+    "level": "hard",
+    "en": {
+      "question": "Ancient Egyptians tested for pregnancy by watering what with urine?",
+      "correct": "Wheat and barley seeds",
+      "wrong": ["Onions", "Lentils", "Lotus flowers"]
+    }
+  },
+  {
+    "id": "history-015",
+    "level": "hard",
+    "en": {
+      "question": "Vikings reached North America about how long before Columbus?",
+      "correct": "About 500 years",
+      "wrong": ["About 50 years", "About 200 years", "About 1,000 years"]
+    }
+  },
+  {
+    "id": "history-016",
+    "level": "normal",
+    "en": {
+      "question": "Who was the second person to walk on the Moon?",
+      "correct": "Buzz Aldrin",
+      "wrong": ["Michael Collins", "Yuri Gagarin", "John Glenn"]
+    }
+  },
+  {
+    "id": "history-017",
+    "level": "normal",
+    "en": {
+      "question": "Whose expedition was the first to sail around the world?",
+      "correct": "Ferdinand Magellan's",
+      "wrong": ["Christopher Columbus's", "Vasco da Gama's", "Francis Drake's"]
+    }
+  },
+  {
+    "id": "history-018",
+    "level": "normal",
+    "en": {
+      "question": "Who was the first woman to win a Nobel Prize?",
+      "correct": "Marie Curie",
+      "wrong": ["Florence Nightingale", "Rosalind Franklin", "Ada Lovelace"]
+    }
+  },
+  {
+    "id": "history-019",
+    "level": "normal",
+    "en": {
+      "question": "Which city did the Ottomans besiege in 1529 and 1683 but never take?",
+      "correct": "Vienna",
+      "wrong": ["Budapest", "Rome", "Venice"]
+    }
+  },
+  {
+    "id": "history-020",
+    "level": "normal",
+    "en": {
+      "question": "Which Roman emperor built a wall across northern Britain?",
+      "correct": "Hadrian",
+      "wrong": ["Trajan", "Nero", "Constantine"]
+    }
+  },
+  {
+    "id": "history-021",
+    "level": "normal",
+    "en": {
+      "question": "What was the name of the first artificial satellite?",
+      "correct": "Sputnik 1",
+      "wrong": ["Explorer 1", "Vostok 1", "Telstar"]
+    }
+  },
+  {
+    "id": "history-022",
+    "level": "normal",
+    "en": {
+      "question": "Who is the longest-reigning British monarch?",
+      "correct": "Elizabeth II",
+      "wrong": ["Victoria", "Elizabeth I", "George III"]
+    }
+  },
+  {
+    "id": "history-023",
+    "level": "normal",
+    "en": {
+      "question": "Which city was the Ottoman capital right before Constantinople?",
+      "correct": "Edirne",
+      "wrong": ["Bursa", "Konya", "Ankara"]
+    }
+  },
+  {
+    "id": "history-024",
+    "level": "normal",
+    "en": {
+      "question": "What colour was the Statue of Liberty when it was new?",
+      "correct": "Shiny reddish-brown",
+      "wrong": ["Gold", "Silver-grey", "White"]
+    }
+  },
+  {
+    "id": "history-025",
+    "level": "normal",
+    "en": {
+      "question": "\"Quarantine\" comes from a word meaning how many days?",
+      "correct": "40",
+      "wrong": ["10", "14", "30"]
+    }
+  },
+  {
+    "id": "history-026",
+    "level": "normal",
+    "en": {
+      "question": "The military term \"D-Day\" was first used in which war?",
+      "correct": "World War I",
+      "wrong": ["World War II", "American Civil War", "Korean War"]
+    }
+  },
+  {
+    "id": "history-027",
+    "level": "normal",
+    "en": {
+      "question": "The Rosetta Stone was the key to reading which script?",
+      "correct": "Egyptian hieroglyphs",
+      "wrong": ["Cuneiform", "Linear B", "Maya glyphs"]
+    }
+  },
+  {
+    "id": "history-028",
+    "level": "hard",
+    "en": {
+      "question": "Which country elected the world's first female prime minister?",
+      "correct": "Sri Lanka",
+      "wrong": ["India", "Israel", "United Kingdom"]
+    }
+  },
+  {
+    "id": "history-029",
+    "level": "hard",
+    "en": {
+      "question": "When it was built, the Eiffel Tower was meant to come down after how many years?",
+      "correct": "20",
+      "wrong": ["5", "50", "100"]
+    }
+  },
+  {
+    "id": "history-030",
+    "level": "hard",
+    "en": {
+      "question": "Which was the first country to make Christianity its state religion?",
+      "correct": "Armenia",
+      "wrong": ["Roman Empire", "Ethiopia", "Greece"]
+    }
+  },
+  {
+    "id": "history-031",
+    "level": "normal",
+    "en": {
+      "question": "Which Greek city-state led the 300 at the Battle of Thermopylae?",
+      "correct": "Sparta",
+      "wrong": ["Athens", "Corinth", "Thebes"]
+    }
+  },
+  {
+    "id": "history-032",
+    "level": "normal",
+    "en": {
+      "question": "Who was the first emperor of a unified China?",
+      "correct": "Qin Shi Huang",
+      "wrong": ["Kublai Khan", "Genghis Khan", "Puyi"]
+    }
+  },
+  {
+    "id": "history-033",
+    "level": "normal",
+    "en": {
+      "question": "Which civilisation built Machu Picchu?",
+      "correct": "Inca",
+      "wrong": ["Aztec", "Maya", "Olmec"]
+    }
+  },
+  {
+    "id": "history-034",
+    "level": "normal",
+    "en": {
+      "question": "Who painted the ceiling of the Sistine Chapel?",
+      "correct": "Michelangelo",
+      "wrong": ["Leonardo da Vinci", "Raphael", "Botticelli"]
+    }
+  },
+  {
+    "id": "history-035",
+    "level": "normal",
+    "en": {
+      "question": "What was the title of Japan's military rulers until 1868?",
+      "correct": "Shogun",
+      "wrong": ["Daimyo", "Samurai", "Ronin"]
+    }
+  },
+  {
+    "id": "history-036",
+    "level": "normal",
+    "en": {
+      "question": "Which philosopher tutored the young Alexander the Great?",
+      "correct": "Aristotle",
+      "wrong": ["Plato", "Socrates", "Pythagoras"]
+    }
+  },
+  {
+    "id": "history-037",
+    "level": "normal",
+    "en": {
+      "question": "Which pharaoh's tomb was found in 1922, still full of treasure?",
+      "correct": "Tutankhamun",
+      "wrong": ["Ramesses II", "Akhenaten", "Khufu"]
+    }
+  },
+  {
+    "id": "history-038",
+    "level": "normal",
+    "en": {
+      "question": "In which year could women in Turkey first vote in national elections?",
+      "correct": "1934",
+      "wrong": ["1923", "1946", "1950"]
+    }
+  },
+  {
+    "id": "history-039",
+    "level": "normal",
+    "en": {
+      "question": "What does the word \"Renaissance\" mean?",
+      "correct": "Rebirth",
+      "wrong": ["Golden age", "Awakening", "Revolution"]
+    }
+  },
+  {
+    "id": "history-040",
+    "level": "normal",
+    "en": {
+      "question": "What did the Aztecs and Maya use as money?",
+      "correct": "Cacao beans",
+      "wrong": ["Coffee beans", "Salt", "Maize"]
+    }
+  },
+  {
+    "id": "history-041",
+    "level": "normal",
+    "en": {
+      "question": "The marathon is named after…",
+      "correct": "A battle in Ancient Greece",
+      "wrong": ["A Greek god", "A Persian king", "A Roman general"]
+    }
+  },
+  {
+    "id": "history-042",
+    "level": "normal",
+    "en": {
+      "question": "What did athletes at the ancient Olympic Games usually wear?",
+      "correct": "Nothing",
+      "wrong": ["Short tunics", "Togas", "Leather armour"]
+    }
+  },
+  {
+    "id": "history-043",
+    "level": "hard",
+    "en": {
+      "question": "After Rome fell in the West in 476, the Byzantine Empire lasted about how much longer?",
+      "correct": "About 1,000 years",
+      "wrong": ["About 100 years", "About 300 years", "About 500 years"]
+    }
+  },
+  {
+    "id": "history-044",
+    "level": "hard",
+    "en": {
+      "question": "On which island was Napoleon born?",
+      "correct": "Corsica",
+      "wrong": ["Elba", "Saint Helena", "Sardinia"]
+    }
+  },
+  {
+    "id": "history-045",
+    "level": "hard",
+    "en": {
+      "question": "How old was Alexander the Great when he died?",
+      "correct": "32",
+      "wrong": ["27", "45", "51"]
+    }
+  }
+]

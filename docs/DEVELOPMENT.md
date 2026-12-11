@@ -17,7 +17,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - No two players share a name. The server adds a number, ignoring case: "Ana", then "Ana 2", cutting a long name so the number fits 20 characters. A player keeps their number on reload, even after the first Ana leaves.
 - An empty room keeps everything for 2 minutes. If nobody comes back by then, it clears.
 - The host starts a game from the lobby, even alone. Everyone else sees who will start it.
-- In the lobby the host picks the number of questions (5, 10, 15 or 20), the seconds per question (10, 15, 20 or 30) and the category: Any category, General knowledge, Video games, Film & TV, Football or Geography. Everyone else sees a line like "10 questions · 15 s each · Any category" change as the host picks. The settings stay for Play again and when the host role moves on, and go back to 10, 15 and Any category when an empty room clears.
+- In the lobby the host picks the number of questions (5, 10, 15 or 20), the seconds per question (10, 15, 20 or 30) and the category: Any category, General knowledge, Video games, Film & TV, Football, Geography or History. Everyone else sees a line like "10 questions · 15 s each · Any category" change as the host picks. The settings stay for Play again and when the host role moves on, and go back to 10, 15 and Any category when an empty room clears.
 - The questions are our own: 45 in each category, 10 of them hard ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)). Each game takes 1 hard question in 5, shuffled in with the normal ones. A hard question shows "×2" above it and scores double ([D45](DECISIONS.md#d45-hard-questions-count-double-and-easy-or-mixed-goes)).
 - A room doesn't repeat a question until it has played every question of that level in the category. Then that level starts over.
 - A game is the host's number of questions and seconds each: the question, four answer buttons and a timer bar. An answer locks in straight away, and the question ends early once everyone has answered.
@@ -46,7 +46,7 @@ Limits of seats today ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-p
 Limits of the questions today ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db), [D45](DECISIONS.md#d45-hard-questions-count-double-and-easy-or-mixed-goes)):
 
 - A room forgets which questions it played when it clears, 2 minutes after the last player leaves. A new room can repeat them.
-- "Any category" and the five categories share one list of played ids. When "any" runs out of a level and starts it over, that level starts over in every category too.
+- "Any category" and the six categories share one list of played ids. When "any" runs out of a level and starts it over, that level starts over in every category too.
 - A game that was running when a deploy changed the scoring plays on with every question counted as normal. Its earlier questions scored 500 to 1,000 and the rest score 50 to 100.
 
 ## Setup

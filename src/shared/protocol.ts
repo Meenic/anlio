@@ -17,6 +17,7 @@ export const CATEGORIES = [
   { id: "screen", label: "Film & TV" },
   { id: "football", label: "Football" },
   { id: "geography", label: "Geography" },
+  { id: "history", label: "History" },
 ] as const;
 // The only chat messages: players send an id, never text.
 export const CHAT_PHRASES = [
