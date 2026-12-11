@@ -1,6 +1,7 @@
 import football from "../../data/questions/football.json";
 import games from "../../data/questions/games.json";
 import general from "../../data/questions/general.json";
+import geography from "../../data/questions/geography.json";
 import screen from "../../data/questions/screen.json";
 import type { CategoryId } from "../shared/protocol";
 
@@ -17,6 +18,7 @@ export const BANK: Record<Exclude<CategoryId, "any">, readonly BankQuestion[]> =
   games,
   screen,
   football,
+  geography,
 };
 
 export function questionsIn(category: CategoryId): readonly BankQuestion[] {

@@ -115,7 +115,7 @@ describe("parseClientMessage", () => {
   });
 
   it("refuses settings with an unknown category", () => {
-    for (const category of [undefined, "", "geography", "Football", "ANY", "toString", 3]) {
+    for (const category of [undefined, "", "music", "Football", "ANY", "toString", 3]) {
       expect(parse({ type: "settings", ...SETTINGS, category })).toBeNull();
     }
   });
@@ -188,7 +188,7 @@ describe("loadSettings", () => {
   });
 
   it("falls back to any category for a category that no longer exists", () => {
-    expect(loadSettings({ ...SETTINGS, category: "geography" })).toEqual({
+    expect(loadSettings({ ...SETTINGS, category: "music" })).toEqual({
       ...SETTINGS,
       category: "any",
     });

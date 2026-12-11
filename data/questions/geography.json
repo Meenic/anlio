@@ -1,0 +1,407 @@
+[
+  {
+    "id": "geography-001",
+    "level": "normal",
+    "en": {
+      "question": "What's the capital of New Zealand?",
+      "correct": "Wellington",
+      "wrong": ["Auckland", "Christchurch", "Queenstown"]
+    }
+  },
+  {
+    "id": "geography-002",
+    "level": "normal",
+    "en": {
+      "question": "Which river flows through four national capitals, more than any other?",
+      "correct": "Danube",
+      "wrong": ["Rhine", "Nile", "Volga"]
+    }
+  },
+  {
+    "id": "geography-003",
+    "level": "normal",
+    "en": {
+      "question": "In which trench is the deepest known point of the ocean?",
+      "correct": "Mariana Trench",
+      "wrong": ["Tonga Trench", "Puerto Rico Trench", "Java Trench"]
+    }
+  },
+  {
+    "id": "geography-004",
+    "level": "normal",
+    "en": {
+      "question": "Which country is completely surrounded by South Africa?",
+      "correct": "Lesotho",
+      "wrong": ["Eswatini", "Botswana", "Namibia"]
+    }
+  },
+  {
+    "id": "geography-005",
+    "level": "normal",
+    "en": {
+      "question": "Which two countries share the world's longest border by total length?",
+      "correct": "Canada and the US",
+      "wrong": ["Russia and Kazakhstan", "Chile and Argentina", "China and Mongolia"]
+    }
+  },
+  {
+    "id": "geography-006",
+    "level": "normal",
+    "en": {
+      "question": "Which continent has the most countries?",
+      "correct": "Africa",
+      "wrong": ["Asia", "Europe", "South America"]
+    }
+  },
+  {
+    "id": "geography-007",
+    "level": "normal",
+    "en": {
+      "question": "Which country's flag has a cedar tree on it?",
+      "correct": "Lebanon",
+      "wrong": ["Cyprus", "Canada", "Jordan"]
+    }
+  },
+  {
+    "id": "geography-008",
+    "level": "normal",
+    "en": {
+      "question": "Which are South America's only two landlocked countries?",
+      "correct": "Bolivia and Paraguay",
+      "wrong": ["Bolivia and Uruguay", "Paraguay and Ecuador", "Bolivia and Peru"]
+    }
+  },
+  {
+    "id": "geography-009",
+    "level": "normal",
+    "en": {
+      "question": "What's the northernmost capital of an independent country?",
+      "correct": "Reykjavík",
+      "wrong": ["Oslo", "Helsinki", "Tallinn"]
+    }
+  },
+  {
+    "id": "geography-010",
+    "level": "normal",
+    "en": {
+      "question": "Argentina's name comes from the Latin word for which metal?",
+      "correct": "Silver",
+      "wrong": ["Gold", "Copper", "Tin"]
+    }
+  },
+  {
+    "id": "geography-011",
+    "level": "normal",
+    "en": {
+      "question": "What does the name \"Venezuela\" mean?",
+      "correct": "Little Venice",
+      "wrong": ["Land of Silver", "Golden Valley", "Great Water"]
+    }
+  },
+  {
+    "id": "geography-012",
+    "level": "normal",
+    "en": {
+      "question": "What's the largest desert in the world?",
+      "correct": "Antarctic Desert",
+      "wrong": ["Sahara", "Gobi", "Arabian Desert"]
+    }
+  },
+  {
+    "id": "geography-013",
+    "level": "hard",
+    "en": {
+      "question": "Which is the only country in all four hemispheres?",
+      "correct": "Kiribati",
+      "wrong": ["Fiji", "Indonesia", "Ecuador"]
+    }
+  },
+  {
+    "id": "geography-014",
+    "level": "hard",
+    "en": {
+      "question": "Which country has more ancient pyramids than Egypt?",
+      "correct": "Sudan",
+      "wrong": ["Mexico", "Peru", "Libya"]
+    }
+  },
+  {
+    "id": "geography-015",
+    "level": "hard",
+    "en": {
+      "question": "Which is the only named sea with no coastline?",
+      "correct": "Sargasso Sea",
+      "wrong": ["Coral Sea", "Weddell Sea", "Tasman Sea"]
+    }
+  },
+  {
+    "id": "geography-016",
+    "level": "normal",
+    "en": {
+      "question": "What's the capital of Canada?",
+      "correct": "Ottawa",
+      "wrong": ["Toronto", "Vancouver", "Montreal"]
+    }
+  },
+  {
+    "id": "geography-017",
+    "level": "normal",
+    "en": {
+      "question": "Which country has more lakes than any other?",
+      "correct": "Canada",
+      "wrong": ["Finland", "Russia", "Sweden"]
+    }
+  },
+  {
+    "id": "geography-018",
+    "level": "normal",
+    "en": {
+      "question": "What's the largest island in the world?",
+      "correct": "Greenland",
+      "wrong": ["New Guinea", "Borneo", "Madagascar"]
+    }
+  },
+  {
+    "id": "geography-019",
+    "level": "normal",
+    "en": {
+      "question": "Which mountain range forms part of the border between Europe and Asia?",
+      "correct": "Ural Mountains",
+      "wrong": ["Alps", "Carpathians", "Altai Mountains"]
+    }
+  },
+  {
+    "id": "geography-020",
+    "level": "normal",
+    "en": {
+      "question": "Which strait splits Istanbul between Europe and Asia?",
+      "correct": "Bosporus",
+      "wrong": ["Dardanelles", "Strait of Gibraltar", "Strait of Hormuz"]
+    }
+  },
+  {
+    "id": "geography-021",
+    "level": "normal",
+    "en": {
+      "question": "Where is the lowest land on Earth?",
+      "correct": "Dead Sea shore",
+      "wrong": ["Death Valley", "Caspian Depression", "Lake Assal"]
+    }
+  },
+  {
+    "id": "geography-022",
+    "level": "normal",
+    "en": {
+      "question": "What's the longest mountain range on land?",
+      "correct": "Andes",
+      "wrong": ["Rocky Mountains", "Himalayas", "Alps"]
+    }
+  },
+  {
+    "id": "geography-023",
+    "level": "normal",
+    "en": {
+      "question": "Which country splits its government between three capital cities?",
+      "correct": "South Africa",
+      "wrong": ["Nigeria", "Kenya", "Egypt"]
+    }
+  },
+  {
+    "id": "geography-024",
+    "level": "normal",
+    "en": {
+      "question": "What does \"Sahara\" mean in Arabic?",
+      "correct": "Desert",
+      "wrong": ["Sand sea", "Sun land", "Great dry"]
+    }
+  },
+  {
+    "id": "geography-025",
+    "level": "normal",
+    "en": {
+      "question": "What does \"Rio de Janeiro\" mean?",
+      "correct": "January River",
+      "wrong": ["River of Gold", "River of Kings", "River of Joy"]
+    }
+  },
+  {
+    "id": "geography-026",
+    "level": "normal",
+    "en": {
+      "question": "What's the world's largest lake?",
+      "correct": "Caspian Sea",
+      "wrong": ["Lake Superior", "Lake Victoria", "Lake Baikal"]
+    }
+  },
+  {
+    "id": "geography-027",
+    "level": "hard",
+    "en": {
+      "question": "Which is the only national capital that borders two countries?",
+      "correct": "Bratislava",
+      "wrong": ["Vienna", "Vaduz", "Luxembourg"]
+    }
+  },
+  {
+    "id": "geography-028",
+    "level": "hard",
+    "en": {
+      "question": "Which two countries are doubly landlocked, surrounded only by landlocked countries?",
+      "correct": "Liechtenstein and Uzbekistan",
+      "wrong": ["Switzerland and Mongolia", "Austria and Kazakhstan", "Andorra and Nepal"]
+    }
+  },
+  {
+    "id": "geography-029",
+    "level": "hard",
+    "en": {
+      "question": "What's the name of the point in the ocean farthest from any land?",
+      "correct": "Point Nemo",
+      "wrong": ["Point Zero", "Point Omega", "Point Abyss"]
+    }
+  },
+  {
+    "id": "geography-030",
+    "level": "hard",
+    "en": {
+      "question": "Which is the only country crossed by both the Equator and the Tropic of Capricorn?",
+      "correct": "Brazil",
+      "wrong": ["Ecuador", "Indonesia", "Kenya"]
+    }
+  },
+  {
+    "id": "geography-031",
+    "level": "normal",
+    "en": {
+      "question": "Which city is built on 118 small islands linked by canals and bridges?",
+      "correct": "Venice",
+      "wrong": ["Amsterdam", "Bruges", "Stockholm"]
+    }
+  },
+  {
+    "id": "geography-032",
+    "level": "normal",
+    "en": {
+      "question": "Mount Everest's summit sits on the border of Nepal and which country?",
+      "correct": "China",
+      "wrong": ["India", "Bhutan", "Pakistan"]
+    }
+  },
+  {
+    "id": "geography-033",
+    "level": "normal",
+    "en": {
+      "question": "Which country's flag has a dragon on it?",
+      "correct": "Bhutan",
+      "wrong": ["Nepal", "Sri Lanka", "Mongolia"]
+    }
+  },
+  {
+    "id": "geography-034",
+    "level": "normal",
+    "en": {
+      "question": "What's Uluru's other official name?",
+      "correct": "Ayers Rock",
+      "wrong": ["Kings Rock", "Sturt Rock", "Red Centre Rock"]
+    }
+  },
+  {
+    "id": "geography-035",
+    "level": "normal",
+    "en": {
+      "question": "What's the world's tallest uninterrupted waterfall?",
+      "correct": "Angel Falls",
+      "wrong": ["Victoria Falls", "Niagara Falls", "Iguazu Falls"]
+    }
+  },
+  {
+    "id": "geography-036",
+    "level": "normal",
+    "en": {
+      "question": "Which country was called Ceylon until 1972?",
+      "correct": "Sri Lanka",
+      "wrong": ["Myanmar", "Bangladesh", "Maldives"]
+    }
+  },
+  {
+    "id": "geography-037",
+    "level": "normal",
+    "en": {
+      "question": "Which sea separates Italy from the Balkans?",
+      "correct": "Adriatic Sea",
+      "wrong": ["Aegean Sea", "Tyrrhenian Sea", "Ligurian Sea"]
+    }
+  },
+  {
+    "id": "geography-038",
+    "level": "normal",
+    "en": {
+      "question": "Which river flows through Baghdad?",
+      "correct": "Tigris",
+      "wrong": ["Euphrates", "Jordan", "Nile"]
+    }
+  },
+  {
+    "id": "geography-039",
+    "level": "normal",
+    "en": {
+      "question": "Which country do the Galápagos Islands belong to?",
+      "correct": "Ecuador",
+      "wrong": ["Peru", "Chile", "Colombia"]
+    }
+  },
+  {
+    "id": "geography-040",
+    "level": "normal",
+    "en": {
+      "question": "What does \"Himalaya\" mean in Sanskrit?",
+      "correct": "Abode of snow",
+      "wrong": ["Roof of the world", "Home of the gods", "Land of clouds"]
+    }
+  },
+  {
+    "id": "geography-041",
+    "level": "normal",
+    "en": {
+      "question": "What does the name \"Mississippi\" mean?",
+      "correct": "Great River",
+      "wrong": ["Muddy Water", "Long Snake", "Father of Waters"]
+    }
+  },
+  {
+    "id": "geography-042",
+    "level": "normal",
+    "en": {
+      "question": "What does the name \"Hong Kong\" mean?",
+      "correct": "Fragrant harbour",
+      "wrong": ["Deep harbour", "Pearl harbour", "Golden harbour"]
+    }
+  },
+  {
+    "id": "geography-043",
+    "level": "hard",
+    "en": {
+      "question": "Lake Baikal holds about how much of the world's unfrozen fresh water?",
+      "correct": "About a fifth",
+      "wrong": ["About a tenth", "About a third", "About half"]
+    }
+  },
+  {
+    "id": "geography-044",
+    "level": "hard",
+    "en": {
+      "question": "Which is the largest country with no permanent rivers?",
+      "correct": "Saudi Arabia",
+      "wrong": ["Libya", "Algeria", "Egypt"]
+    }
+  },
+  {
+    "id": "geography-045",
+    "level": "hard",
+    "en": {
+      "question": "The Diomede Islands, under 4 km apart, belong to which two countries?",
+      "correct": "Russia and the US",
+      "wrong": ["Canada and the US", "Russia and Japan", "Canada and Russia"]
+    }
+  }
+]

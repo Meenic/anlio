@@ -2,7 +2,7 @@
 
 A free trivia game you play live with friends in the browser. It's live at https://anlio.meenic.workers.dev.
 
-A whole game works today, with 180 of our own questions in four categories. See the [roadmap](docs/ROADMAP.md) for what comes next.
+A whole game works today, with 225 of our own questions in five categories. See the [roadmap](docs/ROADMAP.md) for what comes next.
 
 ## Run it locally
 
