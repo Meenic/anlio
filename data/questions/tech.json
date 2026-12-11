@@ -1,0 +1,407 @@
+[
+  {
+    "id": "tech-001",
+    "level": "normal",
+    "en": {
+      "question": "What's the first video ever uploaded to YouTube called?",
+      "correct": "Me at the zoo",
+      "wrong": ["Charlie Bit My Finger", "Evolution of Dance", "Hello YouTube"]
+    }
+  },
+  {
+    "id": "tech-002",
+    "level": "normal",
+    "en": {
+      "question": "Which company made the DynaTAC, the first handheld mobile phone you could buy?",
+      "correct": "Motorola",
+      "wrong": ["Nokia", "Ericsson", "Siemens"]
+    }
+  },
+  {
+    "id": "tech-003",
+    "level": "normal",
+    "en": {
+      "question": "What did the first text message ever sent, in 1992, say?",
+      "correct": "Merry Christmas",
+      "wrong": ["Hello world", "Can you hear me?", "Testing 1 2 3"]
+    }
+  },
+  {
+    "id": "tech-004",
+    "level": "normal",
+    "en": {
+      "question": "Who invented the World Wide Web?",
+      "correct": "Tim Berners-Lee",
+      "wrong": ["Bill Gates", "Steve Jobs", "Vint Cerf"]
+    }
+  },
+  {
+    "id": "tech-005",
+    "level": "normal",
+    "en": {
+      "question": "How many characters could a post on Twitter have at first?",
+      "correct": "140",
+      "wrong": ["100", "160", "280"]
+    }
+  },
+  {
+    "id": "tech-006",
+    "level": "normal",
+    "en": {
+      "question": "Android versions used to be named after…",
+      "correct": "Desserts and sweets",
+      "wrong": ["Planets", "Robots", "Cities"]
+    }
+  },
+  {
+    "id": "tech-007",
+    "level": "normal",
+    "en": {
+      "question": "What was the first thing ever sold on eBay?",
+      "correct": "A broken laser pointer",
+      "wrong": ["A Pez dispenser", "A Beanie Baby", "A used Game Boy"]
+    }
+  },
+  {
+    "id": "tech-008",
+    "level": "normal",
+    "en": {
+      "question": "What was the Twitter bird's name?",
+      "correct": "Larry",
+      "wrong": ["Tweety", "Robin", "Jack"]
+    }
+  },
+  {
+    "id": "tech-009",
+    "level": "normal",
+    "en": {
+      "question": "Apple's very first logo showed which scientist?",
+      "correct": "Isaac Newton",
+      "wrong": ["Albert Einstein", "Galileo Galilei", "Charles Darwin"]
+    }
+  },
+  {
+    "id": "tech-010",
+    "level": "normal",
+    "en": {
+      "question": "Before phones, Nokia started out in 1865 as a…",
+      "correct": "Pulp mill",
+      "wrong": ["Shipyard", "Brewery", "Watchmaker"]
+    }
+  },
+  {
+    "id": "tech-011",
+    "level": "normal",
+    "en": {
+      "question": "Which emoji was Oxford Dictionaries' Word of the Year in 2015?",
+      "correct": "😂 Face with Tears of Joy",
+      "wrong": ["❤️ Red Heart", "👍 Thumbs Up", "😍 Heart Eyes"]
+    }
+  },
+  {
+    "id": "tech-012",
+    "level": "hard",
+    "en": {
+      "question": "What was Amazon called when Jeff Bezos founded it in 1994?",
+      "correct": "Cadabra",
+      "wrong": ["Bookworm", "Pagemaster", "Shelfspace"]
+    }
+  },
+  {
+    "id": "tech-013",
+    "level": "hard",
+    "en": {
+      "question": "Who first used the @ sign in email addresses?",
+      "correct": "Ray Tomlinson",
+      "wrong": ["Tim Berners-Lee", "Vint Cerf", "Steve Wozniak"]
+    }
+  },
+  {
+    "id": "tech-014",
+    "level": "hard",
+    "en": {
+      "question": "The world's first webcam was pointed at a…",
+      "correct": "Coffee pot",
+      "wrong": ["Fish tank", "Front door", "Car park"]
+    }
+  },
+  {
+    "id": "tech-015",
+    "level": "hard",
+    "en": {
+      "question": "QR codes were invented to label…",
+      "correct": "Car parts",
+      "wrong": ["Airline luggage", "Library books", "Hospital patients"]
+    }
+  },
+  {
+    "id": "tech-016",
+    "level": "normal",
+    "en": {
+      "question": "In which year did the first iPhone come out?",
+      "correct": "2007",
+      "wrong": ["2005", "2008", "2010"]
+    }
+  },
+  {
+    "id": "tech-017",
+    "level": "normal",
+    "en": {
+      "question": "Which company bought YouTube in 2006?",
+      "correct": "Google",
+      "wrong": ["Microsoft", "Yahoo", "Facebook"]
+    }
+  },
+  {
+    "id": "tech-018",
+    "level": "normal",
+    "en": {
+      "question": "What was the first YouTube video to reach a billion views?",
+      "correct": "Gangnam Style",
+      "wrong": ["Despacito", "Baby", "Charlie Bit My Finger"]
+    }
+  },
+  {
+    "id": "tech-019",
+    "level": "normal",
+    "en": {
+      "question": "Getting \"Rickrolled\" means being tricked into hearing which song?",
+      "correct": "Never Gonna Give You Up",
+      "wrong": ["Take On Me", "Together Forever", "Africa"]
+    }
+  },
+  {
+    "id": "tech-020",
+    "level": "normal",
+    "en": {
+      "question": "Which country is Spotify from?",
+      "correct": "Sweden",
+      "wrong": ["Norway", "Denmark", "Netherlands"]
+    }
+  },
+  {
+    "id": "tech-021",
+    "level": "normal",
+    "en": {
+      "question": "What does \"USB\" stand for?",
+      "correct": "Universal Serial Bus",
+      "wrong": ["Universal System Bridge", "United Serial Board", "Unified Storage Bus"]
+    }
+  },
+  {
+    "id": "tech-022",
+    "level": "normal",
+    "en": {
+      "question": "What does \"GIF\" stand for?",
+      "correct": "Graphics Interchange Format",
+      "wrong": ["Graphic Image File", "General Image Format", "Graphics Internet File"]
+    }
+  },
+  {
+    "id": "tech-023",
+    "level": "normal",
+    "en": {
+      "question": "What's the name of Snapchat's ghost mascot?",
+      "correct": "Ghostface Chillah",
+      "wrong": ["Casper", "Boo", "Snappy"]
+    }
+  },
+  {
+    "id": "tech-024",
+    "level": "normal",
+    "en": {
+      "question": "Before it was named \"Like\", Facebook's thumbs-up button was called the…",
+      "correct": "Awesome button",
+      "wrong": ["Cool button", "Love button", "Yes button"]
+    }
+  },
+  {
+    "id": "tech-025",
+    "level": "normal",
+    "en": {
+      "question": "Spam email is named after a sketch by…",
+      "correct": "Monty Python",
+      "wrong": ["Mr. Bean", "The Simpsons", "Saturday Night Live"]
+    }
+  },
+  {
+    "id": "tech-026",
+    "level": "normal",
+    "en": {
+      "question": "Grace Hopper made famous the story of a computer \"bug\" that was a real…",
+      "correct": "Moth",
+      "wrong": ["Cockroach", "Spider", "Beetle"]
+    }
+  },
+  {
+    "id": "tech-027",
+    "level": "normal",
+    "en": {
+      "question": "What does \"Samsung\" mean in Korean?",
+      "correct": "Three stars",
+      "wrong": ["Big sea", "Golden river", "New dawn"]
+    }
+  },
+  {
+    "id": "tech-028",
+    "level": "hard",
+    "en": {
+      "question": "How much did Apple's first computer, the Apple I, cost in 1976?",
+      "correct": "$666.66",
+      "wrong": ["$99.99", "$1,000", "$2,495"]
+    }
+  },
+  {
+    "id": "tech-029",
+    "level": "hard",
+    "en": {
+      "question": "What was the first .com domain ever registered?",
+      "correct": "symbolics.com",
+      "wrong": ["ibm.com", "apple.com", "xerox.com"]
+    }
+  },
+  {
+    "id": "tech-030",
+    "level": "hard",
+    "en": {
+      "question": "The first Google Doodle, in 1998, said the founders were away at…",
+      "correct": "Burning Man",
+      "wrong": ["Woodstock", "Coachella", "Comic-Con"]
+    }
+  },
+  {
+    "id": "tech-031",
+    "level": "normal",
+    "en": {
+      "question": "Who founded Microsoft with Bill Gates?",
+      "correct": "Paul Allen",
+      "wrong": ["Steve Ballmer", "Steve Wozniak", "Larry Ellison"]
+    }
+  },
+  {
+    "id": "tech-032",
+    "level": "normal",
+    "en": {
+      "question": "Which company made the Walkman?",
+      "correct": "Sony",
+      "wrong": ["Panasonic", "Philips", "Toshiba"]
+    }
+  },
+  {
+    "id": "tech-033",
+    "level": "normal",
+    "en": {
+      "question": "Which Chinese company created TikTok?",
+      "correct": "ByteDance",
+      "wrong": ["Tencent", "Alibaba", "Huawei"]
+    }
+  },
+  {
+    "id": "tech-034",
+    "level": "normal",
+    "en": {
+      "question": "Which company bought WhatsApp in 2014?",
+      "correct": "Facebook",
+      "wrong": ["Google", "Microsoft", "Apple"]
+    }
+  },
+  {
+    "id": "tech-035",
+    "level": "normal",
+    "en": {
+      "question": "Which website calls itself \"the front page of the internet\"?",
+      "correct": "Reddit",
+      "wrong": ["Yahoo", "Tumblr", "Digg"]
+    }
+  },
+  {
+    "id": "tech-036",
+    "level": "normal",
+    "en": {
+      "question": "The first website ever was made at…",
+      "correct": "CERN",
+      "wrong": ["NASA", "MIT", "Stanford University"]
+    }
+  },
+  {
+    "id": "tech-037",
+    "level": "normal",
+    "en": {
+      "question": "Before it was Instagram, the app was called…",
+      "correct": "Burbn",
+      "wrong": ["Snapr", "Pixly", "Filtr"]
+    }
+  },
+  {
+    "id": "tech-038",
+    "level": "normal",
+    "en": {
+      "question": "The \"wiki\" in Wikipedia comes from a Hawaiian word meaning…",
+      "correct": "Quick",
+      "wrong": ["Open", "Shared", "Knowledge"]
+    }
+  },
+  {
+    "id": "tech-039",
+    "level": "normal",
+    "en": {
+      "question": "\"Firefox\" comes from a nickname for which animal?",
+      "correct": "Red panda",
+      "wrong": ["Arctic fox", "Raccoon", "Lynx"]
+    }
+  },
+  {
+    "id": "tech-040",
+    "level": "normal",
+    "en": {
+      "question": "What was the first computer mouse's shell made of?",
+      "correct": "Wood",
+      "wrong": ["Metal", "Plastic", "Rubber"]
+    }
+  },
+  {
+    "id": "tech-041",
+    "level": "normal",
+    "en": {
+      "question": "What's the name of Linux's penguin mascot?",
+      "correct": "Tux",
+      "wrong": ["Pingu", "Linus", "Waddles"]
+    }
+  },
+  {
+    "id": "tech-042",
+    "level": "normal",
+    "en": {
+      "question": "What was Clippy's official name in Microsoft Office?",
+      "correct": "Clippit",
+      "wrong": ["Clipster", "Paperclip Pete", "Mr. Clip"]
+    }
+  },
+  {
+    "id": "tech-043",
+    "level": "hard",
+    "en": {
+      "question": "The first secure online purchase, in 1994, was a CD by…",
+      "correct": "Sting",
+      "wrong": ["Madonna", "Nirvana", "Michael Jackson"]
+    }
+  },
+  {
+    "id": "tech-044",
+    "level": "hard",
+    "en": {
+      "question": "The \".tv\" web address belongs to which country?",
+      "correct": "Tuvalu",
+      "wrong": ["Tonga", "Togo", "Taiwan"]
+    }
+  },
+  {
+    "id": "tech-045",
+    "level": "hard",
+    "en": {
+      "question": "The name \"Hotmail\" was chosen because it hides which letters?",
+      "correct": "HTML",
+      "wrong": ["HOT", "MAIL", "HTTP"]
+    }
+  }
+]

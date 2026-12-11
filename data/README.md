@@ -8,8 +8,9 @@ Our own questions, one file per category ([D44](../docs/DECISIONS.md#d44-our-own
 - `football.json`: Football
 - `geography.json`: Geography
 - `history.json`: History
+- `tech.json`: Tech & internet
 
-The file name is the category's id. "Any category" plays all six.
+The file name is the category's id. "Any category" plays all seven.
 
 One entry:
 
