@@ -365,6 +365,8 @@ These stay instant: rows changing order in the sidebar, the away mark, players l
 
 2026-12-11: The lobby no longer fills in after the card appears ([D46](#d46-create-and-join-wait-on-home-until-the-room-answers)), so its separate fade-in of the list, settings and Start went. The card's own fade covers it.
 
+2026-12-11: Screens no longer draw their own card ([D47](#d47-the-room-keeps-one-card-across-phases)). The card's contents fade when its `screen` name changes, and player rows fade in on joining in every phase, since the sidebar stays mounted between phases.
+
 ## D39. Short generated sounds, on until muted
 
 2026-12-09
@@ -515,3 +517,16 @@ This supersedes [D37](#d37-the-rooms-creator-sees-their-lobby-before-the-server-
 - The browser still makes the room code. If the code hits a room in use, the creator joins that room, as before; with D37 they first saw a lobby where they were the host. A code made by the server would fix it, at the cost of an HTTP round trip before the socket. With 24⁴ = 331,776 codes, it waits.
 
 2026-12-11: Two fixes. Home now fills in this tab's nickname when the tab has one, and the browser's last one otherwise, as [D7](#d7-nicknames-are-remembered-in-the-browser) meant for new tabs. Before, Cancel on the rejoin screen could fill in another tab's name and take this tab's seat back under it. And when a wait fails or is cancelled, keyboard focus goes back to the button that started it, since locking the form can drop it.
+
+## D47. The room keeps one card across phases
+
+2026-12-11
+
+Each game screen drew its own `Card`, so every phase change rebuilt the card, the sidebar and the phone strip: React resets everything inside a spot when a different component renders there ([React docs](https://react.dev/learn/preserving-and-resetting-state)). Whatever animates on mount played again, so a chat bubble or emoji still showing popped in a second time at each phase change. An open chat picker closed, and focus on your own row was lost. [D38](#d38-short-css-animations-when-something-appears) worked around it for player rows and score pops; the chat came later ([D43](#d43-a-chat-with-only-preset-phrases-and-emojis)) and wasn't covered. The owner saw the bubbles.
+
+- `Room` draws one `Card` for every phase, and each screen returns only what goes inside it. Next.js layouts work the same way: shared between pages, they keep their state when you move between them ([Next.js docs](https://nextjs.org/docs/app/getting-started/layouts-and-pages)). `Room` picks the title, and which screens get the sidebar (lobby, questions, reveals) and the strip (questions, reveals), in one place instead of in each screen ([D32](#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
+- `Card` takes a `screen` name and keys its contents by it, so they still fade in when the screen changes. `Room` passes the screen it draws, which isn't always the phase: until a question's message arrives, the lobby still shows.
+- The sidebar and the strip now stay through the lobby, the questions and the reveals. A bubble keeps its place in its animation, and an open picker stays open. At a reveal the sidebar re-sorts by score; React 19.3.1 moves rows with `insertBefore` (react-dom has no `moveBefore`), and in Chrome a moved row keeps its running animations but loses keyboard focus. So focus on your own row survives a phase change unless the row moves. The results have no sidebar, so Play again builds it fresh.
+- On phones the lobby's player list is part of the card, so a picker opened there still closes when the game starts and the strip takes over.
+- The chat picker no longer lays a layer over the page. A press outside it, except on the button that opened it, closes it and still reaches what was pressed, so a tap on an answer answers. Kept open from a reveal, the old layer would have eaten the first tap of the next question, and it already did within a question. MDN describes non-modal popovers the same way: the rest of the page stays usable ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Popover_API)). A pick or Escape puts focus back on the opener; a press elsewhere leaves focus where it lands. The `popover` attribute itself was left out: it shows in the top layer, so keeping it beside the row would need anchor positioning.
+- Player rows fade in when someone joins, in every phase. The lobby-only rule was there because the game screens rebuilt the list. Score pops still follow the points scored.

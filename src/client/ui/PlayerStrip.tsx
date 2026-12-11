@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Player } from "../../shared/protocol";
 import type { ChatBubble as Bubble, Chat } from "../useRoom";
 import { chatEmoji, chatPhrase } from "../chat";
@@ -17,6 +17,7 @@ type Props = {
 // Players in the game, in join order.
 export function PlayerStrip({ players, selfId, messages, chat }: Props) {
   const [picking, setPicking] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
   return (
     <div className="relative">
       <ul aria-label="Players" className="flex flex-wrap justify-center gap-2">
@@ -49,6 +50,7 @@ export function PlayerStrip({ players, selfId, messages, chat }: Props) {
                 {self && chat ? (
                   <button
                     type="button"
+                    ref={opener}
                     aria-haspopup="dialog"
                     aria-expanded={picking}
                     onClick={() => setPicking(!picking)}
@@ -76,6 +78,7 @@ export function PlayerStrip({ players, selfId, messages, chat }: Props) {
       {chat && picking && (
         <ChatPicker
           chat={chat}
+          opener={opener}
           onClose={() => setPicking(false)}
           place="top-full left-1/2 mt-2 -translate-x-1/2"
         />

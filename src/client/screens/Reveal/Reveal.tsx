@@ -1,8 +1,6 @@
-import type { ReactNode } from "react";
 import type { Player, RevealMessage } from "../../../shared/protocol";
 import { revealResult } from "../../result";
 import { AnswerTile } from "../../ui/AnswerTile";
-import { Card } from "../../ui/Card";
 import { CheckIcon, ClockIcon, CrossIcon } from "../../ui/icons";
 import { Scoreboard } from "../../ui/Scoreboard";
 import type { TimedQuestion } from "../../useRoom";
@@ -13,11 +11,9 @@ type Props = {
   players: Player[];
   selfId: string;
   watching: boolean;
-  strip: ReactNode;
-  sidebar: ReactNode;
 };
 
-export function Reveal({ question, reveal, players, selfId, watching, strip, sidebar }: Props) {
+export function Reveal({ question, reveal, players, selfId, watching }: Props) {
   const choice = reveal.answersByPlayer[selfId];
   const points = reveal.pointsByPlayer[selfId] ?? 0;
   const result = revealResult(reveal, selfId);
@@ -34,11 +30,7 @@ export function Reveal({ question, reveal, players, selfId, watching, strip, sid
   }
 
   return (
-    <Card
-      title={`Question ${question.index + 1} of ${question.total}`}
-      strip={strip}
-      sidebar={sidebar}
-    >
+    <>
       <p className="font-semibold text-muted">{question.text}</p>
 
       {!watching && (
@@ -77,6 +69,6 @@ export function Reveal({ question, reveal, players, selfId, watching, strip, sid
           points={reveal.pointsByPlayer}
         />
       </div>
-    </Card>
+    </>
   );
 }

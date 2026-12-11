@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Player, PlayerScore } from "../../shared/protocol";
 import type { ChatBubble as Bubble, Chat } from "../useRoom";
 import { chatEmoji, chatPhrase } from "../chat";
@@ -21,6 +21,7 @@ type Props = {
 
 export function Scoreboard({ scores, players, selfId, points, messages, chat }: Props) {
   const [picking, setPicking] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
   const present = new Set(players.filter((p) => !p.away).map((p) => p.id));
   return (
     <ol className="grid grid-cols-1 gap-1">
@@ -63,6 +64,7 @@ export function Scoreboard({ scores, players, selfId, points, messages, chat }: 
             {self && chat ? (
               <button
                 type="button"
+                ref={opener}
                 aria-haspopup="dialog"
                 aria-expanded={picking}
                 onClick={() => setPicking(!picking)}
@@ -82,6 +84,7 @@ export function Scoreboard({ scores, players, selfId, points, messages, chat }: 
             {self && chat && picking && (
               <ChatPicker
                 chat={chat}
+                opener={opener}
                 onClose={() => setPicking(false)}
                 place="top-full left-0 mt-1"
               />

@@ -1,8 +1,6 @@
-import type { ReactNode } from "react";
 import type { Player, Settings } from "../../../shared/protocol";
 import type { Chat, ChatBubble } from "../../useRoom";
 import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
 import { PlayerList } from "../../ui/PlayerList";
 import { CopyButton } from "./CopyButton";
 import { SettingsPicker, SettingsSummary } from "./SettingsPicker";
@@ -18,7 +16,6 @@ type Props = {
   chat: Chat | undefined;
   onSettings: (settings: Settings) => void;
   onStart: () => void;
-  sidebar: ReactNode;
 };
 
 export function Lobby({
@@ -32,14 +29,13 @@ export function Lobby({
   chat,
   onSettings,
   onStart,
-  sidebar,
 }: Props) {
   const shareLink = `${window.location.origin}/${room}`;
   const host = players.find((p) => p.isHost);
   const isHost = host?.id === selfId;
 
   return (
-    <Card title={`Room ${room}`} sidebar={sidebar}>
+    <>
       <p className="text-sm font-semibold text-muted">Share this link</p>
       <a
         href={shareLink}
@@ -71,6 +67,6 @@ export function Lobby({
           )
         )}
       </div>
-    </Card>
+    </>
   );
 }

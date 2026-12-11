@@ -1,7 +1,6 @@
 import type { Player, ResultsMessage } from "../../../shared/protocol";
 import type { Chat, ChatBubble } from "../../useRoom";
 import { Button } from "../../ui/Button";
-import { Card } from "../../ui/Card";
 import { Scoreboard } from "../../ui/Scoreboard";
 
 type Props = {
@@ -16,7 +15,7 @@ type Props = {
 export function Results({ results, players, selfId, messages, chat, onPlayAgain }: Props) {
   const host = players.find((p) => p.isHost);
   return (
-    <Card title="Results">
+    <>
       <Scoreboard
         scores={results.finalScores}
         players={players}
@@ -35,6 +34,6 @@ export function Results({ results, players, selfId, messages, chat, onPlayAgain 
           )
         )}
       </div>
-    </Card>
+    </>
   );
 }

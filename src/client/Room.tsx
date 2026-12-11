@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { MAX_PLAYERS } from "../shared/protocol";
 import { revealResult } from "./result";
 import { Lobby } from "./screens/Lobby/Lobby";
@@ -74,33 +74,36 @@ export function Room({ room, name, onReady, onFail }: Props) {
   }
 
   // The server sends a phase's message before the state that enters it.
+  let screen: "lobby" | "question" | "reveal" | "results";
+  let title: string;
+  let body: ReactNode;
   if (phase === "question" && question) {
-    return (
+    screen = "question";
+    title = `Question ${question.index + 1} of ${question.total}`;
+    body = (
       <Question
         question={question}
         choice={state.choice}
         watching={watching}
         onAnswer={state.answer}
-        strip={strip}
-        sidebar={sidebar}
       />
     );
-  }
-  if (phase === "reveal" && question && reveal) {
-    return (
+  } else if (phase === "reveal" && question && reveal) {
+    screen = "reveal";
+    title = `Question ${question.index + 1} of ${question.total}`;
+    body = (
       <Reveal
         question={question}
         reveal={reveal}
         players={players}
         selfId={selfId}
         watching={watching}
-        strip={strip}
-        sidebar={sidebar}
       />
     );
-  }
-  if (phase === "results" && results) {
-    return (
+  } else if (phase === "results" && results) {
+    screen = "results";
+    title = "Results";
+    body = (
       <Results
         results={results}
         players={players}
@@ -110,20 +113,34 @@ export function Room({ room, name, onReady, onFail }: Props) {
         onPlayAgain={state.playAgain}
       />
     );
+  } else {
+    screen = "lobby";
+    title = `Room ${room}`;
+    body = (
+      <Lobby
+        room={room}
+        connected={state.connected}
+        players={players}
+        settings={state.settings}
+        error={state.error}
+        selfId={selfId}
+        messages={messages}
+        chat={chat}
+        onSettings={state.changeSettings}
+        onStart={state.start}
+      />
+    );
   }
+  const inGame = screen === "question" || screen === "reveal";
+
   return (
-    <Lobby
-      room={room}
-      connected={state.connected}
-      players={players}
-      settings={state.settings}
-      error={state.error}
-      selfId={selfId}
-      messages={messages}
-      chat={chat}
-      onSettings={state.changeSettings}
-      onStart={state.start}
-      sidebar={sidebar}
-    />
+    <Card
+      title={title}
+      screen={screen}
+      strip={inGame ? strip : undefined}
+      sidebar={screen === "results" ? undefined : sidebar}
+    >
+      {body}
+    </Card>
   );
 }

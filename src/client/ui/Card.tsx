@@ -7,11 +7,13 @@ type Props = {
   strip?: ReactNode;
   // From md, beside the card.
   sidebar?: ReactNode;
+  // Names what the card shows; a new one fades the contents in again.
+  screen?: string;
   children: ReactNode;
 };
 
 // The page: a title on the background above one white card, 420 px wide at most.
-export function Card({ title, strip, sidebar, children }: Props) {
+export function Card({ title, strip, sidebar, screen, children }: Props) {
   return (
     <div
       className={`${strip ? "max-md:pt-4" : ""} px-4 pt-[8vh] pb-8 md:flex md:justify-center md:gap-6`}
@@ -25,9 +27,10 @@ export function Card({ title, strip, sidebar, children }: Props) {
             <MuteButton />
           </div>
         </div>
-        {/* Each screen mounts its own Card, so the contents fade in on every screen change. */}
         <main className="rounded-3xl bg-white p-6">
-          <div className="motion-safe:animate-enter">{children}</div>
+          <div key={screen} className="motion-safe:animate-enter">
+            {children}
+          </div>
         </main>
       </div>
       {/* mt-16 lines it up with the card. */}

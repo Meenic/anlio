@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Player } from "../../shared/protocol";
 import type { ChatBubble as Bubble, Chat } from "../useRoom";
 import { chatEmoji, chatPhrase } from "../chat";
@@ -21,6 +21,7 @@ type Props = {
 // Highest score first, ties in join order, watchers last.
 export function PlayerList({ players, selfId, scores, points, messages, chat }: Props) {
   const [picking, setPicking] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
   const sorted = [...players].sort(
     (a, b) => Number(a.watching) - Number(b.watching) || b.score - a.score,
   );
@@ -77,15 +78,15 @@ export function PlayerList({ players, selfId, scores, points, messages, chat }: 
             </>
           );
           const look = "flex w-full items-center gap-3 rounded-2xl px-2 py-1.5 text-left";
-          // Rows fade in only in the lobby: game screens remount the list every phase.
           return (
             <li
               key={p.id}
-              className={`relative rounded-2xl ${self ? "bg-mist" : ""} ${scores ? "" : "motion-safe:animate-enter"}`}
+              className={`relative rounded-2xl motion-safe:animate-enter ${self ? "bg-mist" : ""}`}
             >
               {self && chat ? (
                 <button
                   type="button"
+                  ref={opener}
                   aria-haspopup="dialog"
                   aria-expanded={picking}
                   onClick={() => setPicking(!picking)}
@@ -105,6 +106,7 @@ export function PlayerList({ players, selfId, scores, points, messages, chat }: 
               {self && chat && picking && (
                 <ChatPicker
                   chat={chat}
+                  opener={opener}
                   onClose={() => setPicking(false)}
                   place="top-full left-0 mt-1"
                 />

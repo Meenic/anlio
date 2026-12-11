@@ -1,7 +1,5 @@
-import type { ReactNode } from "react";
 import { AnswerTile } from "../../ui/AnswerTile";
 import { Button, type ButtonVariant } from "../../ui/Button";
-import { Card } from "../../ui/Card";
 import type { TimedQuestion } from "../../useRoom";
 import { TimerBar } from "./TimerBar";
 
@@ -14,17 +12,11 @@ type Props = {
   choice: number | null;
   watching: boolean;
   onAnswer: (choice: number) => void;
-  strip: ReactNode;
-  sidebar: ReactNode;
 };
 
-export function Question({ question, choice, watching, onAnswer, strip, sidebar }: Props) {
+export function Question({ question, choice, watching, onAnswer }: Props) {
   return (
-    <Card
-      title={`Question ${question.index + 1} of ${question.total}`}
-      strip={strip}
-      sidebar={sidebar}
-    >
+    <>
       <TimerBar endsAt={question.endsAt} timeLimit={question.timeLimit} />
       <div className="mt-5">
         {question.hard && (
@@ -68,6 +60,6 @@ export function Question({ question, choice, watching, onAnswer, strip, sidebar 
           You joined mid-game, so you're watching. You'll play from the next one.
         </p>
       )}
-    </Card>
+    </>
   );
 }
