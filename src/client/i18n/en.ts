@@ -9,6 +9,7 @@ export const en = {
     orJoin: "or join with a code",
     roomCode: "Room code",
     join: "Join room",
+    createFailed: "Couldn't create a room. Try again.",
   },
   roomTitle: (room: string) => `Room ${room}`,
   stillConnecting: "Still connecting…",
@@ -19,6 +20,13 @@ export const en = {
     // Each is followed by `newRoom` as a link, then a full stop.
     tryAgain: "Try again when someone leaves, or",
     reloadToTryAgain: "Reload to try again when someone leaves, or",
+    newRoom: "start a new room",
+  },
+  notFound: {
+    title: (room: string) => `Room ${room} doesn't exist`,
+    // Each is followed by `newRoom` as a link, then a full stop.
+    checkCode: "Check the code, or",
+    closed: "It closed after everyone left. You can",
     newRoom: "start a new room",
   },
   replaced: {

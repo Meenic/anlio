@@ -92,12 +92,13 @@ Rooms hibernate locally too. A room that sits idle for a while mid-question leav
 
 ## How the room runs a game
 
-[room.ts](../src/server/room.ts) keeps the whole game under one storage key, `game`, with the synchronous KV API ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). No key means the room is in the lobby. The seats live under a second key, `players`, and the host's settings under a third, `settings`. `onStart()` loads all three after every wake, and every change writes back straight away. A fourth key, `played`, holds the ids of the questions already played; only `start` reads and writes it.
+[room.ts](../src/server/room.ts) keeps the whole game under one storage key, `game`, with the synchronous KV API ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). No key means the room is in the lobby. The seats live under a second key, `players`, and the host's settings under a third, `settings`. `onStart()` loads all three after every wake, and every change writes back straight away. A fourth key, `played`, holds the ids of the questions already played; only `start` reads and writes it. A fifth, `claimed`, marks a room whose code the Worker handed out ([D51](DECISIONS.md#d51-the-server-makes-every-room-code)). `claim()`, which the Worker calls over RPC, sets it and the 2-minute clearing alarm, reading storage itself because RPC skips `onStart()`; `onStart()` loads it.
 
 Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)):
 
 - `join` carries the tab's token, 32 hex characters, and sometimes `resume`, the browser's last token for the room. [players.ts](../src/server/players.ts) picks the seat: the token's own seat, then an away seat named by `resume`, which moves to the new token, then a new seat with a random public id, unless the room already has 12 seats. It also picks the name: the one asked for, or the lowest free number of it, and a seat keeps its numbered name while nobody else has it. A new seat gets the avatar colour, 0 to 3, that the fewest seats have. The token stays on the server; everyone sees only the id.
 - The socket's state holds just the seat's id. The joining socket gets `welcome {id}`, and any other socket on that seat is closed with code 4001. A join that needs a new seat in a full room is closed with 4002 and gets no `welcome`. The client doesn't reconnect after either code.
+- A room with no seats and no `claimed` key closes any socket that sends a message with 4003 and deletes PartyServer's `__ps_name` record, so it stores nothing. The client doesn't reconnect after 4003 either.
 - A seat with no open socket is away. That comes from the open sockets, so a drop writes nothing. The host is the earliest-joined seat that is connected.
 - `start` and `playAgain` drop away seats.
 - When the last player leaves, the alarm moves to 2 minutes later. The game's deadline stays as it was. The first player back sets the alarm to the game's end again, so an overdue question or reveal ends at once. An alarm that finds nobody connected clears the room with `deleteAll()`.
@@ -113,13 +114,13 @@ The game itself:
 - `playAgain` deletes the key.
 - `chat` from a joined player who isn't watching goes to everyone as `chat {from, id}`, unless the seat sent one less than 2 seconds ago ([chat.ts](../src/server/chat.ts)). The time of each seat's last message is kept in memory only, so chat writes nothing.
 
-[bank.ts](../src/server/bank.ts) loads the question files and gives the questions in a category. [game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking questions, hard ones and unplayed ones included, and shuffling them, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens and chat ids included, checks stored settings and cleans nicknames. [chat.ts](../src/server/chat.ts) holds the chat rate limit. All five have tests next to them.
+[bank.ts](../src/server/bank.ts) loads the question files and gives the questions in a category. [game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking questions, hard ones and unplayed ones included, and shuffling them, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens and chat ids included, checks stored settings and cleans nicknames. [chat.ts](../src/server/chat.ts) holds the chat rate limit. [codes.ts](../src/server/codes.ts) makes room codes. All six have tests next to them.
 
 ## How the client follows the game
 
 [useRoom.ts](../src/client/useRoom.ts) keeps the phase, players and settings from `state`, the latest `question`, `reveal` and `results`, and this player's answer to the current question, which it clears when the room goes back to the lobby. It sends the tab's token from [storage.ts](../src/client/storage.ts) in every `join`, and takes this player's id from `welcome`. [Room.tsx](../src/client/Room.tsx) picks the screen from the phase in `state` and passes each screen props and callbacks.
 
-- [App.tsx](../src/client/App.tsx) keeps Home on screen while a Create or Join connects, and mounts `Room` beside it, which draws nothing until `useRoom` has its first `state` ([D46](DECISIONS.md#d46-create-and-join-wait-on-home-until-the-room-answers)). `useRoom` then calls `onReady`, and `App` pushes the URL, saves the nickname and drops Home in the same render. A `ref` tells the socket handlers whether that `state` came, since they can run again before React re-renders. Before it, an `error` or close code 4002 calls `onFail` instead, and Home shows the reason; after it, they show in the room as before. A tab that opens a room's URL with this tab's nickname shows `Connecting` instead of Home, and Cancel there holds the room so Home shows its Join form. Every back or forward bumps a counter in `Room`'s key, so it connects afresh. `useAfter` gives the 1-second spinner delay and the 10-second `StillConnecting`. `Connecting` mounts hidden for its first second, so its 10 seconds start with the wait. Home fills in this tab's nickname if it has one, else the browser's last, and after a failed or cancelled wait it focuses the button that started it.
+- [App.tsx](../src/client/App.tsx) keeps Home on screen while a Create or Join connects, and mounts `Room` beside it, which draws nothing until `useRoom` has its first `state` ([D46](DECISIONS.md#d46-create-and-join-wait-on-home-until-the-room-answers)). `useRoom` then calls `onReady`, and `App` pushes the URL, saves the nickname and drops Home in the same render. A `ref` tells the socket handlers whether that `state` came, since they can run again before React re-renders. Create first asks `POST /parties/new` for a code. Until it comes, `pending.room` is null and no `Room` mounts; a counter drops a code that comes after Cancel or a history move, and a failed request shows "Couldn't create a room" on Home. Before the first `state`, an `error` or close code 4002 or 4003 calls `onFail` instead, and Home shows the reason; after it, they show in the room as before. A tab that opens a room's URL with this tab's nickname shows `Connecting` instead of Home, and Cancel there holds the room so Home shows its Join form. Every back or forward bumps a counter in `Room`'s key, so it connects afresh. `useAfter` gives the 1-second spinner delay and the 10-second `StillConnecting`. `Connecting` mounts hidden for its first second, so its 10 seconds start with the wait. Home fills in this tab's nickname if it has one, else the browser's last, and after a failed or cancelled wait it focuses the button that started it.
 - The host's lobby has three `<select>`s ([SettingsPicker.tsx](../src/client/screens/Lobby/SettingsPicker.tsx)) with a chevron icon in place of the browser's arrow. A change shows straight away and goes to the server as `settings`; the next `state` confirms it.
 - "Question n of N" and the timer bar's full length come from `total` and `timeLimit` in `question`.
 - When a `question` arrives, `useRoom` adds `timeLeft` to `performance.now()` ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). The timer bar draws towards that point with `requestAnimationFrame`, which most browsers pause in background tabs, so a tab you come back to jumps to the right place. With reduced motion it moves once a second.
@@ -156,12 +157,13 @@ src/client/             React app
   screens/Results/      final scores and Play again
   ui/                   AnswerTile, Avatar, Button, Card, ChatBubble, ChatPicker, Field, LangButton, MuteButton, PlayerList, PlayerStrip, Scoreboard, Spinner, StillConnecting, icons
 src/server/
-  index.ts              Worker entry: routes /parties/* to rooms
+  index.ts              Worker entry: hands out room codes, routes /parties/* to rooms
   room.ts               Room Durable Object: game state, alarms, messages
   bank.ts               loads data/questions/ and gives a category's questions
   game.ts               question picking, answer rules, points and score order
   players.ts            seats: rejoining, taking an away seat back, the cap, names, the host
   chat.ts               the chat rate limit
+  codes.ts              random room codes
   messages.ts           message and stored-settings validation, nickname cleaning
   *.test.ts             Vitest tests for the file of the same name
 src/shared/
@@ -237,7 +239,7 @@ Then try it the way a player would: `pnpm dev`, at least two tabs in the same ro
 
 For a change to the game loop or the game screens, play a whole game in at least two tabs, through the results and Play again. Answer from one tab only, let a question time out, and reload a player mid-question: it should come back in its seat with its score and answer buttons.
 
-For a change to players or seats, also close a tab mid-game and open the room again in a new tab: it should take the seat back. Leave the room empty for over 2 minutes: rejoining should give a fresh lobby. And send a `join` with a broken token from a raw WebSocket: it should get `Invalid message`. Fill a room to 12 from raw WebSockets: a 13th join should close with 4002, and a reload of a seated player should still get in.
+For a change to players or seats, also close a tab mid-game and open the room again in a new tab: it should take the seat back. Leave the room empty for over 2 minutes: rejoining should say the room doesn't exist. And send a `join` with a broken token from a raw WebSocket: it should get `Invalid message`. Fill a room made with `POST /parties/new` to 12 from raw WebSockets: a 13th join should close with 4002, and a reload of a seated player should still get in. A `join` to a code nobody created should close with 4003.
 
 ## CI
 

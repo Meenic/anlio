@@ -8,14 +8,10 @@ import { Card } from "../../ui/Card";
 import { Field } from "../../ui/Field";
 import { StillConnecting } from "../../ui/StillConnecting";
 
-const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // no I or O
-
-function newRoomCode(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(4));
-  return Array.from(bytes, (b) => LETTERS[b % LETTERS.length]).join("");
-}
-
 export type EnterAction = "create" | "join";
+
+// Why Home is back after a Create or Join.
+export type HomeFailure = { room: string; reason: JoinFailure } | "createFailed";
 
 type Props = {
   room: string | null; // set when the player opened a share link
@@ -23,12 +19,13 @@ type Props = {
   name: string | null;
   // The button waiting for the room's first state.
   pending: EnterAction | null;
-  failure: { room: string; reason: JoinFailure } | null;
-  onEnter: (room: string, name: string, action: EnterAction) => void;
+  failure: HomeFailure | null;
+  onJoin: (room: string, name: string) => void;
+  onCreate: (name: string) => void;
   onCancel: () => void;
 };
 
-export function Home({ room, name: tabName, pending, failure, onEnter, onCancel }: Props) {
+export function Home({ room, name: tabName, pending, failure, onJoin, onCreate, onCancel }: Props) {
   const [name, setName] = useState(() => tabName ?? savedName());
   const [code, setCode] = useState(room ?? "");
   const createButton = useRef<HTMLButtonElement>(null);
@@ -48,7 +45,7 @@ export function Home({ room, name: tabName, pending, failure, onEnter, onCancel 
 
   function join(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (nickname && ROOM_CODE_PATTERN.test(joinCode)) onEnter(joinCode, nickname, "join");
+    if (nickname && ROOM_CODE_PATTERN.test(joinCode)) onJoin(joinCode, nickname);
   }
 
   return (
@@ -70,7 +67,7 @@ export function Home({ room, name: tabName, pending, failure, onEnter, onCancel 
                 ref={createButton}
                 disabled={!nickname}
                 busy={pending === "create"}
-                onClick={() => onEnter(newRoomCode(), nickname, "create")}
+                onClick={() => onCreate(nickname)}
               >
                 {t.home.create}
               </Button>
@@ -98,9 +95,18 @@ export function Home({ room, name: tabName, pending, failure, onEnter, onCancel 
         </fieldset>
 
         {pending && <StillConnecting onCancel={onCancel} />}
-        {failure && (
+        {failure === "createFailed" && <p className="text-danger">{t.home.createFailed}</p>}
+        {failure && failure !== "createFailed" && (
           <p className="text-danger">
-            {failure.reason.kind === "full" ? (
+            {failure.reason.kind === "notFound" ? (
+              <>
+                {t.notFound.title(failure.room)}. {t.notFound.checkCode}{" "}
+                <a href="/" className="underline">
+                  {t.notFound.newRoom}
+                </a>
+                .
+              </>
+            ) : failure.reason.kind === "full" ? (
               <>
                 {t.full.title(failure.room)}. {t.full.holds(MAX_PLAYERS)} {t.full.tryAgain}{" "}
                 <a href="/" className="underline">

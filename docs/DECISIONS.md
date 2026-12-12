@@ -32,6 +32,8 @@ The Room Durable Object owns the timer, the current question, the answers and th
 
 The Worker answers plain HTTP requests to `/parties/*` with 404 and rejects room codes that aren't 4 to 6 letters with 400. Both happen before a Durable Object wakes up, so stray requests cost one Worker request and nothing more.
 
+2026-12-12: One exception: `POST /parties/new` hands out a new room's code ([D51](#d51-the-server-makes-every-room-code)).
+
 ## D6. Player state lives on the WebSocket
 
 2026-12-08
@@ -522,6 +524,8 @@ This supersedes [D37](#d37-the-rooms-creator-sees-their-lobby-before-the-server-
 
 2026-12-11: Two fixes. Home now fills in this tab's nickname when the tab has one, and the browser's last one otherwise, as [D7](#d7-nicknames-are-remembered-in-the-browser) meant for new tabs. Before, Cancel on the rejoin screen could fill in another tab's name and take this tab's seat back under it. And when a wait fails or is cancelled, keyboard focus goes back to the button that started it, since locking the form can drop it.
 
+2026-12-12: The server now makes the room code and checks that the room isn't in use, so Create no longer lands in someone else's room ([D51](#d51-the-server-makes-every-room-code)).
+
 ## D47. The room keeps one card across phases
 
 2026-12-11
@@ -579,3 +583,19 @@ The owner asked to see who picked what. The reveal showed only your own pick, an
 - Both sides of an option take the stack's width, so its text stays centred like the options without avatars. Centring on what was left after the stack moved their text off the others: about 16 px with 1 avatar, as seen at 375 px, and by the widths up to 40 px with 4 (a 72 px stack and its 8 px gap on one side only). The cost is room for the text: with 4 avatars at 375 px, "Ubisoft Montreal" takes two lines.
 - A player who leaves mid-game keeps their seat until the game ends: seats are only dropped when a game starts and on Play again. So everyone who answered shows. `pickersByOption` skips an id without a seat anyway.
 - Watchers see the avatars too. Screen readers get "(picked by Ana, Bo, and Cy)" from `Intl.ListFormat` in the reader's language; the avatars are hidden from them.
+
+## D51. The server makes every room code
+
+2026-12-12
+
+Anyone could type a code like PIZZA into Join and get a new room with themselves as host. A Durable Object is created the first time something reaches its name, and the room seated whoever came. The owner asked that nobody can pick a room's code. Now only the server makes codes, and a room lets players in only after the Worker has handed its code out.
+
+- Create sends `POST /parties/new`. The Worker picks 4 random letters without I or O ([codes.ts](../src/server/codes.ts)) and calls `claim()` on that room over Durable Object RPC. A room with seats or an earlier claim says no, and the Worker tries another code, 5 times at most, then answers 503. A room that says yes stores `claimed` and sets the 2-minute clearing alarm, so a code nobody joins goes away. The client then joins the code it got, as before.
+- Durable Object RPC needs a class that extends `DurableObject`, and Cloudflare recommends it from compatibility date 2024-04-03 ([Cloudflare docs](https://developers.cloudflare.com/durable-objects/best-practices/create-durable-object-stubs-and-send-requests/)). PartyServer's `Server` extends it, and ours is dated 2026-12-08. The Worker uses the namespace's `getByName()`, not PartyServer's `getServerByName()`, which first makes a `setName` call to run `onStart()` (read in its `dist/index.js`): one Durable Object request per try instead of two. A method called over RPC skips `onStart()`, so `claim()` reads storage itself.
+- A room with no seats and no claim answers any message by closing the socket with 4003. It also deletes the record PartyServer writes when a room starts (`__ps_name`), so a guessed code leaves nothing stored. The client doesn't reconnect after 4003. Before the room's first `state`, Home shows "Room ABCD doesn't exist" with a link to a new room. A room that cleared while this tab was away shows the same in a card.
+- The refusal is in `onMessage`, not `onConnect`. PartyServer calls `onConnect` before it returns the 101 response. Tried locally: a raw WebSocket closed there saw no close within 2 seconds, and the `join` it had sent was still handled and took a seat.
+- Rooms in use when this deploys have seats but no `claimed` key, so seats count as a claim.
+- A tab loaded before the deploy still makes its own code on Create. Its room closes it with 4003, which that page doesn't know, so it retries behind "Still connecting…" until Cancel or a reload. Read from the code, not tried.
+- The path sits under `/parties/*`, which already runs the Worker first ([D4](#d4-worker-code-runs-only-for-room-traffic)). The Worker answers it before PartyServer's router, which only matches `/parties/<party>/<room>`, so it can't clash with a room. Anything but POST gets 405.
+- The cost: Create waits for one HTTP request before the socket, and adds one Worker request and one Durable Object request. The Free plan allows 100,000 Durable Object requests a day ([Cloudflare pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/)). A guessed code leaves nothing stored.
+- What it doesn't stop: a script can call `/parties/new` over and over for rooms with codes it didn't choose, each cleared after 2 minutes. And a code in use can still be guessed: with one room open, 1 in 331,776 per try. Rate limits or longer codes would be their own items.

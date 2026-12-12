@@ -9,6 +9,7 @@ export const tr: Messages = {
     orJoin: "ya da kodla katıl",
     roomCode: "Oda kodu",
     join: "Odaya katıl",
+    createFailed: "Oda kurulamadı. Tekrar dene.",
   },
   roomTitle: (room) => `Oda ${room}`,
   stillConnecting: "Hâlâ bağlanıyor…",
@@ -18,6 +19,12 @@ export const tr: Messages = {
     holds: (max) => `En fazla ${max} kişi alıyor.`,
     tryAgain: "Biri çıkınca tekrar dene ya da",
     reloadToTryAgain: "Biri çıkınca sayfayı yenileyip tekrar dene ya da",
+    newRoom: "yeni bir oda kur",
+  },
+  notFound: {
+    title: (room) => `${room} odası bulunamadı`,
+    checkCode: "Kodu kontrol et ya da",
+    closed: "Herkes çıkınca kapandı. İstersen",
     newRoom: "yeni bir oda kur",
   },
   replaced: {

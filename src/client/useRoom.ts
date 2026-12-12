@@ -14,6 +14,7 @@ import {
   type ResultsMessage,
   type RevealMessage,
   ROOM_FULL_CLOSE_CODE,
+  ROOM_NOT_FOUND_CLOSE_CODE,
   type ServerMessage,
   type Settings,
 } from "../shared/protocol";
@@ -39,7 +40,10 @@ export type Chat = {
 export type TimedQuestion = QuestionMessage & { endsAt: number };
 
 // Why the room couldn't be joined, before its first state.
-export type JoinFailure = { kind: "full" } | { kind: "error"; code: ErrorCode };
+export type JoinFailure =
+  | { kind: "full" }
+  | { kind: "notFound" }
+  | { kind: "error"; code: ErrorCode };
 
 type Callbacks = {
   // The room's first state has arrived.
@@ -68,6 +72,8 @@ export type RoomState = {
   replaced: boolean;
   // The room had no seat for this player, so this page stopped.
   full: boolean;
+  // Nobody created this room, or it cleared, so this page stopped.
+  notFound: boolean;
   // This player's public id, or "" until the server sends it.
   selfId: string;
   changeSettings: (settings: Settings) => void;
@@ -77,8 +83,8 @@ export type RoomState = {
   chat: Chat;
 };
 
-const shouldReconnectOnClose = (event: CloseEvent) =>
-  event.code !== REPLACED_CLOSE_CODE && event.code !== ROOM_FULL_CLOSE_CODE;
+const STOP_CLOSE_CODES = [REPLACED_CLOSE_CODE, ROOM_FULL_CLOSE_CODE, ROOM_NOT_FOUND_CLOSE_CODE];
+const shouldReconnectOnClose = (event: CloseEvent) => !STOP_CLOSE_CODES.includes(event.code);
 
 // Owns the room's socket and keeps the latest state the server sent.
 export function useRoom(room: string, name: string, { onReady, onFail }: Callbacks): RoomState {
@@ -88,6 +94,7 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
   const [selfId, setSelfId] = useState("");
   const [replaced, setReplaced] = useState(false);
   const [full, setFull] = useState(false);
+  const [notFound, setNotFound] = useState(false);
   const [phase, setPhase] = useState<Phase>("lobby");
   const [players, setPlayers] = useState<Player[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
@@ -117,6 +124,10 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
       if (event.code === ROOM_FULL_CLOSE_CODE) {
         if (readyNow.current) setFull(true);
         else onFail({ kind: "full" });
+      }
+      if (event.code === ROOM_NOT_FOUND_CLOSE_CODE) {
+        if (readyNow.current) setNotFound(true);
+        else onFail({ kind: "notFound" });
       }
     },
     onMessage(event) {
@@ -188,6 +199,7 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
     error,
     replaced,
     full,
+    notFound,
     selfId,
     // Shown straight away; the next state confirms or undoes it.
     changeSettings(s) {

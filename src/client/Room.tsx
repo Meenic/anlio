@@ -73,6 +73,20 @@ export function Room({ room, name, onReady, onFail }: Props) {
     );
   }
 
+  if (state.notFound) {
+    return (
+      <Card title={t.notFound.title(room)}>
+        <p className="font-medium">
+          {t.notFound.closed}{" "}
+          <a href="/" className="underline">
+            {t.notFound.newRoom}
+          </a>
+          .
+        </p>
+      </Card>
+    );
+  }
+
   // The server sends a phase's message before the state that enters it.
   let screen: "lobby" | "question" | "reveal" | "results";
   let title: string;

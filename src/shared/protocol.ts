@@ -58,6 +58,10 @@ export const TOKEN_PATTERN = /^[0-9a-f]{32}$/;
 export const REPLACED_CLOSE_CODE = 4001;
 // Close code for a join that would need a seat in a full room.
 export const ROOM_FULL_CLOSE_CODE = 4002;
+// Close code for a message to a room nobody created.
+export const ROOM_NOT_FOUND_CLOSE_CODE = 4003;
+// POST here for a new room's code: `{ code }`.
+export const NEW_ROOM_PATH = "/parties/new";
 
 // PartyServer routes /parties/<party>/<room>; "room" is the kebab-cased `Room` binding.
 export const PARTY = "room";

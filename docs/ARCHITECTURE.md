@@ -8,8 +8,9 @@ One Cloudflare Worker does two jobs ([D1](DECISIONS.md#d1-run-everything-on-the-
 
 - It serves the React client as static files. Room links like `/ABCD` get `index.html` ([D4](DECISIONS.md#d4-worker-code-runs-only-for-room-traffic)).
 - It routes WebSocket connections on `/parties/room/<CODE>` to that room's Durable Object ([D5](DECISIONS.md#d5-rooms-accept-websockets-only)).
+- It hands out new room codes on `POST /parties/new` ([D51](DECISIONS.md#d51-the-server-makes-every-room-code)).
 
-Each room is one Durable Object, created the first time someone connects to its code. `partyserver` handles routing and connections on the server, and `partysocket` connects and reconnects from the browser. The design targets a few rooms at a time, with 2 to 12 players each.
+Each room is one Durable Object. Only the server makes room codes, and a room lets players in only after the Worker has handed its code out ([D51](DECISIONS.md#d51-the-server-makes-every-room-code)). `partyserver` handles routing and connections on the server, and `partysocket` connects and reconnects from the browser. The design targets a few rooms at a time, with 2 to 12 players each.
 
 The Worker is served on the account's workers.dev address, `anlio.<subdomain>.workers.dev` ([D40](DECISIONS.md#d40-anlio-runs-on-workersdev)).
 
@@ -21,7 +22,7 @@ The Room Durable Object ([room.ts](../src/server/room.ts)) owns everything about
 
 ### Game flow
 
-1. **Home**: create a room, or join with a 4–6 letter code. A nickname is the only setup. Built.
+1. **Home**: create a room, whose code the server picks, or join with a code. A code nobody created gets "Room ABCD doesn't exist". A nickname is the only setup. Built.
 2. **Lobby**: the share link with a Copy button ([D36](DECISIONS.md#d36-a-button-copies-the-room-link)), the player list with the host marked, and a Start button for the host, who can start alone ([D22](DECISIONS.md#d22-one-player-can-start-a-game)). The host picks the question count (5 to 20), the seconds per question (10 to 30) and the category, and everyone else sees the choices change ([D35](DECISIONS.md#d35-the-hosts-settings-live-in-the-lobby)). Built.
 3. **Round**: the host's number of questions and seconds each, 4 options in shuffled order, with a timer bar ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). A question ends early once every player still connected has answered ([D25](DECISIONS.md#d25-a-question-ends-when-everyone-has-answered)).
 4. **Reveal**: about 4 seconds showing your result in a banner, the four options again with the right one marked and the avatars of who picked each ([D50](DECISIONS.md#d50-the-reveal-shows-who-picked-each-option)), who scored on the question and the scores. Right, wrong and no answer each have their own icon, words and colour ([D30](DECISIONS.md#d30-the-reveal-says-right-or-wrong-with-an-icon-words-and-colour)). Built.
@@ -39,7 +40,7 @@ Built, with Vitest tests ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
 
 The room keeps its phase (lobby, question, reveal, results), the question order, the time limit, the current question, the deadline, the answers and the scores in Durable Object storage ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). The host's settings for the next game sit under their own key ([D35](DECISIONS.md#d35-the-hosts-settings-live-in-the-lobby)), and so do the ids of the questions already played ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)). Each question and each reveal sets an alarm for when it ends, and the alarm moves the game to the next phase. Results wait for the host's "Play again". Because both live in storage, a room that hibernates mid-question picks up where it left off. Timers never use `setTimeout`, which is lost on hibernation and keeps the object awake.
 
-When the last player leaves, the room keeps its seats and game for 2 minutes. If nobody comes back by then, it clears its storage. That wait uses the same alarm as the game timer, since a Durable Object has one alarm. The first player back puts the game's alarm back ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)).
+When the last player leaves, the room keeps its seats and game for 2 minutes. If nobody comes back by then, it clears its storage. That wait uses the same alarm as the game timer, since a Durable Object has one alarm. The first player back puts the game's alarm back ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)). A room whose code was handed out but that nobody joins clears after the same 2 minutes.
 
 Built.
 
@@ -62,7 +63,7 @@ Someone who joins while a game runs watches it and plays from the next game ([D2
 
 The types live in [protocol.ts](../src/shared/protocol.ts), and the server validates every incoming message: its type, its shape and a 1,024-character cap. A token, and `resume` when present, must be 32 lowercase hex characters. Nicknames are trimmed to 20 characters with markup removed. In `answer`, `questionIndex` is a whole number from 0 and `choice` a whole number from 0 to 3. In `settings`, `count` is 5, 10, 15 or 20, `timeLimit` is 10,000, 15,000, 20,000 or 30,000, and `category` is a known id. In `chat`, `id` is one of the preset phrases and emojis ([D43](DECISIONS.md#d43-a-chat-with-only-preset-phrases-and-emojis)). Only the host may send `settings`, `start` and `playAgain`; anyone else gets an `error`.
 
-Two close codes stop a page from reconnecting: 4001 when a newer connection took the seat, and 4002 when the room is full and the join needed a new seat. A full room sends no `welcome` or `error` first.
+Three close codes stop a page from reconnecting: 4001 when a newer connection took the seat, 4002 when the room is full and the join needed a new seat, and 4003 when nobody created the room. Neither of the last two sends a `welcome` or `error` first.
 
 | Direction        | Built                                                                                                                                                                                                                                                           |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

@@ -8,6 +8,7 @@ import {
   type ResultsMessage,
   type RevealMessage,
   ROOM_FULL_CLOSE_CODE,
+  ROOM_NOT_FOUND_CLOSE_CODE,
   type ServerMessage,
   type Settings,
 } from "../shared/protocol";
@@ -28,6 +29,8 @@ const SEATS_KEY = "players";
 const SETTINGS_KEY = "settings";
 // Ids of the questions played since each level's round began, across all categories.
 const PLAYED_KEY = "played";
+// Set when the Worker hands out this room's code.
+const CLAIMED_KEY = "claimed";
 const REVEAL_TIME_MS = 4_000;
 // How long an empty room waits before clearing.
 const EMPTY_ROOM_MS = 120_000;
@@ -39,6 +42,7 @@ export class Room extends Server {
   private game: Game | null = null;
   private seats: Seat[] = [];
   private settings: Settings = DEFAULT_SETTINGS;
+  private claimed = false;
   // Seat id to when the room last sent its chat. Memory only, so hibernation clears it.
   private lastChat = new Map<string, number>();
 
@@ -46,9 +50,30 @@ export class Room extends Server {
     this.game = this.ctx.storage.kv.get<Game>(GAME_KEY) ?? null;
     this.seats = this.ctx.storage.kv.get<Seat[]>(SEATS_KEY) ?? [];
     this.settings = loadSettings(this.ctx.storage.kv.get(SETTINGS_KEY));
+    this.claimed = this.ctx.storage.kv.get(CLAIMED_KEY) === true;
+  }
+
+  // RPC from the Worker. False if the room is in use.
+  // RPC skips onStart(), so this reads storage, not the fields.
+  async claim(): Promise<boolean> {
+    const kv = this.ctx.storage.kv;
+    if (kv.get(CLAIMED_KEY) === true || (kv.get<Seat[]>(SEATS_KEY) ?? []).length > 0) {
+      return false;
+    }
+    kv.put(CLAIMED_KEY, true);
+    this.claimed = true;
+    // Clears the room if nobody joins.
+    await this.ctx.storage.setAlarm(Date.now() + EMPTY_ROOM_MS);
+    return true;
   }
 
   async onMessage(connection: Connection<PlayerState>, message: WSMessage) {
+    if (!this.inUse()) {
+      connection.close(ROOM_NOT_FOUND_CLOSE_CODE, "Room not found");
+      // PartyServer stored the room's name when it started.
+      await this.ctx.storage.deleteAll();
+      return;
+    }
     const msg = parseClientMessage(message);
     if (!msg) {
       send(connection, { type: "error", code: "invalidMessage" });
@@ -121,6 +146,10 @@ export class Room extends Server {
   // An empty room keeps its seats and game until the alarm clears it.
   async onClose() {
     const game = this.game;
+    if (!this.inUse()) {
+      await this.ctx.storage.deleteAll();
+      return;
+    }
     if (this.connectedIds().size === 0) {
       await this.ctx.storage.setAlarm(Date.now() + EMPTY_ROOM_MS);
     } else if (game?.phase === "question" && this.everyoneAnswered(game)) {
@@ -281,8 +310,14 @@ export class Room extends Server {
     this.game = null;
     this.seats = [];
     this.settings = DEFAULT_SETTINGS;
+    this.claimed = false;
     this.lastChat.clear();
     await this.ctx.storage.deleteAll();
+  }
+
+  // Claimed by the Worker, or seated from before claims existed.
+  private inUse(): boolean {
+    return this.claimed || this.seats.length > 0;
   }
 
   // Seat ids with an open, joined connection.
