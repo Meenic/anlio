@@ -22,6 +22,10 @@ pnpm dev
 
 Open http://localhost:8787 in two tabs, create a room in one and join it from the other.
 
+## Licence
+
+The code is under [MIT](LICENSE). The questions are under CC BY 4.0, which asks for credit: see [data/README.md](data/README.md#licence).
+
 ## Docs
 
 - [Development](docs/DEVELOPMENT.md): setup, scripts, project layout and how to check a change

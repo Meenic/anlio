@@ -87,7 +87,7 @@ Only a real deploy can show these. Each gets its answer in the docs, or a fix as
 
 ## Owner decisions
 
-- [ ] Choose a licence for the code. The repository is public, and without a licence the code is all rights reserved. 2026-12-10: once our own questions replace Open Trivia DB's ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)), CC BY-SA 4.0 and its credit go too, so the licence covers the question files as well.
+- [x] Choose a licence for the code. The repository is public, and without a licence the code is all rights reserved. 2026-12-10: once our own questions replace Open Trivia DB's ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)), CC BY-SA 4.0 and its credit go too, so the licence covers the question files as well. 2026-12-12: done. The code is under MIT and the questions under CC BY 4.0 ([D49](DECISIONS.md#d49-mit-for-the-code-cc-by-40-for-the-questions)). The game shows no credit for the questions.
 
 ## Cut first if time runs short
 

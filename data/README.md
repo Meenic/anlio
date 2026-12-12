@@ -66,4 +66,12 @@ pnpm test
 
 ## Licence
 
-The questions have no licence yet. They will take the one the owner picks for the repository ([Roadmap](../docs/ROADMAP.md#owner-decisions)).
+The questions, in English and Turkish, are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The full text is in [`questions/LICENSE`](questions/LICENSE), and the code is under MIT in the root [`LICENSE`](../LICENSE) ([D49](../docs/DECISIONS.md#d49-mit-for-the-code-cc-by-40-for-the-questions)).
+
+You may copy, change and share the questions, even commercially. In return, a fork credits the creator, links the licence and says if it changed them. A line like this is a reasonable credit:
+
+```text
+Questions by Meenic (https://github.com/Meenic/anlio), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Changed.
+```
+
+The licence covers our wording and our choice of questions, not the facts behind them. Drop "Changed." when you changed nothing. Where the credit goes is up to you, as long as it's reasonable for the medium: a README for a copy of the repository, a footer or an about page for a hosted game.

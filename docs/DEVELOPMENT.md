@@ -167,8 +167,9 @@ src/shared/
   protocol.ts           message types and constants for both sides
 data/
   README.md             the question format, and how to add questions and categories
-  questions/            one file of questions per category
+  questions/            one file of questions per category, and their CC BY 4.0 LICENSE
 wrangler.jsonc          Worker, static files, Durable Object and build settings
+LICENSE                 MIT, for everything except data/questions/
 .github/workflows/      CI
 docs/                   these docs
 ```
@@ -221,7 +222,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring with different time limits and hard questions, every entry in the question files, picking hard and unplayed questions, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, settings and chat ids, checking stored settings, the chat rate limit, nickname cleaning, and the reveal result behind the banner and its sound. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring with different time limits and hard questions, every entry in the question files, picking hard and unplayed questions, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, settings and chat ids, checking stored settings, the chat rate limit, nickname cleaning, the reveal result behind the banner and its sound, picking the language, a question's Turkish text, and the chat phrases fitting the picker in both languages. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 
