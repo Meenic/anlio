@@ -65,6 +65,7 @@ export const en = {
     scores: "Scores",
     rightAnswer: " (right answer)",
     yourPick: " (your pick)",
+    pickedBy: (names: string) => ` (picked by ${names})`,
   },
   results: {
     title: "Results",

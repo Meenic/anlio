@@ -62,6 +62,7 @@ export const tr: Messages = {
     scores: "Puanlar",
     rightAnswer: " (doğru cevap)",
     yourPick: " (senin seçimin)",
+    pickedBy: (names) => ` (seçenler: ${names})`,
   },
   results: {
     title: "Sonuçlar",

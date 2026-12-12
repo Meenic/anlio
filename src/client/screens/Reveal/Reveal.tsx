@@ -1,6 +1,6 @@
 import type { Player, RevealMessage } from "../../../shared/protocol";
 import { questionText, useLang } from "../../i18n/lang";
-import { revealResult } from "../../result";
+import { pickersByOption, revealResult } from "../../result";
 import { AnswerTile } from "../../ui/AnswerTile";
 import { CheckIcon, ClockIcon, CrossIcon } from "../../ui/icons";
 import { Scoreboard } from "../../ui/Scoreboard";
@@ -20,6 +20,7 @@ export function Reveal({ question, reveal, players, selfId, watching }: Props) {
   const result = revealResult(reveal, selfId);
   const { lang, t } = useLang();
   const { text, options } = questionText(question, lang);
+  const pickers = pickersByOption(reveal, players, options.length);
 
   let banner = { look: "bg-night", icon: <ClockIcon />, text: t.reveal.timeUp };
   if (result === "right") {
@@ -45,13 +46,20 @@ export function Reveal({ question, reveal, players, selfId, watching }: Props) {
         {options.map((option, i) => {
           if (i === reveal.correct) {
             return (
-              <AnswerTile key={i} index={i} mark="right" compact>
+              <AnswerTile key={i} index={i} mark="right" compact pickers={pickers[i]}>
                 {option}
               </AnswerTile>
             );
           }
           return (
-            <AnswerTile key={i} index={i} plain compact mark={i === choice ? "wrong" : undefined}>
+            <AnswerTile
+              key={i}
+              index={i}
+              plain
+              compact
+              mark={i === choice ? "wrong" : undefined}
+              pickers={pickers[i]}
+            >
               {option}
             </AnswerTile>
           );

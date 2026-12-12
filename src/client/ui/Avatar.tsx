@@ -15,6 +15,8 @@ type Props = {
   name: string;
   colour: number;
   small?: boolean;
+  // Smaller still, for the pickers on an answer tile.
+  tiny?: boolean;
   // Outline only, for a player who is away.
   hollow?: boolean;
   self?: boolean;
@@ -27,14 +29,17 @@ type Props = {
 
 // A player's initial on their colour, hidden from screen readers.
 // `hollow`, `self` and `answered` are styled for the night background.
-export function Avatar({ name, colour, small, hollow, self, answered, emoji, hint }: Props) {
+export function Avatar({ name, colour, small, tiny, hollow, self, answered, emoji, hint }: Props) {
   const look = hollow ? OUTLINES[colour] : `${FILLS[colour]} text-ink`;
+  let size = "size-10";
+  if (small) size = "size-8 text-sm";
+  if (tiny) size = "size-6 text-xs";
   // In Turkish, i becomes İ.
   const { lang } = useLang();
   return (
     <span
       aria-hidden="true"
-      className={`${look} ${small ? "size-8 text-sm" : "size-10"} ${self ? "ring-2 ring-white ring-offset-2 ring-offset-night" : ""} relative grid shrink-0 place-items-center rounded-full font-bold`}
+      className={`${look} ${size} ${self ? "ring-2 ring-white ring-offset-2 ring-offset-night" : ""} relative grid shrink-0 place-items-center rounded-full font-bold`}
     >
       {emoji ? (
         <span

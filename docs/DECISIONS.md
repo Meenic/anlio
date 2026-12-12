@@ -565,3 +565,17 @@ The repository is public, and without a licence the code is all rights reserved.
 - `package.json` gets `"license": "MIT"`, an SPDX id ([npm docs](https://docs.npmjs.com/cli/v11/configuring-npm/package-json#license)). `"private": true` stays.
 - The root `LICENSE` covers every file except `data/questions/`, and the README says so. Dependencies keep their own licences.
 - The game shows no credit for the questions. A hosted fork that shows them gives the credit itself.
+
+## D50. The reveal shows who picked each option
+
+2026-12-12
+
+The owner asked to see who picked what. The reveal showed only your own pick, and score rows have no right or wrong mark ([D30](#d30-the-reveal-says-right-or-wrong-with-an-icon-words-and-colour)). Each option in the reveal now shows the small avatars of the players who picked it.
+
+- How others do it: Telegram polls can show who voted next to each option, and can hide results until time runs out ([Telegram blog](https://telegram.org/blog/ai-editor-mighty-polls-and-more)); its screenshot shows the count and overlapping avatars at the end of each option: three avatars for 4 votes, two for 2. Fibbage runs through the lies players picked "along with who guessed them" ([Windows Central](https://www.windowscentral.com/fibbage-xbox-one-review)). Kahoot, made for classrooms, shows only how many chose each option ([Kahoot help](https://support.kahoot.com/hc/en-us/articles/360039900153-Tips-for-hosting-a-live-game)). A room holds at most 12 friends, so Anlio shows who, like the games for friends.
+- Client only. `reveal.answersByPlayer` already holds every pick, and picks stay hidden until the reveal, as the correct answer does.
+- 24 px avatars with a white ring, overlapping by 8 px, at the end of the option. They are shorter than the option's text line, so options with one line of text stay 44 px tall. Up to 4 avatars show; from 5 pickers, 3 avatars and "+N". Showing every avatar and wrapping would make a full room's reveal taller on phones.
+- Most points first, so on the right answer the fastest comes first; ties in seat order. Your own avatar is in the list like the others, with no "you" ring: the banner and ✗ already show your pick, and that ring is made for the night background.
+- Both sides of an option take the stack's width, so its text stays centred like the options without avatars. Centring on what was left after the stack moved their text off the others: about 16 px with 1 avatar, as seen at 375 px, and by the widths up to 40 px with 4 (a 72 px stack and its 8 px gap on one side only). The cost is room for the text: with 4 avatars at 375 px, "Ubisoft Montreal" takes two lines.
+- A player who leaves mid-game keeps their seat until the game ends: seats are only dropped when a game starts and on Play again. So everyone who answered shows. `pickersByOption` skips an id without a seat anyway.
+- Watchers see the avatars too. Screen readers get "(picked by Ana, Bo, and Cy)" from `Intl.ListFormat` in the reader's language; the avatars are hidden from them.

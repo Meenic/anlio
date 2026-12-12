@@ -26,7 +26,7 @@ How Anlio works today and how to work on it. For where it's going, see [ARCHITEC
 - Short animations show what changed ([D38](DECISIONS.md#d38-short-css-animations-when-something-appears)). Each screen's contents fade in, the reveal's banner pops in and the right answer bumps once, the "+N" and new score of each player who scored pop in, new players fade into the player list, and the ✓ for an answer grows in. Players changing places in the sidebar and players leaving still jump. With reduced motion none of these play.
 - Short sounds mark your answer locking in, the reveal (right, wrong or time's up) and the results ([D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted)). They start after your first click on the page. The speaker button beside every title mutes them, and the browser remembers it. The last seconds of a question stay silent; the red bar marks them.
 - A chat with only preset phrases and emojis ([D43](DECISIONS.md#d43-a-chat-with-only-preset-phrases-and-emojis)). Tap your own row in the player list, the sidebar or the results, or your own avatar on the phone strip, to open 12 phrases, such as "Nice one!" and "Skill issue", and 10 emojis, such as 🤡 and 💩. Until you first chat, your avatar has a small chat badge. Everyone sees your pick for 3 seconds: an emoji fills your avatar, and a phrase shows in a speech bubble pointing at it. In the results, which have no avatars, both show in a bubble over your row. It works in every phase, and an open picker stays open when the phase changes. A tap anywhere else closes it and still does what it tapped, so tapping an answer answers. Watchers can't open the picker. After a message its choices grey out for 2 seconds, and the server drops anything faster.
-- A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores (in the sidebar on wide screens).
+- A 4-second reveal follows each question: a banner with your result and points, the four options with ✓ on the right one and ✗ on your wrong pick, and the scores (in the sidebar on wide screens). Each option shows the small avatars of the players who picked it, most points first, yours included; watchers see them too. From 5 pickers, 3 avatars and "+N" show. Screen readers hear "(picked by Ana, Bo, and Cy)" ([D50](DECISIONS.md#d50-the-reveal-shows-who-picked-each-option)).
 - The results show the final scores, including players who left. The host's Play again takes everyone back to the lobby.
 - Someone who joins mid-game sees the questions and reveals without answer buttons, and plays from the next game.
 
@@ -34,6 +34,7 @@ Limits of the layout today ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-
 
 - There are four avatar colours, so from the fifth player on, colours repeat. The initial and the name tell players apart.
 - The phone reveal fits a 375×667 screen with three players only when the question, the banner and every option take one line each. Each extra line pushes the last score row further below the fold.
+- A reveal option with avatars keeps the same width free on its left, so its text stays centred, and that leaves less room for the text. At 375 px, with 4 avatars, "Ubisoft Montreal" takes two lines; 1 avatar takes as much room as a ✓ or ✗.
 - From 9 players the strip takes two rows at 375 px. With a full room the sidebar is taller than an 800 px window, so the page scrolls.
 - Long names end in "…" in the lists. In the sidebar during a reveal, the host's row with "+200" and "2400" leaves the name about 50 px, so most names show their first four or five letters. The phone reveal leaves about 145 px.
 
@@ -144,14 +145,14 @@ src/client/             React app
   useRoom.ts            owns the socket, the latest server state and this player's answer
   storage.ts            nickname, room tokens, mute, the chat badge and the language in localStorage and sessionStorage
   sound.ts              the Web Audio sounds and the mute setting
-  result.ts             right, wrong or time's up for this player in a reveal
+  result.ts             right, wrong or time's up for this player in a reveal, and who picked each option
   chat.ts               which chat messages are emojis and which are phrases
   i18n/                 en.ts and tr.ts (the words), lang.ts (useLang, languages), LangProvider.tsx
   screens/Home/         create or join a room
   screens/Connecting/   the spinner while a reload, back or forward rejoins a room
   screens/Lobby/        share link and button, player list, settings and Start button
   screens/Question/     question, timer bar and answer buttons
-  screens/Reveal/       result banner, marked options and the scores
+  screens/Reveal/       result banner, marked options with who picked them, and the scores
   screens/Results/      final scores and Play again
   ui/                   AnswerTile, Avatar, Button, Card, ChatBubble, ChatPicker, Field, LangButton, MuteButton, PlayerList, PlayerStrip, Scoreboard, Spinner, StillConnecting, icons
 src/server/
@@ -222,7 +223,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring with different time limits and hard questions, every entry in the question files, picking hard and unplayed questions, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, settings and chat ids, checking stored settings, the chat rate limit, nickname cleaning, the reveal result behind the banner and its sound, picking the language, a question's Turkish text, and the chat phrases fitting the picker in both languages. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring with different time limits and hard questions, every entry in the question files, picking hard and unplayed questions, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, settings and chat ids, checking stored settings, the chat rate limit, nickname cleaning, the reveal result behind the banner and its sound, who picked each option and in what order, picking the language, a question's Turkish text, and the chat phrases fitting the picker in both languages. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 
