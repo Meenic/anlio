@@ -176,7 +176,7 @@
       "wrong": ["Johnny Depp", "Tom Cruise", "Matt Damon"]
     },
     "tr": {
-      "question": "Hangi aktör Wild Wild West'i çekmek için Neo rolünü geri çevirdi?",
+      "question": "Hangi oyuncu Wild Wild West'te rol almak için Neo rolünü geri çevirdi?",
       "correct": "Will Smith",
       "wrong": ["Johnny Depp", "Tom Cruise", "Matt Damon"]
     }
@@ -232,7 +232,7 @@
       "wrong": ["77 mph", "99 mph", "121 mph"]
     },
     "tr": {
-      "question": "Geleceğe Dönüş'te DeLorean'ın zamanda yolculuk edebilmesi için hızı ne olmalı?",
+      "question": "Geleceğe Dönüş'te DeLorean'ın zamanda yolculuk edebilmesi için hangi hıza ulaşması gerekir?",
       "correct": "88 mil/saat",
       "wrong": ["77 mil/saat", "99 mil/saat", "121 mil/saat"]
     }
@@ -302,7 +302,7 @@
       "wrong": ["A coin", "A pocket watch", "A key"]
     },
     "tr": {
-      "question": "Başlangıç'ta (Inception) Cobb'un totemi nedir?",
+      "question": "Inception'da Cobb'un totemi nedir?",
       "correct": "Bir topaç",
       "wrong": ["Bir bozuk para", "Bir cep saati", "Bir anahtar"]
     }
@@ -372,7 +372,7 @@
       "wrong": ["Ogre", "Swamp", "Ugly"]
     },
     "tr": {
-      "question": "\"Shrek\" adının geldiği Yidişçe sözcük ne anlama gelir?",
+      "question": "Yidişçede \"Shrek\" sözcüğü ne anlama gelir?",
       "correct": "Korku",
       "wrong": ["Dev", "Bataklık", "Çirkin"]
     }
@@ -442,7 +442,7 @@
       "wrong": ["London", "Rome", "New York"]
     },
     "tr": {
-      "question": "Evde Tek Başına'da Kevin'i geride bırakan ailesi nereye uçuyor?",
+      "question": "Evde Tek Başına'da ailesi Kevin'i evde unutup nereye uçuyor?",
       "correct": "Paris",
       "wrong": ["Londra", "Roma", "New York"]
     }

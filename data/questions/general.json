@@ -176,7 +176,7 @@
     },
     "tr": {
       "question": "\"SOS\" neyin kısaltmasıdır?",
-      "correct": "Hiçbir şeyin, Mors alfabesinde sadece kolay olduğu için seçildi",
+      "correct": "Hiçbir şeyin; Mors alfabesinde kodlaması kolay olduğu için seçildi",
       "wrong": ["Save Our Souls", "Save Our Ship", "Send Out Signal"]
     }
   },
@@ -203,9 +203,9 @@
       "wrong": ["Dentist", "Blue shark", "Swedish town"]
     },
     "tr": {
-      "question": "Bluetooth adı nereden geliyor?",
-      "correct": "Bir Viking kralı",
-      "wrong": ["Bir diş hekimi", "Bir mavi köpekbalığı", "Bir İsveç kasabası"]
+      "question": "Bluetooth adını nereden alır?",
+      "correct": "Bir Viking kralından",
+      "wrong": ["Bir diş hekiminden", "Bir mavi köpekbalığından", "Bir İsveç kasabasından"]
     }
   },
   {
@@ -245,7 +245,7 @@
       "wrong": ["Tutankhamun", "Ramesses II", "Nefertiti"]
     },
     "tr": {
-      "question": "Hangisi, Büyük Piramit'in yapılışından çok Ay'a inişe yakın bir dönemde yaşadı?",
+      "question": "Hangisi, Büyük Piramit'in yapılışından ziyade Ay'a inişe daha yakın bir dönemde yaşadı?",
       "correct": "Kleopatra",
       "wrong": ["Tutankamon", "II. Ramses", "Nefertiti"]
     }
@@ -259,7 +259,7 @@
       "wrong": ["Neptune", "Saturn", "Jupiter"]
     },
     "tr": {
-      "question": "Hangi gezegen yan yatmış halde döner?",
+      "question": "Hangi gezegen ekseni yan yatmış gibi döner?",
       "correct": "Uranüs",
       "wrong": ["Neptün", "Satürn", "Jüpiter"]
     }
@@ -502,7 +502,7 @@
     "tr": {
       "question": "İskoçya'nın ulusal hayvanı nedir?",
       "correct": "Tekboynuz",
-      "wrong": ["Kızıl geyik", "Altın kartal", "Highland sığırı"]
+      "wrong": ["Kızıl geyik", "Altın kartal", "Highland ineği"]
     }
   },
   {

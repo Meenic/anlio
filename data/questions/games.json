@@ -218,7 +218,7 @@
       "wrong": ["Gorons", "Kokiri", "Zoras"]
     },
     "tr": {
-      "question": "Breath of the Wild'da Hyrule'un dört bir yanına Link'in bulması için tohum saklayanlar kimlerdir?",
+      "question": "Breath of the Wild'da Link'in bulması için Hyrule'un dört bir yanına tohum saklayanlar kimlerdir?",
       "correct": "Koroklar",
       "wrong": ["Goronlar", "Kokiriler", "Zoralar"]
     }
@@ -549,11 +549,11 @@
     },
     "tr": {
       "question": "Kirby'nin adı kimden geliyor?",
-      "correct": "Nintendo'yu savunan bir avukat",
+      "correct": "Nintendo'yu savunan bir avukattan",
       "wrong": [
-        "Bir Nintendo programcısı",
-        "Bir elektrik süpürgesi satıcısı",
-        "Miyamoto'nun komşusu"
+        "Bir Nintendo programcısından",
+        "Bir elektrik süpürgesi satıcısından",
+        "Miyamoto'nun komşusundan"
       ]
     }
   },
@@ -566,7 +566,7 @@
       "wrong": ["Worms", "Tetris", "Puzzle Bobble"]
     },
     "tr": {
-      "question": "GTA'nın arkasındaki stüdyonun yaptığı klasik bulmaca oyunu hangisi?",
+      "question": "GTA'yı geliştiren stüdyonun yaptığı klasik bulmaca oyunu hangisi?",
       "correct": "Lemmings",
       "wrong": ["Worms", "Tetris", "Puzzle Bobble"]
     }
@@ -637,8 +637,12 @@
     },
     "tr": {
       "question": "Overwatch'taki McCree'nin adı aslen kimden geliyordu?",
-      "correct": "Bir Blizzard geliştiricisi",
-      "wrong": ["Bir western filmi oyuncusu", "Ünlü bir kanun kaçağı", "Oyun yönetmeninin köpeği"]
+      "correct": "Bir Blizzard geliştiricisinden",
+      "wrong": [
+        "Bir western filmi oyuncusundan",
+        "Ünlü bir kanun kaçağından",
+        "Oyun yönetmeninin köpeğinden"
+      ]
     }
   }
 ]

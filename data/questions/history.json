@@ -278,7 +278,7 @@
       "wrong": ["Trajan", "Nero", "Constantine"]
     },
     "tr": {
-      "question": "Hangi Roma imparatoru kuzey Britanya boyunca bir duvar yaptırdı?",
+      "question": "Hangi Roma imparatoru Britanya'nın kuzeyine bir duvar yaptırdı?",
       "correct": "Hadrianus",
       "wrong": ["Traianus", "Nero", "Konstantin"]
     }
@@ -432,7 +432,7 @@
       "wrong": ["Athens", "Corinth", "Thebes"]
     },
     "tr": {
-      "question": "Thermopylae Savaşı'nda o 300 kişiyi hangi Yunan şehir devleti yönetti?",
+      "question": "Thermopylae Savaşı'nda 300 kişilik birliğe hangi Yunan şehir devleti komuta etti?",
       "correct": "Sparta",
       "wrong": ["Atina", "Korint", "Teb"]
     }

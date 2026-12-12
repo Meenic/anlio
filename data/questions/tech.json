@@ -22,7 +22,7 @@
       "wrong": ["Nokia", "Ericsson", "Siemens"]
     },
     "tr": {
-      "question": "Satın alınabilen ilk cep telefonu DynaTAC'i hangi şirket yaptı?",
+      "question": "Satışa sunulan ilk cep telefonu DynaTAC'i hangi şirket üretti?",
       "correct": "Motorola",
       "wrong": ["Nokia", "Ericsson", "Siemens"]
     }
@@ -150,7 +150,7 @@
     "tr": {
       "question": "2015'te Oxford Dictionaries'in Yılın Kelimesi hangi emojiydi?",
       "correct": "😂 Sevinçten Ağlayan Yüz",
-      "wrong": ["❤️ Kırmızı Kalp", "👍 Başparmak Yukarı", "😍 Kalp Gözlü Yüz"]
+      "wrong": ["❤️ Kırmızı Kalp", "👍 Yukarı Bakan Başparmak", "😍 Kalp Gözlü Yüz"]
     }
   },
   {
@@ -260,7 +260,7 @@
       "wrong": ["Take On Me", "Together Forever", "Africa"]
     },
     "tr": {
-      "question": "\"Rickroll\" yapılmak, hangi şarkıyı dinlemeye kandırılmak demek?",
+      "question": "\"Rickroll'lanmak\", kandırılarak hangi şarkıyı dinlemek anlamına gelir?",
       "correct": "Never Gonna Give You Up",
       "wrong": ["Take On Me", "Together Forever", "Africa"]
     }
@@ -330,7 +330,7 @@
       "wrong": ["Cool button", "Love button", "Yes button"]
     },
     "tr": {
-      "question": "Facebook'un başparmak butonu \"Beğen\" adını almadan önce ne diye anılıyordu?",
+      "question": "Facebook'un beğeni butonu \"Beğen\" adını almadan önce ne diye anılıyordu?",
       "correct": "Harika butonu",
       "wrong": ["Havalı butonu", "Aşk butonu", "Evet butonu"]
     }
@@ -358,7 +358,7 @@
       "wrong": ["Cockroach", "Spider", "Beetle"]
     },
     "tr": {
-      "question": "Grace Hopper'ın ünlü hâle getirdiği bilgisayar \"bug\" hikâyesindeki böcek aslında neydi?",
+      "question": "Grace Hopper'ın meşhur ettiği hikâyedeki bilgisayar \"bug\"ı gerçekte hangi böcekti?",
       "correct": "Güve",
       "wrong": ["Hamam böceği", "Örümcek", "Kınkanatlı böcek"]
     }
@@ -596,7 +596,7 @@
       "wrong": ["Madonna", "Nirvana", "Michael Jackson"]
     },
     "tr": {
-      "question": "1994'teki ilk güvenli online alışveriş hangi sanatçının CD'siydi?",
+      "question": "1994'teki ilk güvenli çevrimiçi alışverişte kimin CD'si satın alınmıştı?",
       "correct": "Sting",
       "wrong": ["Madonna", "Nirvana", "Michael Jackson"]
     }

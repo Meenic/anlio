@@ -484,7 +484,7 @@
       "wrong": ["The Cauldron", "The Bullring", "The Fortress"]
     },
     "tr": {
-      "question": "Boca Juniors stadyumunun lakabı \"La Bombonera\" Türkçede ne demek?",
+      "question": "Boca Juniors stadyumunun lakabı \"La Bombonera\" Türkçede ne anlama gelir?",
       "correct": "Çikolata Kutusu",
       "wrong": ["Kazan", "Boğa Güreşi Arenası", "Kale"]
     }
@@ -582,7 +582,7 @@
       "wrong": ["Czechoslovakia", "Romania", "Bulgaria"]
     },
     "tr": {
-      "question": "Danimarka, hangi takımın yerine son anda davet edilip Euro 1992'yi kazandı?",
+      "question": "Danimarka, hangi takımın yerine son anda çağrılıp Euro 1992'yi kazandı?",
       "correct": "Yugoslavya",
       "wrong": ["Çekoslovakya", "Romanya", "Bulgaristan"]
     }

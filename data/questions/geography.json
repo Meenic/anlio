@@ -274,7 +274,7 @@
       "wrong": ["Dardanelles", "Strait of Gibraltar", "Strait of Hormuz"]
     },
     "tr": {
-      "question": "Karadeniz'i Marmara Denizi'ne bağlayan boğaz hangisi?",
+      "question": "İstanbul'u Avrupa ve Asya yakaları olarak ikiye ayıran boğaz hangisidir?",
       "correct": "İstanbul Boğazı",
       "wrong": ["Çanakkale Boğazı", "Cebelitarık Boğazı", "Hürmüz Boğazı"]
     }
@@ -386,7 +386,7 @@
       "wrong": ["Switzerland and Mongolia", "Austria and Kazakhstan", "Andorra and Nepal"]
     },
     "tr": {
-      "question": "Hangi iki ülke çifte denize kıyısızdır, yani yalnızca denize kıyısı olmayan ülkelerle çevrilidir?",
+      "question": "Yalnızca denize kıyısı olmayan ülkelerle çevrili (çifte kara ülkesi) iki ülke hangileridir?",
       "correct": "Liechtenstein ve Özbekistan",
       "wrong": ["İsviçre ve Moğolistan", "Avusturya ve Kazakistan", "Andorra ve Nepal"]
     }
@@ -512,9 +512,9 @@
       "wrong": ["Aegean Sea", "Tyrrhenian Sea", "Ligurian Sea"]
     },
     "tr": {
-      "question": "İtalya'yı Balkanlar'dan ayıran deniz hangisi?",
+      "question": "İtalya'yı Balkanlar'dan ayıran deniz hangisidir?",
       "correct": "Adriyatik Denizi",
-      "wrong": ["Ege Denizi", "Tiren Denizi", "Liguria Denizi"]
+      "wrong": ["Ege Denizi", "Tiren Denizi", "Ligurya Denizi"]
     }
   },
   {
@@ -624,7 +624,7 @@
       "wrong": ["Canada and the US", "Russia and Japan", "Canada and Russia"]
     },
     "tr": {
-      "question": "Aralarında 4 km'den az mesafe bulunan Diomede Adaları hangi iki ülkeye ait?",
+      "question": "Aralarında 4 km'den az mesafe bulunan Diomede Adaları hangi iki ülkeye aittir?",
       "correct": "Rusya ve ABD",
       "wrong": ["Kanada ve ABD", "Rusya ve Japonya", "Kanada ve Rusya"]
     }
