@@ -85,6 +85,7 @@ export function Room({ room, name, onReady, onFail }: Props) {
         question={question}
         choice={state.choice}
         watching={watching}
+        othersLeft={players.some((p) => p.id !== selfId && !p.watching && !p.away && !p.answered)}
         onAnswer={state.answer}
       />
     );

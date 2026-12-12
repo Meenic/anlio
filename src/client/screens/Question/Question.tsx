@@ -12,10 +12,12 @@ type Props = {
   // This player's choice, or null before answering.
   choice: number | null;
   watching: boolean;
+  // Another connected player still has to answer.
+  othersLeft: boolean;
   onAnswer: (choice: number) => void;
 };
 
-export function Question({ question, choice, watching, onAnswer }: Props) {
+export function Question({ question, choice, watching, othersLeft, onAnswer }: Props) {
   const { lang, t } = useLang();
   const { text, options } = questionText(question, lang);
   return (
@@ -53,7 +55,7 @@ export function Question({ question, choice, watching, onAnswer }: Props) {
         )}
       </div>
 
-      {choice !== null && (
+      {choice !== null && othersLeft && (
         <p className="mt-5 text-center font-semibold text-muted">{t.question.lockedIn}</p>
       )}
       {watching && (
