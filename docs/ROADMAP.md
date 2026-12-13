@@ -97,7 +97,7 @@ Only a real deploy can show these. Each gets its answer in the docs, or a fix as
 ## Owner decisions
 
 - [x] Choose a licence for the code. The repository is public, and without a licence the code is all rights reserved. 2026-12-10: once our own questions replace Open Trivia DB's ([D44](DECISIONS.md#d44-our-own-questions-replace-open-trivia-db)), CC BY-SA 4.0 and its credit go too, so the licence covers the question files as well. 2026-12-12: done. The code is under MIT and the questions under CC BY 4.0 ([D49](DECISIONS.md#d49-mit-for-the-code-cc-by-40-for-the-questions)). The game shows no credit for the questions.
-- [ ] Pick the second game. D52 lists ideas and what fits the Free plan; Claude's pick is Closest number ([D52](DECISIONS.md#d52-more-games-share-one-room-picked-in-the-lobby)).
+- [ ] Pick the second game. D52 lists ideas and what fits the Free plan; Claude's pick is Closest number ([D52](DECISIONS.md#d52-more-games-share-one-room-picked-in-the-lobby)). 2026-12-13: Claude's pick is now a this-or-that bracket, then Blackjack, then Battleship; D52's note says what each needs from the room.
 
 ## Cut first if time runs short
 
@@ -107,3 +107,4 @@ Sounds, then animations.
 
 - 2026-12-08: Switch to pull requests with required CI once someone else contributes or deploys run from `main`. Until then, commits go straight to `main` ([D14](DECISIONS.md#d14-commit-straight-to-main)).
 - 2026-12-08: Tests that run the Room Durable Object, once a bug gets past the unit tests ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
+- 2026-12-13: Trivia modes, if friends want more variety. bloob.io's trivia offers several ways to score (speed, answering first, a fixed amount, points that grow, streak bonuses), teams, and "Hardcore Versus", where after the first few questions one wrong answer knocks you out ([bloob.io](https://bloob.io/trivia)). A streak bonus fits best: a host setting and a change to the server's scoring. Elimination also needs knocked-out players shown as out, and teams need screens for picking sides.
