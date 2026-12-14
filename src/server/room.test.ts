@@ -122,6 +122,11 @@ async function join(code: string, name: string, n: number, resume?: number) {
   return { client, id, state };
 }
 
+// Real time for the room to handle something nothing replies to, such as a close.
+function pause(ms = 200) {
+  return new Promise<void>((resolve) => setTimeout(resolve, ms));
+}
+
 function storedAlarm(stub: DurableObjectStub) {
   return runInDurableObject(stub, (_, state) => state.storage.getAlarm());
 }
@@ -235,6 +240,13 @@ describe("joining", () => {
     expect(await lurker.flush()).toEqual([]);
   });
 
+  it("ignores a second join on a socket that has joined", async () => {
+    const { code } = await newRoom();
+    const ana = await join(code, "Ana", 1);
+    ana.client.send({ type: "join", name: "Bo", token: token(2) });
+    expect(await ana.client.flush()).toEqual([]);
+  });
+
   it("lets only the host change settings and start", async () => {
     const { code } = await newRoom();
     await join(code, "Ana", 1);
@@ -263,6 +275,22 @@ describe("an empty room", () => {
     const late = await connect(code);
     late.send({ type: "join", name: "Ana", token: token(1) });
     expect(await late.closed()).toBe(ROOM_NOT_FOUND_CLOSE_CODE);
+  });
+
+  it("keeps its clearing time when a socket that never joined closes", async () => {
+    const { code, stub } = await newRoom();
+    const ana = await join(code, "Ana", 1);
+    const clearAt = Date.now() + 120_000;
+    ana.client.close();
+    await expect.poll(() => storedAlarm(stub)).toBe(clearAt);
+
+    vi.setSystemTime(Date.now() + 60_000);
+    const lurker = await connect(code);
+    await lurker.flush();
+    lurker.close();
+    await lurker.closed();
+    await pause();
+    expect(await storedAlarm(stub)).toBe(clearAt);
   });
 });
 
@@ -360,6 +388,19 @@ describe("trivia", () => {
       watching: false,
       away: false,
     });
+  });
+
+  it("drops an answer from a socket that a reload replaced", async () => {
+    const { code, ana, bo } = await startTrivia();
+    const back = await connect(code);
+    back.send({ type: "join", name: "Ana", token: token(1) });
+    await back.take("welcome");
+    ana.client.send({ type: "answer", questionIndex: 0, choice: 1 });
+    await pause();
+    back.send({ type: "answer", questionIndex: 0, choice: 2 });
+    await back.flush();
+    bo.client.send({ type: "answer", questionIndex: 0, choice: 3 });
+    expect((await bo.client.take("reveal")).answersByPlayer).toEqual({ [ana.id]: 2, [bo.id]: 3 });
   });
 
   it("lets a late joiner watch, and ignores their answer", async () => {

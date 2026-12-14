@@ -77,6 +77,7 @@ export class Room extends Server {
 
     switch (msg.type) {
       case "join": {
+        if (connection.state) return;
         const name = cleanName(msg.name);
         if (!name) {
           send(connection, { type: "error", code: "nicknameRequired" });
@@ -137,12 +138,14 @@ export class Room extends Server {
 
   // getConnections() only yields open sockets, so the closed one is already gone.
   // An empty room keeps its seats and game until the alarm clears it.
-  async onClose() {
+  async onClose(connection: Connection<PlayerState>) {
     const game = this.game;
     if (!this.inUse()) {
       await this.ctx.storage.deleteAll();
       return;
     }
+    // Never joined, or replaced by a newer socket on its seat.
+    if (!connection.state) return;
     const connected = this.connectedIds();
     if (connected.size === 0) {
       await this.ctx.storage.setAlarm(Date.now() + EMPTY_ROOM_MS);
@@ -178,8 +181,6 @@ export class Room extends Server {
   // The seat for this token, with any other socket on it closed.
   // A join that needs a new seat in a full room is closed instead.
   private async join(connection: Connection<PlayerState>, request: SeatRequest) {
-    // Unjoined first, so the checks below never count this socket.
-    connection.setState(null);
     const connected = this.connectedIds();
     const taken = takeSeat(this.seats, request, connected, () => crypto.randomUUID());
     if (!taken) {
@@ -190,6 +191,8 @@ export class Room extends Server {
     if (changed) this.saveSeats(seats);
     for (const other of this.getConnections<PlayerState>()) {
       if (other.state?.id === seat.id) {
+        // A message still on its way from the old socket finds no seat.
+        other.setState(null);
         other.close(REPLACED_CLOSE_CODE, "Playing in another tab");
       }
     }

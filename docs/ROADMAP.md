@@ -95,9 +95,9 @@ Use the [development checks](DEVELOPMENT.md#checking-a-change) and the [Blackjac
 
 These take a modified client or rare timing.
 
-- [ ] A second `join` with another token on the same socket skips `onLeave`. A question or round can run to the deadline even when everyone still connected is done.
-- [ ] An unjoined socket closing in an empty room restarts the 2-minute wait before cleanup.
-- [ ] A replaced socket keeps its seat id while closing. An answer still on its way may count ahead of the new socket's answer.
+- [x] A second `join` on a socket that has joined is ignored
+- [x] An unjoined socket closing in an empty room leaves the 2-minute wait alone
+- [x] A replaced socket loses its seat id before it closes, so its late answer is dropped
 - [ ] An alarm firing as the last player leaves might clear the room early. Check this in `workerd` first.
 
 ### Trivia
