@@ -132,7 +132,7 @@ export class Room extends Server {
     const watching = this.game && !this.game.players.some((p) => p.id === from);
     if (watching || !canChat(this.lastChat.get(from), now)) return;
     this.lastChat.set(from, now);
-    this.broadcast(JSON.stringify({ type: "chat", from, id } satisfies ServerMessage));
+    this.sendJoined({ type: "chat", from, id });
   }
 
   // getConnections() only yields open sockets, so the closed one is already gone.
@@ -243,7 +243,7 @@ export class Room extends Server {
   // unless the game is over or its end is still `endsAt`.
   private async enter(game: Game, sent: ServerMessage[], endsAt?: number) {
     this.save(game);
-    for (const msg of sent) this.broadcast(JSON.stringify(msg));
+    for (const msg of sent) this.sendJoined(msg);
     this.broadcastState();
     if (game.phase !== "results" && game.endsAt !== endsAt) {
       await this.ctx.storage.setAlarm(game.endsAt);
@@ -331,7 +331,15 @@ export class Room extends Server {
       players: this.players(),
       settings: this.settings,
     };
-    this.broadcast(JSON.stringify(msg));
+    this.sendJoined(msg);
+  }
+
+  // PartyServer's broadcast() also reaches sockets that haven't joined.
+  private sendJoined(msg: ServerMessage) {
+    const data = JSON.stringify(msg);
+    for (const conn of this.getConnections<PlayerState>()) {
+      if (conn.state) conn.send(data);
+    }
   }
 }
 

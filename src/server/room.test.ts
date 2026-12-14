@@ -224,6 +224,17 @@ describe("joining", () => {
     expect(reload.id).toBe(seated[4].id);
   });
 
+  it("sends room messages only to sockets that have joined", async () => {
+    const { code } = await newRoom();
+    const ana = await join(code, "Ana", 1);
+    const lurker = await connect(code);
+    await lurker.flush();
+    ana.client.send({ type: "settings", game: "blackjack", rounds: 5, timeLimit: 10_000 });
+    ana.client.send({ type: "chat", id: "gg" });
+    await ana.client.flush();
+    expect(await lurker.flush()).toEqual([]);
+  });
+
   it("lets only the host change settings and start", async () => {
     const { code } = await newRoom();
     await join(code, "Ana", 1);

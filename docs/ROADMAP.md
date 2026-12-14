@@ -91,7 +91,7 @@ Use the [development checks](DEVELOPMENT.md#checking-a-change) and the [Blackjac
 - [x] Tests that run the Room itself in `workerd` ([D15](DECISIONS.md#d15-tests-for-pure-logic-first))
 - [ ] A trivia answer tapped while disconnected is lost and the buttons stay locked. PartySocket 1.3.0 sends queued messages before `onopen`, so they reach the Room before `join`. The Room drops chat the same way. Blackjack now waits to rejoin before sending moves.
 - [ ] Reload after answering and you can pick again. The click plays, but the Room keeps your first answer. The page ignores your `answered` flag.
-- [ ] PartyServer broadcasts to every open socket, including ones that never joined. A page can show the room before `welcome`, and someone without a seat can watch.
+- [x] Room messages go only to sockets that have joined
 
 These take a modified client or rare timing.
 
