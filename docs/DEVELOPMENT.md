@@ -50,10 +50,12 @@ Limits of seats today ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-p
 - Away players stay until the host starts the next game or presses Play again. A name changed when taking a seat back shows in the player list, but the running game's scoreboard keeps the name from its start ([D24](DECISIONS.md#d24-scores-are-a-sorted-list)).
 - A lobby with away seats can be full while fewer than 12 are connected. Away seats go only when the host starts a game or presses Play again.
 
-Limits of Blackjack today ([D53](DECISIONS.md#d53-blackjacks-rules)):
+Limits of Blackjack today ([D53](DECISIONS.md#d53-blackjacks-rules)). The [redesign](ROADMAP.md#blackjack-redesign) tracks what changes next.
 
-- Hit, stand and double only: no split, insurance or surrender, and the bet is always 100.
-- The dealer's cards all appear at once on the dealer's turn, not one by one.
+- The moves are Hit, Stand and Double. The opening bet is 100 or the remaining balance if lower.
+- The opening cards appear together. A dealer natural can go straight to the result. Changing the screen key remounts the table, so existing cards pop in again. All dealer draws and payouts show together.
+- A player who busts while friends are playing sees the total and a generic waiting message. Friends can see the bust, but their rows omit bets and have no separate Double label.
+- Desktop shows each friend twice, once with cards and once with a score. In a 12-seat local game the page reached 1,180 px at 375 × 667 and about 1,142 px at 1120 × 780. A long name pushed totals past the white card on the phone layout.
 - A page remembers each game's choices only from the `state` it has seen. After a reload, switching to the other game gives it its defaults.
 - A player who is away is still dealt in every round, and their hand stands when play ends, so their chips can still change. The round doesn't wait for them.
 
@@ -272,6 +274,14 @@ Then try it the way a player would: `pnpm dev`, at least two tabs in the same ro
 For a change to the game loop or the game screens, play a whole game in at least two tabs, through the results and Play again. Answer from one tab only, let a question time out, and reload a player mid-question: it should come back in its seat with its score and answer buttons.
 
 For a change to players or seats, also close a tab mid-game and open the room again in a new tab: it should take the seat back. Leave the room empty for over 2 minutes: rejoining should say the room doesn't exist. And send a `join` with a broken token from a raw WebSocket: it should get `Invalid message`. Fill a room made with `POST /parties/new` to 12 from raw WebSockets: a 13th join should close with 4002, and a reload of a seated player should still get in. A `join` to a code nobody created should close with 4003.
+
+### Checking Blackjack moves
+
+Play five rounds in two tabs through results and Play again. Use a desktop and a 375 × 667 viewport. For the timing bug fixed in `6bc25b6`, delay one tab's outgoing Hit while the other stands. A local browser test can hold the message before it reaches the Room. The Stand should show up, all three controls should stay locked and another tap should send nothing. Release the Hit. Exactly one card should arrive. A new Hit is legal if the hand is still playing.
+
+Drop the connection with a Hit pending. Rejoin the same seat. The buttons should stay locked through `welcome` until the fresh `table` arrives. A dropped move stays dropped. A move the Room already counted should be visible once. Reload mid-hand and let the deadline stand an unfinished hand. A malformed move such as `cardCount: 1` should get `invalidMessage`. A well-formed move for a different hand size should do nothing.
+
+For the remaining steps, use [D54's checks](DECISIONS.md#checking-the-blackjack-redesign) as each feature lands.
 
 ## CI
 

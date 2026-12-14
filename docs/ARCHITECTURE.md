@@ -20,7 +20,7 @@ Status: built, and live since 2026-12-09.
 
 The Room Durable Object ([room.ts](../src/server/room.ts)) owns everything about its game ([D2](DECISIONS.md#d2-the-server-runs-the-game)). It uses the WebSocket Hibernation API: when a room goes quiet, it leaves memory and stops costing duration, while players stay connected.
 
-Each game is a module inside the room, picked by the host in the lobby ([D52](DECISIONS.md#d52-more-games-share-one-room-picked-in-the-lobby)). The room keeps the seats, the host, the settings, the chat, the lobby, the results, the alarm and the cleanup. The module brings its settings, starts a game, handles its intents and its alarm, ends a step early when players leave, catches up a joiner and says who is done with the current step. It returns the messages to send everyone, so each player still gets only what they may see. Built, with trivia and Blackjack ([D53](DECISIONS.md#d53-blackjacks-rules)); the this-or-that bracket comes next ([roadmap](ROADMAP.md#milestone-9-more-games)).
+Each game is a module inside the room, picked by the host in the lobby ([D52](DECISIONS.md#d52-more-games-share-one-room-picked-in-the-lobby)). The room keeps the seats, the host, the settings, the chat, the lobby, the results, the alarm and the cleanup. The module brings its settings, starts a game, handles its intents and its alarm, ends a step early when players leave, catches up a joiner and says who is done with the current step. It returns the messages to send everyone, so each player still gets only what they may see. Built, with trivia and Blackjack ([D53](DECISIONS.md#d53-blackjacks-rules)). The [Blackjack redesign](ROADMAP.md#blackjack-redesign) comes before the next game, the this-or-that bracket.
 
 ### Game flow
 
@@ -33,6 +33,8 @@ Each game is a module inside the room, picked by the host in the lobby ([D52](DE
 Built.
 
 A Blackjack game is the host's number of rounds, 5 to 20 ([D53](DECISIONS.md#d53-blackjacks-rules)). Each round deals every player two cards and the dealer one face up and one face down. Everyone plays at once, hitting, standing or doubling, until every connected player is done or the round's seconds run out, when hands still playing stand. Then the dealer shows the hidden card, draws to 17 and pays each hand, for 5 seconds, before the next deal. The results show the final chips. Built.
+
+The planned betting and dealing phases are in [D54](DECISIONS.md#d54-blackjack-betting-and-table-pacing), with a [separate estimate](DECISIONS.md#blackjack-on-workers-free) for the extra writes. The flow, messages and costs here cover the version that runs today.
 
 ### Scoring
 

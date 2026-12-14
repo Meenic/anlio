@@ -665,3 +665,199 @@ Blackjack is the second game ([D52](#d52-more-games-share-one-room-picked-in-the
 - A round writes the game once per move, plus the game and its alarm at the deal and an alarm when play ends: about 2 rows per player and 3 more. With 12 players making 2 moves each, that is 27 a round and about 270 over 10 rounds, or about 290 with the seats and settings, under D52's estimate of 300 to 350.
 
 2026-12-14: Another player's move could unlock Hit while the first tap was still on its way. Each move now carries the hand size the player saw. The Room ignores a move if that size has changed. Every accepted move either adds a card or ends the hand, so this needs no extra counter or write. The page waits for its own hand to change. After a drop it waits for the new connection's welcome and table, since PartySocket 1.3.0 sends queued messages before the page can rejoin.
+
+2026-12-14: [D54](#d54-blackjack-betting-and-table-pacing) revises the fixed bet, away hands, instant deal and dealer display, layout and cost estimate as each [redesign step](ROADMAP.md#blackjack-redesign) lands.
+
+## D54. Blackjack betting and table pacing
+
+2026-12-14
+
+The owner approved the [five steps](ROADMAP.md#blackjack-redesign). Move acknowledgement is built (`6bc25b6`). The rest is planned. [Development](DEVELOPMENT.md#what-works-today) says what works now. Keep [D53's other rules](#d53-blackjacks-rules). The sketches and timings are starting points to try with friends.
+
+Give the deal, each decision and the payout room to happen in order. Even a player who gets a natural should see the hand arrive. Keep everyone playing at once, from a solo game to twelve friends.
+
+These ideas come from other games' published rules and screenshots. We didn't time their live games.
+
+- [bloob.io](https://bloob.io/blackjack) offers simultaneous play. Its [table](https://bloob.io/img/games/shots/BLACKJACK.webp) has overlapping cards, a deck, totals beside hands and a clear bust mark.
+- [BlackjackInfo](https://www.blackjackinfo.com/online-blackjack/multiplayer-blackjack-game/) lets players build a bet with chips and confirm it. Everyone ready ends the ten-second wait early. Miss a bet and you miss that hand.
+- [House21](https://www.house21.app/) has Rebet. Its [table](https://www.house21.app/screens/blackjack.webp) keeps chips, totals and action labels close to each hand.
+- [Ping44](https://ping44.com/blackjack) gives everyone the same play clock and skips dealer draws when everyone busts. Keep Anlio's dealer peek.
+
+### Betting with friends
+
+Keep the lobby game picker, the host's 5, 10, 15 or 20 rounds and 10, 15, 20 or 30 seconds of play. The defaults stay 10 rounds and 20 seconds. Explain the start balance, choosing a bet, blackjack paying 3:2 and standing on 17 under the settings. An optional “How to play” can explain soft hands, Double, limits and pushes.
+
+Everyone starts each game with 1,000 fictional chips. Chips have no cash value. The final chip ranking stays on Results until the host picks Play again, which takes the room back to the lobby.
+
+- Give everyone 12 seconds together to bet, separate from play. Show the balance, tentative stake, time left and ready count. Start with 100 selected when affordable. Later, suggest the previous opening bet if still affordable. The button shows the amount, such as **Bet 150**. Only pressing it commits those chips.
+- Tap 10, 50, 100 or 250 to add chips. Clear empties the selection. Repeat restores the previous confirmed opening stake, before any Double. Max selects the highest legal amount. Keep all edits local until confirmation. Show a chip stack when the Room confirms the bet.
+- Bet 10 to 500 in steps of 10, up to the balance. Allow the exact remaining balance when it fits under the cap, even below 10 or off the step. With 37 chips the choices are 10, 20, 30 and 37. With 505 the maximum is 500. The cap keeps a single opening loss from wiping out a new player.
+- Double is legal on the first two cards of a playing hand with enough chips to cover twice the stake. The 500 cap applies to the opening bet. Double draws exactly one card, then stands or busts. Show the new stake. A doubled 150 risks 300.
+- Change the balance once at settlement. A win adds the stake, a loss subtracts it, a push changes nothing. A natural earns 3:2 rounded down to whole chips. On 150 that's +225. On 37 it's +55.
+
+| What happens                                  | What the Room does                                                                                                                                                                  |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Everyone eligible and connected has confirmed | Close betting early. Check after a confirmation and when someone leaves. A confirmed bet is final.                                                                                  |
+| Someone misses the deadline                   | Sit them out for this round with the balance unchanged. Make that visible. A leader could do this on purpose. We accept that trade-off for friends.                                 |
+| Nobody confirms by the deadline               | Count the round and skip the deal. Move to the next betting window or results.                                                                                                      |
+| A player leaves before confirming             | Don't wait on them or bet for them. They can confirm if they come back while betting is still open.                                                                                 |
+| A player leaves after confirming              | Keep the bet and hand. Let them resume if play is still open. Otherwise stand an unfinished hand when the connected players finish or time runs out. Future rounds need fresh bets. |
+| A player runs out                             | Mark them out for the game. If everyone runs out, show results early.                                                                                                               |
+| Someone joins mid-game                        | They watch until the next game ([D20](#d20-players-who-join-mid-game-watch)).                                                                                                       |
+| The room empties                              | Keep [D31's two-minute cleanup](#d31-players-get-a-secret-token-and-a-public-id). Restore the game deadline on return.                                                              |
+
+Defer a numeric input, unrestricted All-in, more host settings, rebuys, persistent balances, stats, achievements and hand histories. Discuss split, insurance and surrender separately. Leave the broader [connection work](ROADMAP.md#connections) to its own items.
+
+### The Blackjack table
+
+Keep Fredoka, the purple page, one white card, the coloured avatars, chat and the raised buttons ([D13](#d13-tailwind-css-without-a-component-library), [D43](#d43-a-chat-with-only-preset-phrases-and-emojis), [D47](#d47-the-room-keeps-one-card-across-phases)). Give the table a rounded purple inset and a subtle curved line. Twelve seats around a casino semicircle would leave too little room for cards and controls on a phone.
+
+At 375 px, the betting controls take the space used later for moves.
+
+```text
+╭──────────────────────────────╮
+│ Place your bet          12 s │
+│ ━━━━━━━━━━━━━━━━━━━━━━━      │
+│        1,000 chips      ▱▱▱  │
+│           ◉ 150              │
+│   (10)  (50)  (100)  (250)   │
+│    Clear    Repeat    Max    │
+│    [       Bet 150       ]   │
+│          3 of 5 ready        │
+╰──────────────────────────────╯
+```
+
+During play, keep the dealer, your hand and all moves in view at 375 × 667.
+
+```text
+          ●  ●  ●  ●  ●
+        Round 3 of 10      🔊
+╭──────────────────────────────╮
+│ Your move               16 s │
+│ ━━━━━━━━━━━━━━━━━━━          │
+│ ╭──────────────────────────╮ │
+│ │ Dealer              ▱▱▱  │ │
+│ │       [7♠][▧ ]    7      │ │
+│ │          ◉ 100           │ │
+│ │       [5♥][6♣]   11      │ │
+│ │ You          1,000 chips │ │
+│ ╰──────────────────────────╯ │
+│   [   Hit   ] [  Stand  ]    │
+│   [     Double · 200    ]    │
+│ Friends · 2 still playing  ▾ │
+╰──────────────────────────────╯
+```
+
+Keep the phone strip with chat. Show one or two friends directly below the actions in small rooms. In larger rooms let players expand a compact list. Reserve width for totals and stakes first, then truncate names. Keep Double on its own row so “İkiye katla” fits.
+
+On desktop, aim for a 480–540 px main card where space permits. Combine the two lists of friends in the sidebar.
+
+```text
+          Round 3 of 10
+╭────────────────────────────╮  ╭────────────────────────────╮
+│ Your move             16 s │  │ Players · 4                │
+│ ━━━━━━━━━━━━━━━━━━━        │  │ ● Ada                1,000 │
+│        Dealer         ▱▱▱  │  │   5♥ 6♣    11       ◉ 100 │
+│       [7♠][▧ ]   7         │  │ ● Deniz              1,150 │
+│                            │  │   K♦ 9♠    19        ◉ 50 │
+│          ◉ 100             │  │   Stood                    │
+│       [5♥][6♣]  11         │  │ ● Ece                  900 │
+│ You            1,000 chips │  │   A♣ J♥    21       ◉ 100 │
+│                            │  │   Blackjack!               │
+│    [ Hit ]    [ Stand ]    │  │ ● Mert               1,050 │
+│    [   Double · 200   ]    │  │   8♣ 4♦    12       ◉ 150 │
+╰────────────────────────────╯  ╰────────────────────────────╯
+```
+
+- Keep seats in a stable order during a round. Reorder by chips at settlement or results. Keep the host, away, spectator and chat cues. Reserve the action area's height when the buttons go away.
+- Try 54 × 76 px cards on phones and 64 × 90 px on desktop. Put rank and suit in the corner and a larger suit in the middle. Overlap long hands with ranks still visible. Put the total next to the hand. Show both soft values, such as 7 / 17.
+- Give the backs an original blue and purple geometric Anlio pattern. Offset a few backs beside the dealer for the shoe. Draw chips with inset rings, labelled values and the `sun`, `mint`, `sky` and `pop` colours.
+- Use the existing components, CSS and small inline SVGs. Keep colours and motion in `@theme`. No new dependency is expected.
+
+### Dealing and settlement
+
+The planned flow once step 4 lands.
+
+```text
+Lobby → Betting → Dealing → Play → Dealer → Betting or Results
+                     └───────────────↑
+                Dealer natural or nobody left to act
+```
+
+Use one real dealing phase. It keeps the hole card private on a dealer natural, stops early moves and leaves the full play clock for decisions. A client-only delay would start the clock while cards were still moving.
+
+1. Deal in two passes in seat order. Give each bettor one card, then the dealer one face up. Repeat with the dealer's second card face down. Draw from the shoe in that same order. Keep the fresh two-deck shuffle with `crypto.getRandomValues`.
+2. Send the public deal once. Fly cards from the shoe, show their faces and update totals as they land. Stagger the flights so they overlap. With 12 players, spacing 26 cards 250 ms apart would take over six seconds. Try about 80 ms between starts. On phones, friends' cards can land at their compact hands or avatars.
+3. Give a two-card natural a sun highlight and “Blackjack!” when it lands. That player is done. Keep the dealer peek on the server. If the dealer has a natural, finish the deal, pause, flip and settle without showing move buttons. Two naturals push. A natural beats a three-card 21. When nobody connected needs to act, skip play.
+4. Otherwise start the host's full play clock. Everyone acts at once. Show whose action is needed and how many friends are still playing. Keep [the move lock](DEVELOPMENT.md#checking-blackjack-moves) through acknowledgement and until the changed hand is visible. Make the new card readable immediately, with a short finishing motion. Shorten or skip blocking motion near the deadline. Keep one shared clock.
+5. Stand unfinished hands when time runs out or the last connected player finishes. Show any last Hit or Double even when it arrives in the dealer table. Say “Dealer's turn”, flip the back in place and show the new total. Draw one at a time to 17, standing on soft 17. If every participating hand busts, flip and settle without extra draws.
+6. Hold the final total briefly. Show the outcome, signed change and updated balance together. Keep the sidebar's scores, order and other players' changes from giving away the result. Count down to the next round during the result display. On the last round go to results instead.
+
+| Moment                              | First timing to try                                           |
+| ----------------------------------- | ------------------------------------------------------------- |
+| Chip tap and confirmed placement    | 100–140 ms and 200–250 ms                                     |
+| One card travelling                 | 200–250 ms                                                    |
+| Whole opening deal                  | Solo 1.2–1.4 s, two players 1.5–1.7 s, up to 2.4 s for twelve |
+| Natural emphasis                    | 450–600 ms                                                    |
+| Hit or Double card                  | 180–220 ms                                                    |
+| Hole card flip                      | 300 ms                                                        |
+| Dealer draws                        | 350–450 ms apart                                              |
+| Final total before payout           | 300–400 ms                                                    |
+| Chip collection and balance change  | 300–450 ms                                                    |
+| Readable result including countdown | 3 s                                                           |
+
+Show each action where it happens. Hit adds one card. Stand adds a check and “Stood”. Double adds a second chip, the new stake and a “Doubled” label. An ordinary 21 bumps the total once and stands. Mark a bust immediately with a red total and “Bust”, even if others are playing. A win gets a mint banner and chips moving to the balance. A loss gets a red banner and chips leaving the spot. For a push, show an equals sign, neutral purple, zero change and the stake returning.
+
+### Room messages and catch-up
+
+Keep [one Room and game module](#d52-more-games-share-one-room-picked-in-the-lobby), [one stored game](#d27-the-game-is-one-storage-key), `hibernate: true` and one [Durable Object alarm](https://developers.cloudflare.com/durable-objects/api/alarms/). Persist each phase and its deadline. Keep empty-room cleanup on the same alarm. Use the existing PartyServer hooks. Server timers never use `setTimeout`.
+
+- Add a `bet {round, amount}` intent beside `move {round, cardCount, move}`. Keep the [Blackjack send guard](../src/client/useRoom.ts) for both. Check message shape, whole numbers, round, phase, server receipt time, seat, eligibility, balance, step, cap and one confirmation per player. Keep the hand size, status and Double checks for moves.
+- Store confirmed bets and previous opening bets. Distinguish waiting to bet, sitting out one hand and out of chips. Keep enough information to identify a Double. Work out readiness from the game and connected seats. A tentative bet never reaches storage.
+- Extend `table` with phase, duration, time remaining and the relevant public hand and bet data. Send it before `state` as today. Never send the remaining shoe. Before the dealer phase, omit results and any hidden-card value even on catch-up.
+- Resolve the dealer and settle once in the Room. Send one dealer table with all now-public cards and results. Set the dealer deadline from the sequence length, leaving time to read the payout. Each visual step runs locally without another alarm, message or write.
+- Keep a table mounted through the round. The [screen key](../src/client/games/blackjack/screen.tsx) currently remounts [Card's contents](../src/client/ui/Card.tsx) at the dealer turn ([React on keys](https://react.dev/learn/preserving-and-resetting-state)). Use stable card positions. Two decks can give a hand the same card twice.
+- Keep the latest authoritative table separate from what's visible. A small pure function can derive the visible cards, totals, feedback and payout from the phase and elapsed time. One Blackjack hook can drive it. Use [D28's clock](#d28-the-timer-bar-counts-down-from-the-time-left) and the time left when the message arrived. Preserve the server's deadline on repeated updates. Network delay can still make a last-moment action late.
+- On refresh, late join, reconnect or [return from a background tab](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API), jump to the current point. [Animation frames can pause](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame). Skip elapsed effects and sounds. A repeated table mustn't restart a sequence. Clear old effects on a phase or round change.
+- For a game stored under D53, aim to finish the current hand with its existing stake, keep an already settled result and start betting next round. Test loading both phases. Older open pages may need a reload to understand new phases.
+
+### Blackjack sounds
+
+Keep [D39](#d39-short-generated-sounds-on-until-muted), [sound.ts](../src/client/sound.ts) and the [outcome helper](../src/client/games/blackjack/result.ts) fixed in `008f472`. A dealer table can arrive before the room's phase changes. Use its result to choose the sound, then play it once when the payout appears.
+
+- Try a small clink on a chip tap, a fuller placement on confirmation, soft slides for cards, a lower flip and a bright natural accent.
+- Prioritise your own cards and the dealer. Aim for four to six quiet slides during a full opening deal. Leave friends' Hits quiet.
+- Keep the rising win notes and falling loss note. A bust gets the loss sound once at settlement. Try a soft chip collection on wins and a neutral return on pushes. Keep the final results sound. Watchers hear only results.
+- Preserve mute, click to start or resume audio and the 250 ms cutoff for late sounds ([Web Audio guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices)). Skip historical sounds on catch-up. Leave background music, confetti and elaborate effects out.
+
+### Blackjack on Workers Free
+
+Estimate for the finished flow, using [D53's baseline](ARCHITECTURE.md#limits-we-design-around). Assume 12 players confirm, make two moves each and finish early. The [Room](../src/server/room.ts) saves a changed game once and sets the alarm when its deadline moves. The last confirmation also saves the deal. The last move also saves settlement.
+
+| Rows written each round        | D53 | D54 |
+| ------------------------------ | --: | --: |
+| Open betting and set its alarm |   0 |   2 |
+| Confirm 12 bets                |   0 |  12 |
+| Set the dealing alarm          |   0 |   1 |
+| Open play and set its alarm    |   2 |   2 |
+| Accept 24 moves                |  24 |  24 |
+| Set the dealer alarm           |   1 |   1 |
+| Card and chip effects          |   0 |   0 |
+| Total                          |  27 |  42 |
+
+For `n` bettors under those assumptions, about `2n + 3` becomes `3n + 6` writes a round. Solo goes from 5 to 9, two players from 7 to 12 and six from 15 to 24. D53 allowed about 14 extra writes for betting. The separate deal brings the increase to 15. An expiry can cost another game write when an action didn't already save the transition.
+
+Over ten full rounds with about 20 rows for room setup and other overhead, that's roughly 290 versus 440 writes. At 100,000 rows a day, that's about 340 versus 227 games if nothing else uses the allowance. Recount after each phase change is implemented. These figures exclude unusual reconnects, retries and cleanup costs.
+
+The full game adds 120 incoming confirmations, ten dealing alarm invocations and up to ten betting expiries. It adds no Worker HTTP requests during play. [Cloudflare pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/) counts each `setAlarm()` as one row written. Outgoing messages are free. Keep budgeting one request per incoming message, even though compute billing uses 20:1. The daily Free allowances include 100,000 Durable Object requests, 13,000 GB-s of duration, 5 million rows read and 100,000 rows written.
+
+The extra CPU work is checking bets, serialising and broadcasting updates for up to twelve seats. Shuffling and settling still happen once per ordinary round. Keep [hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/) so idle eligible time stays free. [Worker HTTP limits](https://developers.cloudflare.com/workers/platform/limits/) and [Durable Object limits](https://developers.cloudflare.com/durable-objects/platform/limits/) are separate. CPU, duration and actual row use still need measurement.
+
+### Checking the Blackjack redesign
+
+Follow [Checking a change](DEVELOPMENT.md#checking-a-change) and [the move regression](DEVELOPMENT.md#checking-blackjack-moves). Keep pure rules and timing tests next to the code in Vitest. Exercise the real Room locally. The wider Room test setup stays under [Connections](ROADMAP.md#connections).
+
+- **Bets.** Try invalid amounts, short balances, repeated confirmation, a late bet, Repeat after Double, nobody betting, everyone out, an away player, a watcher and old stored hands. Check that chip taps send nothing until confirmation.
+- **Layout.** Try solo, two tabs and twelve seats, long names, long hands and large balances. Two browser tabs and ten local WebSocket seats can fill the room. Check 375 × 667 and desktop, including English and Turkish in one room. Keep chat, mute and keyboard focus usable. Add all player-facing words in both language files ([D48](#d48-each-player-sees-their-own-language)).
+- **Pacing.** Use known hands in tests for each natural, both naturals, a three-card 21, busts, soft 17, multiple dealer draws, pushes and Doubles. Check the last move arriving with settlement, early ends, expired and stale alarms, slow delivery, repeated tables and reconnects midway through each phase. Inspect messages for the hidden card and the screen for early scores.
+- **Accessibility and sound.** Give cards localised names and the timer readable seconds. Announce key changes, including bust, blackjack, dealer turn and outcome. Pair words with icons and colour. Use [motion-safe](https://tailwindcss.com/docs/animation) for transforms and opacity. Reduced motion keeps the order without flights or flips. Verify the sounds against visible events, mute across reloads, background return and one win or loss cue per payout.

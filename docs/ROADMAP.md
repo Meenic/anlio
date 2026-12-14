@@ -1,5 +1,7 @@
 # Roadmap
 
+**Current priority, 2026-12-14.** The owner picked the [Blackjack redesign](#blackjack-redesign) ahead of the other open items. Take its first unchecked step. Connections and the this-or-that bracket stay on the list for afterwards.
+
 Work goes top to bottom: a session picks the first unchecked item unless the owner names another. Each item is one commit or a few small ones. Finished items stay ticked, in one line; the decisions and the git history hold the details.
 
 ## Milestone 1: Scaffold
@@ -72,11 +74,22 @@ Games besides trivia share the one room, and the host picks the game in the lobb
 - [x] Trivia moved behind a game module in `games/` folders, with no change in behaviour ([D52](DECISIONS.md#d52-more-games-share-one-room-picked-in-the-lobby))
 - [x] Blackjack in its own folders, with its screens and its strings in both languages, and a game picker in the lobby above the settings. Everyone plays at once against the dealer, with hit, stand and double, and the dealer stands on 17 ([D53](DECISIONS.md#d53-blackjacks-rules))
 
+### Blackjack redesign
+
+The owner approved [D54](DECISIONS.md#d54-blackjack-betting-and-table-pacing). It has the rules, sketches, timings and Free plan estimate. Keep each step playable as one commit on `main`. Update the docs as each part lands. Keep unrelated audit fixes in their own items.
+
+- [x] **1. Move acknowledgement** (`6bc25b6`). Blackjack waits for your own hand to change. The Room ignores a second Hit on the same cards. Reconnecting waits for a fresh table ([D53](DECISIONS.md#d53-blackjacks-rules)).
+- [ ] **2. Player bets.** Add [simultaneous betting](DECISIONS.md#betting-with-friends), server checks, the chip picker, missed bets and reconnects. Keep the current instant deal for this step. Check old stored games and update the cost estimate.
+- [ ] **3. Table and cards.** Build the [phone and desktop layouts](DECISIONS.md#the-blackjack-table), card faces and backs, shoe, chip stacks and hand feedback. Keep chat and the table mounted across phases. Fix the full-room overflow.
+- [ ] **4. Dealing and payouts.** Add the [timed deal and dealer sequence](DECISIONS.md#dealing-and-settlement), including naturals, the final Hit or Double, catch-up, hidden cards, delayed score display and countdown. Check [Room costs](DECISIONS.md#blackjack-on-workers-free) again.
+- [ ] **5. Sounds and final polish.** Sync [generated sounds](DECISIONS.md#blackjack-sounds) with the visible cards and payout. Tune timing, reduced motion, keyboard use and both languages in small and full rooms.
+
+Use the [development checks](DEVELOPMENT.md#checking-a-change) and the [Blackjack cases](DECISIONS.md#checking-the-blackjack-redesign) for each step. Keep reports short. The owner waived pasting diffs in chat for this work. Review the whole diff and get approval for each commit. Push only when asked.
+
 ### Connections
 
 - [ ] Connection bugs got past the unit tests. Add tests that run the Room itself ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
 - [ ] A trivia answer tapped while disconnected is lost and the buttons stay locked. PartySocket 1.3.0 sends queued messages before `onopen`, so they reach the Room before `join`. The Room drops chat the same way. Blackjack now waits to rejoin before sending moves.
-- [x] Blackjack waits for your own hand to change after a move. The Room ignores a second Hit on the same cards ([D53](DECISIONS.md#d53-blackjacks-rules)).
 - [ ] Reload after answering and you can pick again. The click plays, but the Room keeps your first answer. The page ignores your `answered` flag.
 - [ ] PartyServer broadcasts to every open socket, including ones that never joined. A page can show the room before `welcome`, and someone without a seat can watch.
 
