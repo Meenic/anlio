@@ -1,14 +1,15 @@
-import type { PlayerScore, QuestionText } from "../shared/protocol";
+import type { PlayerScore } from "../../../shared/protocol";
+import type { QuestionText, TriviaPhase } from "../../../shared/games/trivia";
 import type { BankQuestion, BankText } from "./bank";
 
 // A question as the room asks it: options shuffled, `correct` is an index into them.
 // `text` and `options` are English; `tr` has the options in the same order.
-// `hard` is missing in games saved before hard questions.
-export type GameQuestion = QuestionText & { tr?: QuestionText; correct: number; hard?: boolean };
+export type GameQuestion = QuestionText & { tr?: QuestionText; correct: number; hard: boolean };
 
 // The running game, as the room stores it.
 export type Game = {
-  phase: "question" | "reveal" | "results";
+  kind: "trivia";
+  phase: TriviaPhase | "results";
   questions: GameQuestion[];
   // Ms per question.
   timeLimit: number;
@@ -85,11 +86,6 @@ export function answerPoints(
   if (!correct) return 0;
   const left = Math.min(Math.max(timeLeftMs, 0), timeLimitMs);
   return Math.round((50 + (50 * left) / timeLimitMs) * (hard ? 2 : 1));
-}
-
-// Highest score first; ties keep the given order (join order).
-export function sortScores(players: readonly PlayerScore[]): PlayerScore[] {
-  return [...players].sort((a, b) => b.score - a.score);
 }
 
 function shuffle<T>(items: readonly T[]): T[] {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { QuestionMessage } from "../../shared/protocol";
+import type { QuestionMessage } from "../../shared/games/trivia";
 import { LANGS, MESSAGES, pickLang, questionText } from "./lang";
 
 describe("pickLang", () => {

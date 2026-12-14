@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIES, QUESTION_COUNTS } from "../shared/protocol";
+import { CATEGORIES, QUESTION_COUNTS } from "../../../shared/games/trivia";
 import { BANK, questionsIn } from "./bank";
 import { hardCount } from "./game";
 

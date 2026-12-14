@@ -1,0 +1,11 @@
+import type { ReactNode } from "react";
+
+// What a game gives Room.tsx for one of its phases.
+export type GameScreen = {
+  // Names the screen, so the card fades its contents in when it changes.
+  screen: string;
+  title: string;
+  body: ReactNode;
+  // Points just scored, for the sidebar.
+  points?: Record<string, number>;
+};

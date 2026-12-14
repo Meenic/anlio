@@ -4,7 +4,7 @@ import type { Chat, ChatBubble } from "../../useRoom";
 import { Button } from "../../ui/Button";
 import { PlayerList } from "../../ui/PlayerList";
 import { CopyButton } from "./CopyButton";
-import { SettingsPicker, SettingsSummary } from "./SettingsPicker";
+import { SettingsPicker, SettingsSummary } from "../../games/trivia/SettingsPicker";
 
 type Props = {
   room: string;

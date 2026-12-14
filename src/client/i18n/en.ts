@@ -1,4 +1,5 @@
-import type { CategoryId, ChatPhraseId, ErrorCode } from "../../shared/protocol";
+import type { CategoryId } from "../../shared/games/trivia";
+import type { ChatPhraseId, ErrorCode } from "../../shared/protocol";
 
 // The interface's English words. tr.ts has the same keys.
 export const en = {

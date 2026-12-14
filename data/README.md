@@ -52,7 +52,7 @@ Add `tr` beside `en`, with the same three fields ([D48](../docs/DECISIONS.md#d48
 
 ## Add a question
 
-Add the entry to its category's file with the next free id, then run the tests. [`bank.test.ts`](../src/server/bank.test.ts) checks every entry: the id, the level, 3 different wrong answers and the lengths.
+Add the entry to its category's file with the next free id, then run the tests. [`bank.test.ts`](../src/server/games/trivia/bank.test.ts) checks every entry: the id, the level, 3 different wrong answers and the lengths.
 
 ```sh
 pnpm test
@@ -61,8 +61,8 @@ pnpm test
 ## Add a category
 
 1. Create `data/questions/<id>.json` with at least 16 normal and 4 hard questions, so a 20-question game fits.
-2. Add the id to `CATEGORIES` in [`protocol.ts`](../src/shared/protocol.ts), and its label to `categories` in [`en.ts`](../src/client/i18n/en.ts) and [`tr.ts`](../src/client/i18n/tr.ts).
-3. Import the file in [`bank.ts`](../src/server/bank.ts) and add it to `BANK`.
+2. Add the id to `CATEGORIES` in [`trivia.ts`](../src/shared/games/trivia.ts), and its label to `categories` in [`en.ts`](../src/client/i18n/en.ts) and [`tr.ts`](../src/client/i18n/tr.ts).
+3. Import the file in [`bank.ts`](../src/server/games/trivia/bank.ts) and add it to `BANK`.
 
 ## Licence
 

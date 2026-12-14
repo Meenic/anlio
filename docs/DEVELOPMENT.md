@@ -49,7 +49,6 @@ Limits of the questions today ([D44](DECISIONS.md#d44-our-own-questions-replace-
 
 - A room forgets which questions it played when it clears, 2 minutes after the last player leaves. A new room can repeat them.
 - "Any category" and the seven categories share one list of played ids. When "any" runs out of a level and starts it over, that level starts over in every category too.
-- A game that was running when a deploy changed the scoring plays on with every question counted as normal. Its earlier questions scored 500 to 1,000 and the rest score 50 to 100.
 
 ## Setup
 
@@ -92,7 +91,7 @@ Rooms hibernate locally too. A room that sits idle for a while mid-question leav
 
 ## How the room runs a game
 
-[room.ts](../src/server/room.ts) keeps the whole game under one storage key, `game`, with the synchronous KV API ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). No key means the room is in the lobby. The seats live under a second key, `players`, and the host's settings under a third, `settings`. `onStart()` loads all three after every wake, and every change writes back straight away. A fourth key, `played`, holds the ids of the questions already played; only `start` reads and writes it. A fifth, `claimed`, marks a room whose code the Worker handed out ([D51](DECISIONS.md#d51-the-server-makes-every-room-code)). `claim()`, which the Worker calls over RPC, sets it and the 2-minute clearing alarm, reading storage itself because RPC skips `onStart()`; `onStart()` loads it.
+[room.ts](../src/server/room.ts) keeps the whole game under one storage key, `game`, with the synchronous KV API ([D27](DECISIONS.md#d27-the-game-is-one-storage-key)). No key means the room is in the lobby. The seats live under a second key, `players`, and the host's settings under a third, `settings`. `onStart()` loads all three after every wake, and every change writes back straight away. A fourth key, `played`, holds the ids of the questions already played; only trivia's `start` reads and writes it. A fifth, `claimed`, marks a room whose code the Worker handed out ([D51](DECISIONS.md#d51-the-server-makes-every-room-code)). `claim()`, which the Worker calls over RPC, sets it and the 2-minute clearing alarm, reading storage itself because RPC skips `onStart()`; `onStart()` loads it.
 
 Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-public-id)):
 
@@ -103,10 +102,12 @@ Players and seats ([D31](DECISIONS.md#d31-players-get-a-secret-token-and-a-publi
 - `start` and `playAgain` drop away seats.
 - When the last player leaves, the alarm moves to 2 minutes later. The game's deadline stays as it was. The first player back sets the alarm to the game's end again, so an overdue question or reveal ends at once. An alarm that finds nobody connected clears the room with `deleteAll()`.
 
+The room runs each game through a module ([D52](DECISIONS.md#d52-more-games-share-one-room-picked-in-the-lobby)). [games/module.ts](../src/server/games/module.ts) says what a module gives: checking and loading its settings, checking its intents, `start`, `act` for an intent, `onAlarm`, `onLeave`, `catchUp` for a joiner, and `done`, whether a player has done what the phase asks. Every stored game has `kind`, `phase`, `endsAt` and `players`, the players at the start with their scores, so the room works out watchers, scores and results itself. A module changes the game in place and returns the messages to send, or null when nothing changed. The room's `change()` then saves the game, sends the messages and `state`, and sets the alarm when `endsAt` moved, so an answer that changes nothing else writes no alarm. [games/index.ts](../src/server/games/index.ts) maps each `kind` to its module and loads stored games and settings: a game without `kind` and settings without `game`, stored before modules, load as trivia. Today trivia is the only module, in [games/trivia/](../src/server/games/trivia/).
+
 The game itself:
 
-- `settings` from the host in the lobby is stored, unless nothing changed, and sent to everyone in `state`. No key means the defaults. `loadSettings()` in [messages.ts](../src/server/messages.ts) checks the stored settings on load: a field that is missing or no longer valid gets its default, so an old category becomes Any category, and fields that no longer exist, such as the old difficulty, are dropped.
-- `start` picks the set number of questions from the set category, 1 in 5 of them hard and unplayed ones first, stores the new played ids, shuffles the options, with a Turkish version's in the same order, stores the time limit with the game, records who is playing and sends question 0. Each stored question carries `hard`; a game saved before that field existed counts every question as normal.
+- `settings` from the host in the lobby is stored, unless nothing changed, and sent to everyone in `state`. No key means the defaults. `game` names the game; a `settings` message without it is trivia's. `loadSettings()` checks the stored settings on load: a field that is missing or no longer valid gets its default, so an old category becomes Any category, and fields that no longer exist, such as the old difficulty, are dropped.
+- `start` picks the set number of questions from the set category, 1 in 5 of them hard and unplayed ones first, stores the new played ids, shuffles the options, with a Turkish version's in the same order, stores the time limit with the game, records who is playing and sends question 0.
 - Each phase change saves the game, sends the phase's message, then `state`. A question or a reveal then sets an alarm for when it ends; results wait for `playAgain`.
 - `onAlarm()` moves question to reveal, then reveal to the next question or to results. An alarm that fires before the stored end time sets itself again.
 - An answer is stored with `Date.now()` from when the message arrived. Points are added at the reveal. An answer that doesn't end the question sends `state`, so everyone sees who has answered.
@@ -114,16 +115,16 @@ The game itself:
 - `playAgain` deletes the key.
 - `chat` from a joined player who isn't watching goes to everyone as `chat {from, id}`, unless the seat sent one less than 2 seconds ago ([chat.ts](../src/server/chat.ts)). The time of each seat's last message is kept in memory only, so chat writes nothing.
 
-[bank.ts](../src/server/bank.ts) loads the question files and gives the questions in a category. [game.ts](../src/server/game.ts) holds the rules that need no storage or sockets: picking questions, hard ones and unplayed ones included, and shuffling them, whether an answer counts, points for an answer, and sorting scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens and chat ids included, checks stored settings and cleans nicknames. [chat.ts](../src/server/chat.ts) holds the chat rate limit. [codes.ts](../src/server/codes.ts) makes room codes. All six have tests next to them.
+In [games/trivia/](../src/server/games/trivia/), [index.ts](../src/server/games/trivia/index.ts) is the module: its settings and `answer` checks, the phases and their messages. [bank.ts](../src/server/games/trivia/bank.ts) loads the question files and gives the questions in a category. [game.ts](../src/server/games/trivia/game.ts) holds the rules that need no storage or sockets: picking questions, hard ones and unplayed ones included, and shuffling them, whether an answer counts and points for an answer. [module.ts](../src/server/games/module.ts) also sorts scores. [players.ts](../src/server/players.ts) holds the seat rules. [messages.ts](../src/server/messages.ts) checks incoming messages, tokens and chat ids included, hands settings and intents to the games, and cleans nicknames. [chat.ts](../src/server/chat.ts) holds the chat rate limit. [codes.ts](../src/server/codes.ts) makes room codes. Each has tests next to it, except trivia's `index.ts`, and `games/index.test.ts` tests loading stored games and settings.
 
 ## How the client follows the game
 
-[useRoom.ts](../src/client/useRoom.ts) keeps the phase, players and settings from `state`, the latest `question`, `reveal` and `results`, and this player's answer to the current question, which it clears when the room goes back to the lobby. It sends the tab's token from [storage.ts](../src/client/storage.ts) in every `join`, and takes this player's id from `welcome`. [Room.tsx](../src/client/Room.tsx) picks the screen from the phase in `state` and passes each screen props and callbacks.
+[useRoom.ts](../src/client/useRoom.ts) keeps the game, phase, players and settings from `state` and the latest `results`. It sends the tab's token from [storage.ts](../src/client/storage.ts) in every `join`, and takes this player's id from `welcome`. It hands every other message to trivia's [state.ts](../src/client/games/trivia/state.ts), which keeps the latest `question` and `reveal` and this player's answer to the current question, cleared when the room goes back to the lobby, and sends the answer through `useRoom`'s socket. [Room.tsx](../src/client/Room.tsx) shows the lobby and the results itself, and asks trivia's [screen.tsx](../src/client/games/trivia/screen.tsx) for the title, contents and points of a game phase.
 
 - [App.tsx](../src/client/App.tsx) keeps Home on screen while a Create or Join connects, and mounts `Room` beside it, which draws nothing until `useRoom` has its first `state` ([D46](DECISIONS.md#d46-create-and-join-wait-on-home-until-the-room-answers)). `useRoom` then calls `onReady`, and `App` pushes the URL, saves the nickname and drops Home in the same render. A `ref` tells the socket handlers whether that `state` came, since they can run again before React re-renders. Create first asks `POST /parties/new` for a code. Until it comes, `pending.room` is null and no `Room` mounts; a counter drops a code that comes after Cancel or a history move, and a failed request shows "Couldn't create a room" on Home. Before the first `state`, an `error` or close code 4002 or 4003 calls `onFail` instead, and Home shows the reason; after it, they show in the room as before. A tab that opens a room's URL with this tab's nickname shows `Connecting` instead of Home, and Cancel there holds the room so Home shows its Join form. Every back or forward bumps a counter in `Room`'s key, so it connects afresh. `useAfter` gives the 1-second spinner delay and the 10-second `StillConnecting`. `Connecting` mounts hidden for its first second, so its 10 seconds start with the wait. Home fills in this tab's nickname if it has one, else the browser's last, and after a failed or cancelled wait it focuses the button that started it.
-- The host's lobby has three `<select>`s ([SettingsPicker.tsx](../src/client/screens/Lobby/SettingsPicker.tsx)) with a chevron icon in place of the browser's arrow. A change shows straight away and goes to the server as `settings`; the next `state` confirms it.
+- The host's lobby has three `<select>`s ([SettingsPicker.tsx](../src/client/games/trivia/SettingsPicker.tsx)) with a chevron icon in place of the browser's arrow. A change shows straight away and goes to the server as `settings`; the next `state` confirms it.
 - "Question n of N" and the timer bar's full length come from `total` and `timeLimit` in `question`.
-- When a `question` arrives, `useRoom` adds `timeLeft` to `performance.now()` ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). The timer bar draws towards that point with `requestAnimationFrame`, which most browsers pause in background tabs, so a tab you come back to jumps to the right place. With reduced motion it moves once a second.
+- When a `question` arrives, trivia's state adds `timeLeft` to `performance.now()` ([D28](DECISIONS.md#d28-the-timer-bar-counts-down-from-the-time-left)). The timer bar draws towards that point with `requestAnimationFrame`, which most browsers pause in background tabs, so a tab you come back to jumps to the right place. With reduced motion it moves once a second.
 - Answering locks the buttons straight away. The server can still ignore the answer, for example when it arrives after the deadline; the reveal shows what the server counted.
 - A player marked `watching` in `state` gets the options as flat tiles instead of buttons, and no result banner or ✗ in the reveal.
 - `Room.tsx` draws one `Card` for every phase and puts the screen's contents in it ([D47](DECISIONS.md#d47-the-room-keeps-one-card-across-phases)). It builds the players sidebar (`PlayerList`) for the lobby, questions and reveals, and the phone strip (`PlayerStrip`) for questions and reveals. `Card` shows the strip above the title below `md` and the sidebar beside the card from `md`. The lobby card reuses `PlayerList` on phones.
@@ -131,7 +132,7 @@ The game itself:
 - `ChatPicker` closes on Escape or a pick, then focuses the button that opened it, which `PlayerList`, `PlayerStrip` or `Scoreboard` passes as `opener`. A `pointerdown` outside the picker and the opener closes it without stopping the event.
 - `useRoom` keeps the chat message showing for each player and removes it after 3 seconds, unless a newer one from that player replaced it. `Room.tsx` passes them to `PlayerList`, `PlayerStrip` and the results' `Scoreboard`, and, for a player who isn't watching, the `chat` that turns their own row or avatar into the button for `ChatPicker`. [chat.ts](../src/client/chat.ts) tells emojis, which go in the avatar, from phrases, which go in a `ChatBubble`. The badge goes away once the browser's localStorage says it has chatted ([D43](DECISIONS.md#d43-a-chat-with-only-preset-phrases-and-emojis)).
 - [LangProvider.tsx](../src/client/i18n/LangProvider.tsx) picks the language: the browser's saved pick, else the first of `navigator.languages` that we have, else English. Components call `useLang()` from [lang.ts](../src/client/i18n/lang.ts) for `t`, the words from [en.ts](../src/client/i18n/en.ts) or [tr.ts](../src/client/i18n/tr.ts), and `lang`. `questionText()` gives a question's Turkish version to Turkish players and the English otherwise. Error codes, category ids and chat ids from the server become words through `t` ([D48](DECISIONS.md#d48-each-player-sees-their-own-language)).
-- [sound.ts](../src/client/sound.ts) makes one `AudioContext` on the page's first `click` and resumes it on any later click while it isn't running. `useRoom`'s `answer` plays the lock-in click. `Room.tsx` plays the reveal and results sounds when the phase changes, so a reconnect that resends a reveal stays quiet, and watchers hear only the results. A sound asked for while the context isn't running is skipped, unless a click's `resume()` starts it within 250 ms ([D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted)). The mute setting lives in `sound.ts` and in localStorage; another open tab sees a change after a reload.
+- [sound.ts](../src/client/sound.ts) makes one `AudioContext` on the page's first `click` and resumes it on any later click while it isn't running. Trivia's `answer` plays the lock-in click. `Room.tsx` plays the reveal and results sounds when the phase changes, so a reconnect that resends a reveal stays quiet, and watchers hear only the results. A sound asked for while the context isn't running is skipped, unless a click's `resume()` starts it within 250 ms ([D39](DECISIONS.md#d39-short-generated-sounds-on-until-muted)). The mute setting lives in `sound.ts` and in localStorage; another open tab sees a change after a reload.
 
 ## Project layout
 
@@ -142,32 +143,37 @@ src/client/             React app
   index.css             Tailwind import and design tokens (@theme)
   App.tsx               picks Home or Room from the URL, and keeps Home up while a room connects
   useAfter.ts           true once some time has passed, for the spinner and "Still connecting…"
-  Room.tsx              connects with useRoom and picks the screen from the phase
-  useRoom.ts            owns the socket, the latest server state and this player's answer
+  Room.tsx              connects with useRoom and picks the screen from the game and phase
+  useRoom.ts            owns the socket and the room's latest state, and hands game messages on
   storage.ts            nickname, room tokens, mute, the chat badge and the language in localStorage and sessionStorage
   sound.ts              the Web Audio sounds and the mute setting
-  result.ts             right, wrong or time's up for this player in a reveal, and who picked each option
   chat.ts               which chat messages are emojis and which are phrases
   i18n/                 en.ts and tr.ts (the words), lang.ts (useLang, languages), LangProvider.tsx
   screens/Home/         create or join a room
   screens/Connecting/   the spinner while a reload, back or forward rejoins a room
-  screens/Lobby/        share link and button, player list, settings and Start button
-  screens/Question/     question, timer bar and answer buttons
-  screens/Reveal/       result banner, marked options with who picked them, and the scores
+  screens/Lobby/        share link and button, player list, the game's settings and Start button
   screens/Results/      final scores and Play again
   ui/                   AnswerTile, Avatar, Button, Card, ChatBubble, ChatPicker, Field, LangButton, MuteButton, PlayerList, PlayerStrip, Scoreboard, Spinner, StillConnecting, icons
+  games/screen.ts       what a game gives Room.tsx for each of its phases
+  games/trivia/         trivia's state, its screens (question with timer bar, reveal) and what Room shows for each, settings picker, reveal result
 src/server/
   index.ts              Worker entry: hands out room codes, routes /parties/* to rooms
-  room.ts               Room Durable Object: game state, alarms, messages
-  bank.ts               loads data/questions/ and gives a category's questions
-  game.ts               question picking, answer rules, points and score order
+  room.ts               Room Durable Object: seats, host, settings, chat, alarms, runs the game's module
+  games/
+    module.ts           what a game module gives the room, score order, the results message
+    index.ts            each game's module, loading stored games and settings
+    trivia/
+      index.ts          trivia's module: settings, answers, phases and their messages
+      bank.ts           loads data/questions/ and gives a category's questions
+      game.ts           question picking, answer rules and points
   players.ts            seats: rejoining, taking an away seat back, the cap, names, the host
   chat.ts               the chat rate limit
   codes.ts              random room codes
-  messages.ts           message and stored-settings validation, nickname cleaning
+  messages.ts           message validation, nickname cleaning
   *.test.ts             Vitest tests for the file of the same name
 src/shared/
-  protocol.ts           message types and constants for both sides
+  protocol.ts           the room's message types and constants for both sides
+  games/trivia.ts       trivia's settings, choices and messages
 data/
   README.md             the question format, and how to add questions and categories
   questions/            one file of questions per category, and their CC BY 4.0 LICENSE
@@ -180,9 +186,10 @@ docs/                   these docs
 ### Where does a new file go?
 
 - Code used by both the client and the server, such as message types and limits: `src/shared/`.
-- Game rules and room state: `src/server/`. Keep `index.ts` to routing. A rule that needs no storage or sockets goes in a plain function outside `room.ts`, so it can be tested.
+- Room state: `src/server/`. Keep `index.ts` to routing. A rule that needs no storage or sockets goes in a plain function outside `room.ts`, so it can be tested.
+- A game's rules: its module in `src/server/games/<game>/`, added to `GAMES` in `games/index.ts`. Its messages and settings go in `src/shared/games/<game>.ts`, and its screens and state in `src/client/games/<game>/`.
 - A test: next to the file it tests, named after it, for example `game.test.ts`.
-- A new screen: its own folder in `src/client/screens/`, for example `screens/Question/Question.tsx`. It gets its data as props. A room screen returns only its card's contents, and `Room.tsx` draws the card and decides when it shows. Home and Connecting draw their own card, and `App.tsx` decides when they show.
+- A new room screen: its own folder in `src/client/screens/`, for example `screens/Lobby/Lobby.tsx`; a game's screens go in its own folder instead. A screen gets its data as props. A room screen returns only its card's contents, and `Room.tsx` draws the card and decides when it shows. Home and Connecting draw their own card, and `App.tsx` decides when they show.
 - A piece used by more than one screen, such as a button: `src/client/ui/`. A piece only one screen uses stays in that screen's folder.
 - Talking to the room: `src/client/useRoom.ts`. Screens never touch the socket.
 - Words the player sees: a key in both `src/client/i18n/en.ts` and `tr.ts`, read with `useLang()`. Never in a component or from the server.
@@ -225,7 +232,7 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring with different time limits and hard questions, every entry in the question files, picking hard and unplayed questions, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, settings and chat ids, checking stored settings, the chat rate limit, nickname cleaning, the reveal result behind the banner and its sound, who picked each option and in what order, picking the language, a question's Turkish text, and the chat phrases fitting the picker in both languages. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring with different time limits and hard questions, every entry in the question files, picking hard and unplayed questions, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, settings and chat ids, loading stored games and settings, those from before game modules included, the chat rate limit, nickname cleaning, the reveal result behind the banner and its sound, who picked each option and in what order, picking the language, a question's Turkish text, and the chat phrases fitting the picker in both languages. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 

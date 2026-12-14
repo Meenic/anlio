@@ -3,13 +3,13 @@ import {
   CATEGORIES,
   type CategoryId,
   QUESTION_COUNTS,
-  type Settings,
   TIME_LIMITS_MS,
-} from "../../../shared/protocol";
+  type TriviaSettings,
+} from "../../../shared/games/trivia";
 import { useLang } from "../../i18n/lang";
 import { ChevronDownIcon } from "../../ui/icons";
 
-type Props = { settings: Settings; onChange: (settings: Settings) => void };
+type Props = { settings: TriviaSettings; onChange: (settings: TriviaSettings) => void };
 
 // The host's choices for the next game.
 export function SettingsPicker({ settings, onChange }: Props) {
@@ -56,7 +56,7 @@ export function SettingsPicker({ settings, onChange }: Props) {
 }
 
 // What everyone but the host sees: "10 questions · 15 s each · Any category".
-export function SettingsSummary({ settings }: { settings: Settings }) {
+export function SettingsSummary({ settings }: { settings: TriviaSettings }) {
   const { count, timeLimit, category } = settings;
   const { t } = useLang();
   return (

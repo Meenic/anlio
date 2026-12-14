@@ -1,11 +1,11 @@
-import football from "../../data/questions/football.json";
-import games from "../../data/questions/games.json";
-import general from "../../data/questions/general.json";
-import geography from "../../data/questions/geography.json";
-import history from "../../data/questions/history.json";
-import screen from "../../data/questions/screen.json";
-import tech from "../../data/questions/tech.json";
-import type { CategoryId } from "../shared/protocol";
+import football from "../../../../data/questions/football.json";
+import games from "../../../../data/questions/games.json";
+import general from "../../../../data/questions/general.json";
+import geography from "../../../../data/questions/geography.json";
+import history from "../../../../data/questions/history.json";
+import screen from "../../../../data/questions/screen.json";
+import tech from "../../../../data/questions/tech.json";
+import type { CategoryId } from "../../../shared/games/trivia";
 
 // One entry in data/questions/<category>.json.
 export type BankQuestion = {

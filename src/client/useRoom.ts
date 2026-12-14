@@ -6,19 +6,18 @@ import {
   type ClientMessage,
   DEFAULT_SETTINGS,
   type ErrorCode,
+  type GameKind,
   PARTY,
   type Phase,
   type Player,
-  type QuestionMessage,
   REPLACED_CLOSE_CODE,
   type ResultsMessage,
-  type RevealMessage,
   ROOM_FULL_CLOSE_CODE,
   ROOM_NOT_FOUND_CLOSE_CODE,
   type ServerMessage,
   type Settings,
 } from "../shared/protocol";
-import { playSound } from "./sound";
+import { type TriviaState, useTrivia } from "./games/trivia/state";
 import { rememberToken, saveChatUsed, savedChatUsed, tabToken } from "./storage";
 
 // How long a chat message shows beside its sender.
@@ -36,9 +35,6 @@ export type Chat = {
   hint: boolean;
 };
 
-// A question and when it ends on this page's performance.now() clock.
-export type TimedQuestion = QuestionMessage & { endsAt: number };
-
 // Why the room couldn't be joined, before its first state.
 export type JoinFailure =
   | { kind: "full" }
@@ -55,18 +51,17 @@ export type RoomState = {
   // The room's first state has arrived.
   ready: boolean;
   connected: boolean;
+  // The running game, or in the lobby the next one.
+  game: GameKind;
   phase: Phase;
   players: Player[];
   // The next game's settings.
   settings: Settings;
-  // The latest of each, or null before the first one arrives.
-  question: TimedQuestion | null;
-  reveal: RevealMessage | null;
+  // The latest, or null before the first one arrives.
   results: ResultsMessage | null;
+  trivia: TriviaState;
   // Player id to the chat message showing beside them.
   messages: Record<string, ChatBubble>;
-  // This player's choice for the current question, or null.
-  choice: number | null;
   error: ErrorCode | null;
   // A newer connection took this seat, so this page stopped.
   replaced: boolean;
@@ -78,7 +73,6 @@ export type RoomState = {
   selfId: string;
   changeSettings: (settings: Settings) => void;
   start: () => void;
-  answer: (choice: number) => void;
   playAgain: () => void;
   chat: Chat;
 };
@@ -95,13 +89,12 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
   const [replaced, setReplaced] = useState(false);
   const [full, setFull] = useState(false);
   const [notFound, setNotFound] = useState(false);
+  const [game, setGame] = useState<GameKind>("trivia");
   const [phase, setPhase] = useState<Phase>("lobby");
   const [players, setPlayers] = useState<Player[]>([]);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
-  const [question, setQuestion] = useState<TimedQuestion | null>(null);
-  const [reveal, setReveal] = useState<RevealMessage | null>(null);
   const [results, setResults] = useState<ResultsMessage | null>(null);
-  const [answered, setAnswered] = useState<{ index: number; choice: number } | null>(null);
+  const trivia = useTrivia(send);
   const [error, setError] = useState<ErrorCode | null>(null);
   const [connected, setConnected] = useState(false);
   const [messages, setMessages] = useState<Record<string, ChatBubble>>({});
@@ -138,22 +131,17 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
           rememberToken(room, seat.token);
           break;
         case "state":
+          setGame(msg.game);
           setPhase(msg.phase);
           setPlayers(msg.players);
           setSettings(msg.settings);
           setError(null);
-          if (msg.phase === "lobby") setAnswered(null);
+          if (msg.phase === "lobby") trivia.reset();
           if (!readyNow.current) {
             readyNow.current = true;
             setReady(true);
             onReady();
           }
-          break;
-        case "question":
-          setQuestion({ ...msg, endsAt: performance.now() + msg.timeLeft });
-          break;
-        case "reveal":
-          setReveal(msg);
           break;
         case "results":
           setResults(msg);
@@ -175,6 +163,8 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
           if (readyNow.current) setError(msg.code);
           else onFail({ kind: "error", code: msg.code });
           break;
+        default:
+          trivia.receive(msg);
       }
     },
   });
@@ -183,19 +173,16 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
     socket.send(JSON.stringify(msg));
   }
 
-  const choice = question && answered?.index === question.index ? answered.choice : null;
-
   return {
     ready,
     connected,
+    game,
     phase,
     players,
     settings,
-    question,
-    reveal,
     results,
+    trivia: trivia.state,
     messages,
-    choice,
     error,
     replaced,
     full,
@@ -207,12 +194,6 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
       send({ type: "settings", ...s });
     },
     start: () => send({ type: "start" }),
-    answer(c) {
-      if (!question || choice !== null) return;
-      playSound("lockIn");
-      setAnswered({ index: question.index, choice: c });
-      send({ type: "answer", questionIndex: question.index, choice: c });
-    },
     playAgain: () => send({ type: "playAgain" }),
     chat: {
       send(id) {

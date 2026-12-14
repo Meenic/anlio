@@ -1,10 +1,11 @@
-import type { Player, RevealMessage } from "../../../shared/protocol";
+import type { RevealMessage } from "../../../shared/games/trivia";
+import type { Player } from "../../../shared/protocol";
 import { questionText, useLang } from "../../i18n/lang";
-import { pickersByOption, revealResult } from "../../result";
+import { pickersByOption, revealResult } from "./result";
 import { AnswerTile } from "../../ui/AnswerTile";
 import { CheckIcon, ClockIcon, CrossIcon } from "../../ui/icons";
 import { Scoreboard } from "../../ui/Scoreboard";
-import type { TimedQuestion } from "../../useRoom";
+import type { TimedQuestion } from "./state";
 
 type Props = {
   question: TimedQuestion;

@@ -2,20 +2,18 @@ import { type Connection, Server, type WSMessage } from "partyserver";
 import {
   type ChatId,
   DEFAULT_SETTINGS,
+  type GameIntent,
   type Player,
-  type QuestionMessage,
   REPLACED_CLOSE_CODE,
-  type ResultsMessage,
-  type RevealMessage,
   ROOM_FULL_CLOSE_CODE,
   ROOM_NOT_FOUND_CLOSE_CODE,
   type ServerMessage,
   type Settings,
 } from "../shared/protocol";
-import { questionsIn } from "./bank";
 import { canChat } from "./chat";
-import { answerPoints, canAnswer, type Game, pickQuestions, sortScores } from "./game";
-import { cleanName, loadSettings, parseClientMessage } from "./messages";
+import { type Game, gameModule, loadGame, loadSettings } from "./games";
+import { resultsMessage } from "./games/module";
+import { cleanName, parseClientMessage } from "./messages";
 import { dropAway, hostId, type Seat, type SeatRequest, takeSeat } from "./players";
 
 // Stored on the WebSocket attachment, so it survives hibernation: the seat's public id.
@@ -27,11 +25,8 @@ const GAME_KEY = "game";
 const SEATS_KEY = "players";
 // The host's settings for the next game. None means the defaults.
 const SETTINGS_KEY = "settings";
-// Ids of the questions played since each level's round began, across all categories.
-const PLAYED_KEY = "played";
 // Set when the Worker hands out this room's code.
 const CLAIMED_KEY = "claimed";
-const REVEAL_TIME_MS = 4_000;
 // How long an empty room waits before clearing.
 const EMPTY_ROOM_MS = 120_000;
 
@@ -47,7 +42,7 @@ export class Room extends Server {
   private lastChat = new Map<string, number>();
 
   onStart() {
-    this.game = this.ctx.storage.kv.get<Game>(GAME_KEY) ?? null;
+    this.game = loadGame(this.ctx.storage.kv.get(GAME_KEY));
     this.seats = this.ctx.storage.kv.get<Seat[]>(SEATS_KEY) ?? [];
     this.settings = loadSettings(this.ctx.storage.kv.get(SETTINGS_KEY));
     this.claimed = this.ctx.storage.kv.get(CLAIMED_KEY) === true;
@@ -95,8 +90,7 @@ export class Room extends Server {
           send(connection, { type: "error", code: "hostOnlySettings" });
           return;
         }
-        const { count, timeLimit, category } = msg;
-        if (!this.game) this.saveSettings({ count, timeLimit, category });
+        if (!this.game) this.saveSettings(loadSettings(msg));
         return;
       }
       case "start": {
@@ -105,12 +99,6 @@ export class Room extends Server {
           return;
         }
         if (!this.game) await this.startGame();
-        return;
-      }
-      case "answer": {
-        if (connection.state) {
-          await this.answer(connection.state.id, msg.questionIndex, msg.choice);
-        }
         return;
       }
       case "playAgain": {
@@ -128,6 +116,11 @@ export class Room extends Server {
       case "chat": {
         const id = connection.state?.id;
         if (id) this.chat(id, msg.id);
+        return;
+      }
+      default: {
+        const id = connection.state?.id;
+        if (id) await this.act(id, msg);
         return;
       }
     }
@@ -150,13 +143,19 @@ export class Room extends Server {
       await this.ctx.storage.deleteAll();
       return;
     }
-    if (this.connectedIds().size === 0) {
+    const connected = this.connectedIds();
+    if (connected.size === 0) {
       await this.ctx.storage.setAlarm(Date.now() + EMPTY_ROOM_MS);
-    } else if (game?.phase === "question" && this.everyoneAnswered(game)) {
-      await this.reveal(game);
-    } else {
-      this.broadcastState();
+      return;
     }
+    if (!game || game.phase === "results") {
+      this.broadcastState();
+      return;
+    }
+    const changed = await this.change(game, (g) =>
+      gameModule(g.kind).onLeave(g, Date.now(), connected),
+    );
+    if (!changed) this.broadcastState();
   }
 
   async onAlarm() {
@@ -167,17 +166,12 @@ export class Room extends Server {
     const game = this.game;
     if (!game || game.phase === "results") return;
     // Early or stale: the current phase hasn't ended yet.
-    if (Date.now() < game.endsAt) {
+    const now = Date.now();
+    if (now < game.endsAt) {
       await this.ctx.storage.setAlarm(game.endsAt);
       return;
     }
-    if (game.phase === "question") {
-      await this.reveal(game);
-    } else if (game.index + 1 < game.questions.length) {
-      await this.ask(game, game.index + 1);
-    } else {
-      await this.enter(game, "results");
-    }
+    await this.change(game, (g) => gameModule(g.kind).onAlarm(g, now));
   }
 
   // The seat for this token, with any other socket on it closed.
@@ -201,7 +195,13 @@ export class Room extends Server {
     connection.setState({ id: seat.id });
     send(connection, { type: "welcome", id: seat.id });
     const game = this.game;
-    if (game) catchUp(connection, game);
+    if (game) {
+      const caughtUp =
+        game.phase === "results"
+          ? [resultsMessage(game)]
+          : gameModule(game.kind).catchUp(game, Date.now());
+      for (const msg of caughtUp) send(connection, msg);
+    }
     // The room was empty, so its alarm is the clearing one: put the game's back.
     if (connected.size === 0 && game && game.phase !== "results") {
       await this.ctx.storage.setAlarm(game.endsAt);
@@ -211,68 +211,42 @@ export class Room extends Server {
 
   private async startGame() {
     this.dropAwaySeats();
-    const { count, timeLimit, category } = this.settings;
-    const played = this.ctx.storage.kv.get<string[]>(PLAYED_KEY) ?? [];
-    const picked = pickQuestions(questionsIn(category), count, played);
-    this.ctx.storage.kv.put(PLAYED_KEY, picked.played);
-    await this.ask(
-      {
-        phase: "question",
-        questions: picked.questions,
-        timeLimit,
-        index: 0,
-        deadline: 0,
-        endsAt: 0,
-        players: this.players().map(({ id, name }) => ({ id, name, score: 0 })),
-        answers: [],
-      },
-      0,
+    const players = this.players().map(({ id, name }) => ({ id, name, score: 0 }));
+    const started = gameModule(this.settings.game).start(
+      this.settings,
+      players,
+      this.ctx.storage.kv,
+      Date.now(),
     );
+    await this.enter(started.game, started.send);
   }
 
-  private async ask(game: Game, index: number) {
-    game.index = index;
-    game.deadline = Date.now() + game.timeLimit;
-    game.endsAt = game.deadline;
-    game.answers = [];
-    await this.enter(game, "question");
-  }
-
-  private async reveal(game: Game) {
-    const points = pointsByPlayer(game);
-    for (const player of game.players) player.score += points[player.id] ?? 0;
-    game.endsAt = Date.now() + REVEAL_TIME_MS;
-    await this.enter(game, "reveal");
-  }
-
-  // Saves the new phase, sends its message and the state, then sets the alarm.
-  private async enter(game: Game, phase: Game["phase"]) {
-    game.phase = phase;
-    this.save(game);
-    this.broadcast(JSON.stringify(phaseMessage(game)));
-    this.broadcastState();
-    if (phase !== "results") await this.ctx.storage.setAlarm(game.endsAt);
-  }
-
-  private async answer(id: string, index: number, choice: number) {
+  private async act(id: string, intent: GameIntent) {
     const game = this.game;
-    const now = Date.now();
-    if (!game || !canAnswer(game, id, index, now)) return;
-    game.answers.push({ id, choice, at: now });
-    if (this.everyoneAnswered(game)) {
-      await this.reveal(game);
-    } else {
-      this.save(game);
-      this.broadcastState();
-    }
+    if (!game || game.phase === "results") return;
+    const connected = this.connectedIds();
+    await this.change(game, (g) => gameModule(g.kind).act(g, id, intent, Date.now(), connected));
   }
 
-  // Every player in the game who is still connected has answered.
-  private everyoneAnswered(game: Game): boolean {
-    const connected = this.connectedIds();
-    return game.players.every(
-      (p) => !connected.has(p.id) || game.answers.some((a) => a.id === p.id),
-    );
+  // Runs a module function on the game; if it changed the game, enters the result.
+  // False if nothing changed.
+  private async change(game: Game, run: (game: Game) => ServerMessage[] | null): Promise<boolean> {
+    const endsAt = game.endsAt;
+    const sent = run(game);
+    if (!sent) return false;
+    await this.enter(game, sent, endsAt);
+    return true;
+  }
+
+  // Saves the game, sends its messages then the state, and sets the alarm
+  // unless the game is over or its end is still `endsAt`.
+  private async enter(game: Game, sent: ServerMessage[], endsAt?: number) {
+    this.save(game);
+    for (const msg of sent) this.broadcast(JSON.stringify(msg));
+    this.broadcastState();
+    if (game.phase !== "results" && game.endsAt !== endsAt) {
+      await this.ctx.storage.setAlarm(game.endsAt);
+    }
   }
 
   private save(game: Game | null) {
@@ -287,14 +261,7 @@ export class Room extends Server {
   }
 
   private saveSettings(settings: Settings) {
-    const old = this.settings;
-    if (
-      settings.count === old.count &&
-      settings.timeLimit === old.timeLimit &&
-      settings.category === old.category
-    ) {
-      return;
-    }
+    if (JSON.stringify(settings) === JSON.stringify(this.settings)) return;
     this.settings = settings;
     this.ctx.storage.kv.put(SETTINGS_KEY, settings);
     this.broadcastState();
@@ -342,7 +309,7 @@ export class Room extends Server {
         isHost: id === host,
         watching: !!game && !inGame,
         away: !connected.has(id),
-        answered: game?.phase === "question" && game.answers.some((a) => a.id === id),
+        answered: !!game && gameModule(game.kind).done(game, id),
         score: inGame?.score ?? 0,
         colour,
       };
@@ -358,6 +325,7 @@ export class Room extends Server {
     const msg: ServerMessage = {
       type: "state",
       roomCode: this.name,
+      game: this.game?.kind ?? this.settings.game,
       phase: this.game?.phase ?? "lobby",
       players: this.players(),
       settings: this.settings,
@@ -368,63 +336,4 @@ export class Room extends Server {
 
 function send(connection: Connection, msg: ServerMessage) {
   connection.send(JSON.stringify(msg));
-}
-
-// Sends a joiner what the others already have in this phase.
-function catchUp(connection: Connection, game: Game) {
-  if (game.phase !== "results") send(connection, questionMessage(game));
-  if (game.phase !== "question") send(connection, phaseMessage(game));
-}
-
-function phaseMessage(game: Game): ServerMessage {
-  switch (game.phase) {
-    case "question":
-      return questionMessage(game);
-    case "reveal":
-      return revealMessage(game);
-    case "results":
-      return resultsMessage(game);
-  }
-}
-
-// No correct index until the reveal.
-function questionMessage(game: Game): QuestionMessage {
-  const { text, options, tr, hard = false } = game.questions[game.index];
-  const timeLeft = Math.max(game.deadline - Date.now(), 0);
-  return {
-    type: "question",
-    index: game.index,
-    text,
-    options,
-    ...(tr && { tr }),
-    hard,
-    total: game.questions.length,
-    timeLimit: game.timeLimit,
-    timeLeft,
-  };
-}
-
-function revealMessage(game: Game): RevealMessage {
-  return {
-    type: "reveal",
-    correct: game.questions[game.index].correct,
-    scores: sortScores(game.players),
-    answersByPlayer: Object.fromEntries(game.answers.map((a) => [a.id, a.choice])),
-    pointsByPlayer: pointsByPlayer(game),
-  };
-}
-
-// Points for each answer to the current question.
-function pointsByPlayer(game: Game): Record<string, number> {
-  const { correct, hard = false } = game.questions[game.index];
-  return Object.fromEntries(
-    game.answers.map((a) => [
-      a.id,
-      answerPoints(a.choice === correct, game.deadline - a.at, game.timeLimit, hard),
-    ]),
-  );
-}
-
-function resultsMessage(game: Game): ResultsMessage {
-  return { type: "results", finalScores: sortScores(game.players) };
 }

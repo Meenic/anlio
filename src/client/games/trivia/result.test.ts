@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Player, RevealMessage } from "../shared/protocol";
+import type { RevealMessage } from "../../../shared/games/trivia";
+import type { Player } from "../../../shared/protocol";
 import { pickersByOption, revealResult } from "./result";
 
 const reveal: RevealMessage = {

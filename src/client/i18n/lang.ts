@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { QuestionMessage, QuestionText } from "../../shared/protocol";
+import type { QuestionMessage, QuestionText } from "../../shared/games/trivia";
 import { en, type Messages } from "./en";
 import { tr } from "./tr";
 

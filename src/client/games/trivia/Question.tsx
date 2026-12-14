@@ -1,7 +1,7 @@
 import { questionText, useLang } from "../../i18n/lang";
 import { AnswerTile } from "../../ui/AnswerTile";
 import { Button, type ButtonVariant } from "../../ui/Button";
-import type { TimedQuestion } from "../../useRoom";
+import type { TimedQuestion } from "./state";
 import { TimerBar } from "./TimerBar";
 
 // Sun, pop, mint, sky, in option order.

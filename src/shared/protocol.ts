@@ -1,3 +1,11 @@
+import {
+  DEFAULT_TRIVIA_SETTINGS,
+  type TriviaIntent,
+  type TriviaMessage,
+  type TriviaPhase,
+  type TriviaSettings,
+} from "./games/trivia";
+
 // Room codes: 4–6 letters, uppercase.
 export const ROOM_CODE_PATTERN = /^[A-Z]{4,6}$/;
 export const NAME_MAX_LENGTH = 20;
@@ -5,22 +13,8 @@ export const NAME_MAX_LENGTH = 20;
 export const MAX_PLAYERS = 12;
 // The client maps each colour number to a token.
 export const AVATAR_COLOURS = 4;
-export const OPTION_COUNT = 4;
-// The host's choices, in the lobby's order.
-export const QUESTION_COUNTS = [5, 10, 15, 20];
-export const TIME_LIMITS_MS = [10_000, 15_000, 20_000, 30_000];
-// "any" plays every category; each other id is a file in data/questions/.
-// The client's language files hold the labels.
-export const CATEGORIES = [
-  "any",
-  "general",
-  "games",
-  "screen",
-  "football",
-  "geography",
-  "history",
-  "tech",
-] as const;
+// Each game's id; its code lives under games/ on each side.
+export const GAME_KINDS = ["trivia"] as const;
 // The only chat messages: players send an id, never text.
 // The client's language files hold the phrases.
 export const CHAT_PHRASES = [
@@ -66,9 +60,10 @@ export const NEW_ROOM_PATH = "/parties/new";
 // PartyServer routes /parties/<party>/<room>; "room" is the kebab-cased `Room` binding.
 export const PARTY = "room";
 
-export type Phase = "lobby" | "question" | "reveal" | "results";
+export type GameKind = (typeof GAME_KINDS)[number];
 
-export type CategoryId = (typeof CATEGORIES)[number];
+// "lobby" and "results" are the room's; the rest belong to the running game.
+export type Phase = "lobby" | "results" | TriviaPhase;
 
 export type ChatPhraseId = (typeof CHAT_PHRASES)[number];
 
@@ -82,21 +77,10 @@ export type ErrorCode =
   | "hostOnlyStart"
   | "hostOnlyPlayAgain";
 
-// A question's words in one language, options in the order they are shown.
-export type QuestionText = { text: string; options: string[] };
+// The next game's settings; `game` says which game they are for.
+export type Settings = TriviaSettings;
 
-// The next game's settings. `timeLimit` is in ms.
-export type Settings = {
-  count: number;
-  timeLimit: number;
-  category: CategoryId;
-};
-
-export const DEFAULT_SETTINGS: Settings = {
-  count: 10,
-  timeLimit: 15_000,
-  category: "any",
-};
+export const DEFAULT_SETTINGS: Settings = DEFAULT_TRIVIA_SETTINGS;
 
 export type Player = {
   id: string;
@@ -106,7 +90,7 @@ export type Player = {
   watching: boolean;
   // Has a seat but no open connection.
   away: boolean;
-  // False outside questions.
+  // Done with the current step, such as answering a question. False outside the game.
   answered: boolean;
   // 0 in the lobby and for watchers.
   score: number;
@@ -121,50 +105,34 @@ export type PlayerScore = {
   score: number;
 };
 
+// What a player does in a running game.
+export type GameIntent = TriviaIntent;
+
 export type ClientMessage =
   // `resume`: this browser's last token for the room, to take back an away seat.
   | { type: "join"; name: string; token: string; resume?: string }
   | ({ type: "settings" } & Settings)
   | { type: "start" }
-  | { type: "answer"; questionIndex: number; choice: number }
   | { type: "playAgain" }
-  | { type: "chat"; id: ChatId };
-
-// `text` and `options` are English. `tr` has the same options in the same order,
-// when the question has a Turkish version.
-export type QuestionMessage = QuestionText & {
-  type: "question";
-  index: number;
-  tr?: QuestionText;
-  // Scores double.
-  hard: boolean;
-  // Questions in this game.
-  total: number;
-  // The game's ms per question.
-  timeLimit: number;
-  // Ms left when the server sent it.
-  timeLeft: number;
-};
-
-export type RevealMessage = {
-  type: "reveal";
-  correct: number;
-  scores: PlayerScore[];
-  // Player id to choice; players who didn't answer are missing.
-  answersByPlayer: Record<string, number>;
-  // Player id to the points their answer scored; same players as answersByPlayer.
-  pointsByPlayer: Record<string, number>;
-};
+  | { type: "chat"; id: ChatId }
+  | GameIntent;
 
 export type ResultsMessage = { type: "results"; finalScores: PlayerScore[] };
 
 export type ServerMessage =
   // Sent only to the joining connection: its public player id.
   | { type: "welcome"; id: string }
-  | { type: "state"; roomCode: string; phase: Phase; players: Player[]; settings: Settings }
-  | QuestionMessage
-  | RevealMessage
+  // `game`: the running game, or in the lobby the next one.
+  | {
+      type: "state";
+      roomCode: string;
+      game: GameKind;
+      phase: Phase;
+      players: Player[];
+      settings: Settings;
+    }
   | ResultsMessage
   // `from`: the sender's public id.
   | { type: "chat"; from: string; id: ChatId }
-  | { type: "error"; code: ErrorCode };
+  | { type: "error"; code: ErrorCode }
+  | TriviaMessage;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { BankQuestion } from "./bank";
-import { answerPoints, canAnswer, type Game, hardCount, pickQuestions, sortScores } from "./game";
+import { answerPoints, canAnswer, type Game, hardCount, pickQuestions } from "./game";
 
 describe("answerPoints", () => {
   const LIMIT = 15_000;
@@ -45,31 +45,12 @@ describe("answerPoints", () => {
   });
 });
 
-describe("sortScores", () => {
-  it("puts the highest score first and keeps join order on ties", () => {
-    const players = [
-      { id: "a", name: "A", score: 500 },
-      { id: "b", name: "B", score: 900 },
-      { id: "c", name: "C", score: 500 },
-    ];
-    expect(sortScores(players).map((p) => p.id)).toEqual(["b", "a", "c"]);
-  });
-
-  it("leaves the given list alone", () => {
-    const players = [
-      { id: "a", name: "A", score: 0 },
-      { id: "b", name: "B", score: 1 },
-    ];
-    sortScores(players);
-    expect(players.map((p) => p.id)).toEqual(["a", "b"]);
-  });
-});
-
 describe("canAnswer", () => {
   const deadline = 100_000;
 
   function game(overrides: Partial<Game> = {}): Game {
     return {
+      kind: "trivia",
       phase: "question",
       questions: [],
       timeLimit: 15_000,

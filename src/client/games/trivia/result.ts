@@ -1,4 +1,5 @@
-import type { Player, RevealMessage } from "../shared/protocol";
+import type { RevealMessage } from "../../../shared/games/trivia";
+import type { Player } from "../../../shared/protocol";
 
 export type Result = "right" | "wrong" | "timeUp";
 

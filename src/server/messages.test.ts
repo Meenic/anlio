@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { CHAT_IDS, DEFAULT_SETTINGS, NAME_MAX_LENGTH } from "../shared/protocol";
-import { cleanName, loadSettings, MAX_MESSAGE_LENGTH, parseClientMessage } from "./messages";
+import { CHAT_IDS, NAME_MAX_LENGTH } from "../shared/protocol";
+import { cleanName, MAX_MESSAGE_LENGTH, parseClientMessage } from "./messages";
 
 const parse = (value: unknown) => parseClientMessage(JSON.stringify(value));
 const TOKEN = "0123456789abcdef0123456789abcdef";
 const OTHER = "fedcba9876543210fedcba9876543210";
-const SETTINGS = { count: 5, timeLimit: 10_000, category: "football" };
+const SETTINGS = { game: "trivia", count: 5, timeLimit: 10_000, category: "football" };
 
 describe("parseClientMessage", () => {
   it("accepts every client message in its right shape", () => {
@@ -114,6 +114,17 @@ describe("parseClientMessage", () => {
     }
   });
 
+  it("takes settings without a game as trivia's", () => {
+    const { game: _, ...old } = SETTINGS;
+    expect(parse({ type: "settings", ...old })).toEqual({ type: "settings", ...SETTINGS });
+  });
+
+  it("refuses settings for an unknown game", () => {
+    for (const game of [null, "", "chess", "Trivia"]) {
+      expect(parse({ type: "settings", ...SETTINGS, game })).toBeNull();
+    }
+  });
+
   it("refuses settings with an unknown category", () => {
     for (const category of [undefined, "", "music", "Football", "ANY", "toString", 3]) {
       expect(parse({ type: "settings", ...SETTINGS, category })).toBeNull();
@@ -173,36 +184,5 @@ describe("cleanName", () => {
   it("gives an empty name for only spaces or only markup", () => {
     expect(cleanName("   ")).toBe("");
     expect(cleanName("<i></i>")).toBe("");
-  });
-});
-
-describe("loadSettings", () => {
-  it("keeps valid stored settings and drops unknown fields", () => {
-    expect(loadSettings({ ...SETTINGS, difficulty: "mixed" })).toEqual(SETTINGS);
-  });
-
-  it("gives the defaults when nothing is stored", () => {
-    expect(loadSettings(undefined)).toEqual(DEFAULT_SETTINGS);
-    expect(loadSettings(null)).toEqual(DEFAULT_SETTINGS);
-  });
-
-  it("falls back to any category for a category that no longer exists", () => {
-    expect(loadSettings({ ...SETTINGS, category: "music" })).toEqual({
-      ...SETTINGS,
-      category: "any",
-    });
-  });
-
-  it("replaces each invalid field with its default on its own", () => {
-    expect(loadSettings({ count: 7, timeLimit: 10_000, category: "games" })).toEqual({
-      count: DEFAULT_SETTINGS.count,
-      timeLimit: 10_000,
-      category: "games",
-    });
-    expect(loadSettings({ count: 20, timeLimit: "15000", category: "games" })).toEqual({
-      count: 20,
-      timeLimit: DEFAULT_SETTINGS.timeLimit,
-      category: "games",
-    });
   });
 });
