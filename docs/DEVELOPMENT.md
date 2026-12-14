@@ -205,6 +205,7 @@ data/
   README.md             the question format, and how to add questions and categories
   questions/            one file of questions per category, and their CC BY 4.0 LICENSE
 wrangler.jsonc          Worker, static files, Durable Object and build settings
+vitest.config.ts        the Room tests in workerd, every other test in Node
 LICENSE                 MIT, for everything except data/questions/
 .github/workflows/      CI
 docs/                   these docs
@@ -215,7 +216,7 @@ docs/                   these docs
 - Code used by both the client and the server, such as message types and limits: `src/shared/`.
 - Room state: `src/server/`. Keep `index.ts` to routing. A rule that needs no storage or sockets goes in a plain function outside `room.ts`, so it can be tested.
 - A game's rules: its module in `src/server/games/<game>/`, added to `GAMES` in `games/index.ts`. Its messages and settings go in `src/shared/games/<game>.ts`, and its screens and state in `src/client/games/<game>/`.
-- A test: next to the file it tests, named after it, for example `game.test.ts`.
+- A test: next to the file it tests, named after it, for example `game.test.ts`. A test that needs the Room, its sockets, storage or alarms goes in `src/server/room.test.ts`, which runs in `workerd`.
 - A new room screen: its own folder in `src/client/screens/`, for example `screens/Lobby/Lobby.tsx`; a game's screens go in its own folder instead. A screen gets its data as props. A room screen returns only its card's contents, and `Room.tsx` draws the card and decides when it shows. Home and Connecting draw their own card, and `App.tsx` decides when they show.
 - A piece used by more than one screen, such as a button: `src/client/ui/`. A piece only one screen uses stays in that screen's folder.
 - Talking to the room: `src/client/useRoom.ts`. Screens never touch the socket.
@@ -259,7 +260,15 @@ pnpm build
 pnpm test
 ```
 
-The tests cover scoring with different time limits and hard questions, every entry in the question files, picking hard and unplayed questions, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, settings, moves and chat ids, loading stored games and settings, those from before game modules and Blackjack's included, the chat rate limit, nickname cleaning, the reveal result behind the banner and its sound, who picked each option and in what order, picking the language, a question's Turkish text, the chat phrases fitting the picker in both languages, Blackjack's hand values with aces, moves, who is done, the dealer standing on soft 17, payouts, the shuffle and its unbiased random numbers, the dealer's hidden card staying out of `table`, the module's rounds, deadlines and early ends, and its result sound. They run in Node, not in `workerd`, and nothing tests the Room itself yet ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). Run `pnpm exec vitest watch` to rerun them on every save.
+The tests cover scoring with different time limits and hard questions, every entry in the question files, picking hard and unplayed questions, the answer rules, the seat rules with the cap, numbered names and avatar colours, message validation with tokens, settings, moves and chat ids, loading stored games and settings, those from before game modules and Blackjack's included, the chat rate limit, nickname cleaning, the reveal result behind the banner and its sound, who picked each option and in what order, picking the language, a question's Turkish text, the chat phrases fitting the picker in both languages, Blackjack's hand values with aces, moves, who is done, the dealer standing on soft 17, payouts, the shuffle and its unbiased random numbers, the dealer's hidden card staying out of `table`, the module's rounds, deadlines and early ends, and its result sound. They run in Node.
+
+[room.test.ts](../src/server/room.test.ts) runs the Room itself in `workerd`, through the Worker, with WebSockets ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)). It covers handing out codes, joining, reloads, `resume`, 4001, 4002 and 4003, broken messages, the host's rights, chat, the empty room's 2-minute clearing, a trivia game from start to Play again on its alarms, catch-up after a reload, watchers, ending early when a player leaves, hibernation, and Blackjack with known cards: the hidden card, a repeated Hit, a malformed move, the dealer's turn, the next deal and catch-up. Run only these:
+
+```sh
+pnpm exec vitest run --project room
+```
+
+Run `pnpm exec vitest watch` to rerun them on every save.
 
 For a UI change, look for colours that skip the tokens: arbitrary values, colour codes and opacity modifiers outside `index.css`:
 
