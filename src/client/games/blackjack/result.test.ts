@@ -4,6 +4,7 @@ import { blackjackSound } from "./result";
 
 const table: TableMessage = {
   type: "table",
+  phase: "dealer",
   round: 0,
   total: 10,
   timeLimit: 20_000,
@@ -26,7 +27,7 @@ describe("blackjackSound", () => {
   it("stays quiet for a push, a player with no result and during play", () => {
     expect(blackjackSound(table, "cy")).toBeNull();
     expect(blackjackSound(table, "dee")).toBeNull();
-    expect(blackjackSound({ ...table, results: undefined }, "ana")).toBeNull();
+    expect(blackjackSound({ ...table, phase: "play", results: undefined }, "ana")).toBeNull();
     expect(blackjackSound(null, "ana")).toBeNull();
   });
 });

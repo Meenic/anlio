@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { handValue } from "./blackjack";
+import { handValue, validBet } from "./blackjack";
+
+describe("validBet", () => {
+  it("allows steps of ten and the exact balance, up to 500", () => {
+    expect(Array.from({ length: 40 }, (_, i) => i).filter((n) => validBet(n, 37))).toEqual([
+      10, 20, 30, 37,
+    ]);
+    expect(validBet(3, 3)).toBe(true);
+    expect(validBet(0, 0)).toBe(false);
+    expect(validBet(500, 505)).toBe(true);
+    expect(validBet(505, 505)).toBe(false);
+    expect(validBet(510, 1000)).toBe(false);
+    expect(validBet(10.5, 10.5)).toBe(false);
+  });
+});
 
 describe("handValue", () => {
   it("counts number cards at face value and pictures as 10", () => {

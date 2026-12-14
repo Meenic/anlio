@@ -77,6 +77,9 @@ export function Lobby({
               : blackjackSummary(settings, t)}
           </p>
         )}
+        {settings.game === "blackjack" && (
+          <p className="mt-3 text-sm text-muted">{t.blackjack.rules}</p>
+        )}
       </div>
       <div className="mt-6 grid">
         {isHost ? (

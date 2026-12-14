@@ -1,4 +1,9 @@
-import { type Hand, type HandResult, handValue } from "../../../shared/games/blackjack";
+import {
+  type Hand,
+  type HandResult,
+  type HandTable,
+  handValue,
+} from "../../../shared/games/blackjack";
 import type { Player } from "../../../shared/protocol";
 import type { Messages } from "../../i18n/en";
 import { useLang } from "../../i18n/lang";
@@ -10,6 +15,7 @@ import { Cards } from "./PlayingCard";
 import type { BlackjackState } from "./state";
 
 type Props = {
+  table: HandTable & { endsAt: number };
   blackjack: BlackjackState;
   players: Player[];
   selfId: string;
@@ -17,10 +23,9 @@ type Props = {
 };
 
 // The dealer, this player's hand and moves, then everyone else's hands.
-export function Table({ blackjack, players, selfId, watching }: Props) {
+export function Table({ table, blackjack, players, selfId, watching }: Props) {
   const { t } = useLang();
-  const table = blackjack.table!;
-  const dealerTurn = !!table.results;
+  const dealerTurn = table.phase === "dealer";
   const own = table.hands[selfId];
   const chips = players.find((p) => p.id === selfId)?.score ?? 0;
   const others = players.filter((p) => p.id !== selfId && table.hands[p.id]);
@@ -40,7 +45,7 @@ export function Table({ blackjack, players, selfId, watching }: Props) {
         </div>
       </section>
 
-      {own && own.status !== "out" && (
+      {own && own.bet > 0 && (
         <section className="mt-5 rounded-2xl bg-mist p-3">
           <div className="flex items-baseline justify-between gap-3 text-sm font-semibold text-muted">
             <span>
@@ -83,8 +88,11 @@ export function Table({ blackjack, players, selfId, watching }: Props) {
         </div>
       )}
 
-      {!dealerTurn && own && own.status !== "playing" && own.status !== "out" && othersLeft && (
+      {!dealerTurn && own && own.status !== "playing" && own.bet > 0 && othersLeft && (
         <p className="mt-4 text-center font-semibold text-muted">{t.blackjack.done}</p>
+      )}
+      {own?.status === "skipped" && (
+        <p className="mt-5 text-center font-semibold text-muted">{t.blackjack.skipped}</p>
       )}
       {own?.status === "out" && (
         <p className="mt-5 text-center font-semibold text-muted">{t.blackjack.out}</p>
@@ -157,7 +165,9 @@ function OtherHand({ player, hand, change, t }: OtherProps) {
             </span>
           )}
         </span>
-        {status && <span className="block text-sm text-muted">{status}</span>}
+        <span className="block text-sm text-muted">
+          {[hand.bet > 0 && t.blackjack.bet(hand.bet), status].filter(Boolean).join(" · ")}
+        </span>
       </span>
       <Cards cards={hand.cards} small />
       <span className="w-14 shrink-0 text-right">

@@ -36,20 +36,22 @@ describe("isBlackjack", () => {
 });
 
 describe("newHand", () => {
-  it("deals two cards and bets 100", () => {
-    expect(newHand(1_000, drawing("5S", "9H"))).toEqual(hand(["5S", "9H"]));
+  it("deals two cards for the confirmed stake", () => {
+    expect(newHand(1_000, 150, drawing("5S", "9H"))).toEqual(hand(["5S", "9H"], "playing", 150));
   });
 
-  it("bets what is left under 100", () => {
-    expect(newHand(50, drawing("5S", "9H")).bet).toBe(50);
+  it("skips a player who didn't bet without changing their balance", () => {
+    const skipped = newHand(50, undefined, drawing());
+    expect(skipped).toEqual(hand([], "skipped", 0));
+    expect(handResult(skipped, ["AD", "KH"])).toBeNull();
   });
 
   it("is done at once with a natural", () => {
-    expect(newHand(1_000, drawing("AS", "KH")).status).toBe("blackjack");
+    expect(newHand(1_000, 100, drawing("AS", "KH")).status).toBe("blackjack");
   });
 
   it("deals nothing to a player out of chips", () => {
-    expect(newHand(0, drawing())).toEqual({ cards: [], bet: 0, status: "out" });
+    expect(newHand(0, undefined, drawing())).toEqual({ cards: [], bet: 0, status: "out" });
   });
 });
 
@@ -190,6 +192,7 @@ describe("handResult", () => {
 
 describe("payout", () => {
   it("rounds a 3:2 payout down", () => {
+    expect(payout("blackjack", 37)).toBe(55);
     expect(payout("blackjack", 25)).toBe(37);
     expect(payout("blackjack", 50)).toBe(75);
   });

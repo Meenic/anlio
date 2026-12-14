@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Card, TableMessage } from "../../../shared/games/blackjack";
+import type { Card, HandTable } from "../../../shared/games/blackjack";
+import { loadGame } from "..";
 import type { ServerMessage } from "../../../shared/protocol";
 import { blackjack, tableMessage } from ".";
 import type { Game } from "./game";
@@ -14,7 +15,8 @@ function game(shoe: Card[] = []): Game {
     rounds: 10,
     timeLimit: 20_000,
     round: 2,
-    deadline: NOW + 10_000,
+    bets: { ana: 100, bo: 100 },
+    previousBets: {},
     endsAt: NOW + 10_000,
     players: [
       { id: "ana", name: "Ana", score: 1_000 },
@@ -33,21 +35,21 @@ function game(shoe: Card[] = []): Game {
 const hit = { type: "move", round: 2, cardCount: 2, move: "hit" } as const;
 const stand = { ...hit, move: "stand" } as const;
 const both = new Set(["ana", "bo"]);
-const table = (sent: ServerMessage[] | null) => sent?.[0] as TableMessage;
+const table = (sent: ServerMessage[] | null) => sent?.[0] as HandTable;
 
 describe("tableMessage", () => {
   it("hides the dealer's second card until the dealer's turn", () => {
     const g = game();
-    expect(tableMessage(g, NOW).dealer).toEqual(["10S"]);
-    expect(tableMessage(g, NOW).results).toBeUndefined();
+    expect(tableMessage(g, NOW)).toMatchObject({ dealer: ["10S"] });
+    expect(tableMessage(g, NOW)).not.toHaveProperty("results");
     g.phase = "dealer";
     g.results = {};
-    expect(tableMessage(g, NOW).dealer).toEqual(["10S", "7H"]);
+    expect(tableMessage(g, NOW)).toMatchObject({ dealer: ["10S", "7H"] });
   });
 });
 
 describe("the blackjack module", () => {
-  it("starts everyone with 1,000 chips and deals them two cards", () => {
+  it("starts everyone with 1,000 chips and 12 seconds to bet", () => {
     const players = [
       { id: "ana", name: "Ana", score: 0 },
       { id: "bo", name: "Bo", score: 0 },
@@ -58,11 +60,82 @@ describe("the blackjack module", () => {
       {} as SyncKvStorage,
       NOW,
     );
-    // A dealer's blackjack settles the round at once.
-    for (const p of g.players) expect(p.score - (g.results?.[p.id]?.change ?? 0)).toBe(1_000);
-    expect(g.hands.ana.cards).toHaveLength(2);
-    expect(g.hands.bo.cards).toHaveLength(2);
-    expect(table(send).hands).toEqual(g.hands);
+    expect(g.players.map((p) => p.score)).toEqual([1000, 1000]);
+    expect(g.endsAt).toBe(NOW + 12_000);
+    expect(send).toEqual([
+      {
+        type: "table",
+        phase: "betting",
+        round: 0,
+        total: 5,
+        timeLimit: 12_000,
+        timeLeft: 12_000,
+        bets: {},
+        previousBets: {},
+      },
+    ]);
+  });
+
+  it("only accepts one legal, timely bet from a player in this round", () => {
+    const g = game();
+    const bet = { type: "bet", round: 3, amount: 37 } as const;
+    expect(blackjack.act(g, "ana", { ...bet, round: 2 }, NOW, both)).toBeNull();
+    g.phase = "dealer";
+    blackjack.onAlarm(g, NOW, both);
+    g.players[0].score = 37;
+    expect(blackjack.act(g, "ana", bet, g.endsAt + 1, both)).toBeNull();
+    expect(blackjack.act(g, "cy", bet, NOW, both)).toBeNull();
+    expect(blackjack.act(g, "ana", { ...bet, round: 2 }, NOW, both)).toBeNull();
+    for (const amount of [0, 5, 15, 38, 40, 500]) {
+      expect(blackjack.act(g, "ana", { ...bet, amount }, NOW, both)).toBeNull();
+    }
+    blackjack.act(g, "ana", bet, NOW, both);
+    expect(blackjack.act(g, "ana", { ...bet, amount: 10 }, NOW, both)).toBeNull();
+    expect(g.bets).toEqual({ ana: 37 });
+    expect(g.players[0].score).toBe(37);
+    expect(blackjack.done(g, "ana")).toBe(true);
+    expect(blackjack.done(g, "bo")).toBe(false);
+  });
+
+  it("counts an empty round once and keeps the last opening stakes", () => {
+    const g = game();
+    g.phase = "dealer";
+    blackjack.onAlarm(g, NOW, both);
+    expect(blackjack.onLeave(g, NOW, new Set(["watcher"]))).toBeNull();
+    blackjack.onAlarm(g, g.endsAt, both);
+    expect(g).toMatchObject({
+      round: 4,
+      phase: "betting",
+      bets: {},
+      previousBets: { ana: 100, bo: 100 },
+      shoe: [],
+      hands: {},
+      dealer: [],
+    });
+    g.round = 9;
+    expect(blackjack.onAlarm(g, g.endsAt, both)[0].type).toBe("results");
+  });
+
+  it("finishes early after everyone runs out of chips", () => {
+    const g = game();
+    for (const p of g.players) p.score = 0;
+    g.phase = "dealer";
+    expect(blackjack.onAlarm(g, NOW, both)[0].type).toBe("results");
+  });
+
+  it.each(["play", "dealer"])("resumes a stored D53 %s without paying twice", (phase) => {
+    const old = game();
+    old.hands.ana.bet = 200;
+    if (phase === "dealer") blackjack.onAlarm(old, old.endsAt, both);
+    const { bets: _bets, previousBets: _previousBets, ...stored } = old;
+    const g = loadGame({ ...stored, deadline: NOW + 10_000 });
+    if (g?.kind !== "blackjack") throw new Error("missing game");
+    expect(table(blackjack.catchUp(g, NOW)).hands.ana.bet).toBe(200);
+    if (phase === "play") blackjack.onAlarm(g, g.endsAt, both);
+    expect(table(blackjack.catchUp(g, NOW)).results?.ana.change).toBe(200);
+    blackjack.onAlarm(g, g.endsAt, both);
+    expect(g.players[0].score).toBe(1200);
+    expect(g).toMatchObject({ phase: "betting", bets: {}, previousBets: {} });
   });
 
   it("deals a hit to the player and tells everyone", () => {
@@ -119,18 +192,18 @@ describe("the blackjack module", () => {
 
   it("stands every hand still playing at the deadline", () => {
     const g = game();
-    blackjack.onAlarm(g, g.deadline, both);
+    blackjack.onAlarm(g, g.endsAt, both);
     expect(g.hands.ana.status).toBe("stood");
     expect(g.hands.bo.status).toBe("stood");
     expect(g.phase).toBe("dealer");
   });
 
-  it("deals the next round after the dealer's turn, and shows the results after the last", () => {
+  it("opens bets after the dealer's turn, and shows the results after the last", () => {
     const g = game();
-    blackjack.onAlarm(g, g.deadline, both);
+    blackjack.onAlarm(g, g.endsAt, both);
     blackjack.onAlarm(g, g.endsAt, both);
     expect(g.round).toBe(3);
-    expect(["play", "dealer"]).toContain(g.phase);
+    expect(g.phase).toBe("betting");
     g.round = 9;
     g.phase = "dealer";
     const sent = blackjack.onAlarm(g, g.endsAt, both);
@@ -159,6 +232,14 @@ describe("the blackjack module", () => {
 });
 
 describe("blackjack's messages", () => {
+  it("checks the shape of a bet", () => {
+    const bet = { type: "bet", round: 0, amount: 100 };
+    expect(blackjack.parseIntent(bet)).toEqual(bet);
+    for (const amount of [0, -1, undefined, "10", 10.1, Infinity]) {
+      expect(blackjack.parseIntent({ ...bet, amount })).toBeNull();
+    }
+  });
+
   it("accepts a move", () => {
     const double = { ...hit, round: 0, move: "double" };
     expect(blackjack.parseIntent(double)).toEqual(double);

@@ -1,7 +1,7 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { Card, TableMessage } from "../shared/games/blackjack";
+import type { Card, HandTable } from "../shared/games/blackjack";
 import type { QuestionMessage, RevealMessage } from "../shared/games/trivia";
 import {
   type ClientMessage,
@@ -439,7 +439,7 @@ describe("blackjack", () => {
   // Dealer 10 and 7; Ana 5 and 6; Bo 9 and 8; then the cards anyone draws.
   const DEAL: Card[] = ["10S", "7H", "5C", "6D", "9C", "8D", "4S", "2H", "3C", "2D"];
 
-  async function startBlackjack() {
+  async function openBets() {
     deck.next = DEAL;
     const room = await newRoom();
     const ana = await join(room.code, "Ana", 1);
@@ -447,10 +447,108 @@ describe("blackjack", () => {
     ana.client.send({ type: "settings", game: "blackjack", rounds: 5, timeLimit: 10_000 });
     ana.client.send({ type: "start" });
     const table = await bo.client.take("table");
+    expect(table).toEqual({
+      type: "table",
+      phase: "betting",
+      round: 0,
+      total: 5,
+      bets: {},
+      previousBets: {},
+      timeLimit: 12_000,
+      timeLeft: 12_000,
+    });
     await ana.client.flush();
     await bo.client.flush();
-    return { ...room, ana, bo, table };
+    return { ...room, ana, bo };
   }
+
+  const bet = { type: "bet", round: 0, amount: 100 } as const;
+
+  async function startBlackjack() {
+    const room = await openBets();
+    const { ana, bo } = room;
+    ana.client.send(bet);
+    await bo.client.take("table");
+    bo.client.send(bet);
+    const table = await bo.client.take("table");
+    if (table.phase !== "play") throw new Error("expected play");
+    await ana.client.flush();
+    await bo.client.flush();
+    return { ...room, table };
+  }
+
+  it("accepts one bet per player, rejects malformed bets and skips a missed bet", async () => {
+    const { stub, code, ana, bo } = await openBets();
+    const watcher = await join(code, "Cy", 3);
+    await watcher.client.flush();
+    watcher.client.send(bet);
+    expect(await watcher.client.flush()).toEqual([]);
+    ana.client.send({ ...bet, amount: "50" });
+    expect((await ana.client.take("error")).code).toBe("invalidMessage");
+    ana.client.send({ ...bet, amount: 510 });
+    ana.client.send({ ...bet, amount: 150 });
+    ana.client.send(bet);
+    expect(await bo.client.take("table")).toMatchObject({ bets: { [ana.id]: 150 } });
+    await evictDurableObject(stub);
+    await expire(stub, 12_000);
+    expect(await bo.client.take("table")).toMatchObject({
+      phase: "play",
+      timeLeft: 10_000,
+      hands: { [ana.id]: { bet: 150 }, [bo.id]: { cards: [], bet: 0, status: "skipped" } },
+    });
+    await expire(stub, 10_000);
+    const dealer = await bo.client.take("table");
+    if (dealer.phase !== "dealer") throw new Error("expected dealer");
+    expect(dealer.results).toEqual({ [ana.id]: { outcome: "lose", change: -150 } });
+  });
+
+  it("deals when the last unconfirmed player leaves, then remembers the opening stake after Double", async () => {
+    const { stub, ana, bo } = await openBets();
+    ana.client.send({ ...bet, amount: 500 });
+    await ana.client.take("table");
+    // Bo sits out, so Ana draws the fifth card on Double.
+    deck.next = ["10S", "7H", "5C", "6D", "4S"];
+    bo.client.close();
+    expect(await ana.client.take("table")).toMatchObject({
+      phase: "play",
+      hands: { [bo.id]: { status: "skipped" } },
+    });
+    ana.client.send({ type: "move", round: 0, cardCount: 2, move: "double" });
+    expect(await ana.client.take("table")).toMatchObject({
+      phase: "dealer",
+      results: { [ana.id]: { change: -1000 } },
+    });
+    await expire(stub, 5_000);
+    expect(await ana.client.take("table")).toMatchObject({
+      phase: "betting",
+      previousBets: { [ana.id]: 500 },
+    });
+    ana.client.send({ ...bet, round: 1 });
+    expect((await ana.client.flush()).filter((m) => m.type === "table")).toEqual([]);
+  });
+
+  it("keeps a confirmed bet across a reload and deals the away player in", async () => {
+    const { code, ana, bo } = await openBets();
+    ana.client.send(bet);
+    await bo.client.take("table");
+    ana.client.close();
+    const back = await join(code, "Ana", 1);
+    expect(await back.client.take("table")).toMatchObject({
+      phase: "betting",
+      bets: { [ana.id]: 100 },
+    });
+    back.client.close();
+    bo.client.send(bet);
+    expect(await bo.client.take("table")).toMatchObject({
+      phase: "play",
+      hands: { [ana.id]: { bet: 100, status: "playing" } },
+    });
+    bo.client.send({ type: "move", round: 0, cardCount: 2, move: "stand" });
+    expect(await bo.client.take("table")).toMatchObject({
+      phase: "dealer",
+      hands: { [ana.id]: { status: "stood" } },
+    });
+  });
 
   it("hides the dealer's second card until the dealer's turn", async () => {
     const { ana, bo, table } = await startBlackjack();
@@ -465,7 +563,9 @@ describe("blackjack", () => {
     const hit = { type: "move", round: 0, cardCount: 2, move: "hit" } as const;
     ana.client.send(hit);
     ana.client.send(hit);
-    const tables = (await ana.client.flush()).filter((m): m is TableMessage => m.type === "table");
+    const tables = (await ana.client.flush()).filter(
+      (m): m is HandTable => m.type === "table" && m.phase === "play",
+    );
     expect(tables).toHaveLength(1);
     expect(tables[0].hands[ana.id].cards).toEqual(["5C", "6D", "4S"]);
     expect((await bo.client.flush()).some((m) => m.type === "table")).toBe(true);
@@ -479,12 +579,13 @@ describe("blackjack", () => {
     expect(await ana.client.flush()).toEqual([]);
   });
 
-  it("plays the dealer once everyone is done, then deals the next round on the alarm", async () => {
+  it("plays the dealer once everyone is done, then opens bets on the alarm", async () => {
     const { stub, ana, bo } = await startBlackjack();
     ana.client.send({ type: "move", round: 0, cardCount: 2, move: "stand" });
     await ana.client.flush();
     bo.client.send({ type: "move", round: 0, cardCount: 2, move: "stand" });
     const dealer = await ana.client.take("table");
+    if (dealer.phase !== "dealer") throw new Error("expected dealer");
     expect(dealer.dealer).toEqual(["10S", "7H"]);
     expect(dealer.results).toEqual({
       [ana.id]: { outcome: "lose", change: -100 },
@@ -495,7 +596,7 @@ describe("blackjack", () => {
 
     deck.next = DEAL;
     await expire(stub, 5_000);
-    expect((await bo.client.take("table")).round).toBe(1);
+    expect(await bo.client.take("table")).toMatchObject({ phase: "betting", round: 1 });
   });
 
   it("catches up a reload with the current table", async () => {
@@ -505,6 +606,7 @@ describe("blackjack", () => {
     back.send({ type: "join", name: "Ana", token: token(1) });
     await back.take("welcome");
     const table = await back.take("table");
+    if (table.phase !== "play") throw new Error("expected play");
     expect(table.dealer).toEqual(["10S"]);
     expect(table.hands[ana.id].cards).toEqual(["5C", "6D"]);
   });

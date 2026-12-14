@@ -674,7 +674,7 @@ Blackjack is the second game ([D52](#d52-more-games-share-one-room-picked-in-the
 
 2026-12-14
 
-The owner approved the [five steps](ROADMAP.md#blackjack-redesign). Move acknowledgement is built (`6bc25b6`). The rest is planned. [Development](DEVELOPMENT.md#what-works-today) says what works now. Keep [D53's other rules](#d53-blackjacks-rules). The sketches and timings are starting points to try with friends.
+The owner approved the [five steps](ROADMAP.md#blackjack-redesign). Move acknowledgement (`6bc25b6`) and player bets are built. The table redesign, timed deal and payouts, and sound work are planned. [Development](DEVELOPMENT.md#what-works-today) says what works now. Keep [D53's other rules](#d53-blackjacks-rules). The sketches and timings are starting points to try with friends.
 
 Give the deal, each decision and the payout room to happen in order. Even a player who gets a natural should see the hand arrive. Keep everyone playing at once, from a solo game to twelve friends.
 
@@ -821,7 +821,7 @@ Keep [one Room and game module](#d52-more-games-share-one-room-picked-in-the-lob
 - Keep a table mounted through the round. The [screen key](../src/client/games/blackjack/screen.tsx) currently remounts [Card's contents](../src/client/ui/Card.tsx) at the dealer turn ([React on keys](https://react.dev/learn/preserving-and-resetting-state)). Use stable card positions. Two decks can give a hand the same card twice.
 - Keep the latest authoritative table separate from what's visible. A small pure function can derive the visible cards, totals, feedback and payout from the phase and elapsed time. One Blackjack hook can drive it. Use [D28's clock](#d28-the-timer-bar-counts-down-from-the-time-left) and the time left when the message arrived. Preserve the server's deadline on repeated updates. Network delay can still make a last-moment action late.
 - On refresh, late join, reconnect or [return from a background tab](https://developer.mozilla.org/en-US/docs/Web/API/Page_Visibility_API), jump to the current point. [Animation frames can pause](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame). Skip elapsed effects and sounds. A repeated table mustn't restart a sequence. Clear old effects on a phase or round change.
-- For a game stored under D53, aim to finish the current hand with its existing stake, keep an already settled result and start betting next round. Test loading both phases. Older open pages may need a reload to understand new phases.
+- A game stored under D53 finishes its current hand with its existing stake, keeps an already settled result and starts betting next round. Repeat becomes available after a confirmed opening bet. Older open pages may need a reload to understand new phases.
 
 ### Blackjack sounds
 
@@ -833,6 +833,8 @@ Keep [D39](#d39-short-generated-sounds-on-until-muted), [sound.ts](../src/client
 - Preserve mute, click to start or resume audio and the 250 ms cutoff for late sounds ([Web Audio guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices)). Skip historical sounds on catch-up. Leave background music, confetti and elaborate effects out.
 
 ### Blackjack on Workers Free
+
+2026-12-14. Step 2 keeps the instant deal. With 12 bets, 24 moves and early finishes, the Room writes 2 rows to open betting, 12 for confirmations, 1 to set the play alarm, 24 for moves and 1 for the dealer alarm. The final confirmation includes the deal and the final move includes settlement. That gives `3n + 4` rows for `n` bettors, or 40 per full round and about 420 per ten-round game including setup. An expiry can add a game write. Chip taps stay local. The timed deal in step 4 adds two rows per round.
 
 Estimate for the finished flow, using [D53's baseline](ARCHITECTURE.md#limits-we-design-around). Assume 12 players confirm, make two moves each and finish early. The [Room](../src/server/room.ts) saves a changed game once and sets the alarm when its deadline moves. The last confirmation also saves the deal. The last move also saves settlement.
 
@@ -857,7 +859,7 @@ The extra CPU work is checking bets, serialising and broadcasting updates for up
 
 ### Checking the Blackjack redesign
 
-Follow [Checking a change](DEVELOPMENT.md#checking-a-change) and [the move regression](DEVELOPMENT.md#checking-blackjack-moves). Keep pure rules and timing tests next to the code in Vitest. Exercise the real Room locally. The wider Room test setup stays under [Connections](ROADMAP.md#connections).
+Follow [Checking a change](DEVELOPMENT.md#checking-a-change) and [the move regression](DEVELOPMENT.md#checking-blackjack-moves). Keep pure rules and timing tests next to the code in Vitest. Exercise the real Room locally. Use the [Room tests](../src/server/room.test.ts) for WebSockets, saved state and alarms.
 
 - **Bets.** Try invalid amounts, short balances, repeated confirmation, a late bet, Repeat after Double, nobody betting, everyone out, an away player, a watcher and old stored hands. Check that chip taps send nothing until confirmation.
 - **Layout.** Try solo, two tabs and twelve seats, long names, long hands and large balances. Two browser tabs and ten local WebSocket seats can fill the room. Check 375 × 667 and desktop, including English and Turkish in one room. Keep chat, mute and keyboard focus usable. Add all player-facing words in both language files ([D48](#d48-each-player-sees-their-own-language)).

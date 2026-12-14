@@ -6,7 +6,7 @@ import type {
   Move,
   Outcome,
 } from "../../../shared/games/blackjack";
-import { BET, handValue } from "../../../shared/games/blackjack";
+import { handValue } from "../../../shared/games/blackjack";
 import type { PlayerScore } from "../../../shared/protocol";
 
 // The running game, as the room stores it.
@@ -18,8 +18,9 @@ export type Game = {
   timeLimit: number;
   // From 0.
   round: number;
-  // When this round's play ends, in ms since the epoch.
-  deadline: number;
+  // Opening stakes, unchanged by Double.
+  bets: Record<string, number>;
+  previousBets: Record<string, number>;
   // When the current phase ends; the alarm is set for it.
   endsAt: number;
   // Players at start, in join order, with their chips as score. Only they play (D20).
@@ -39,11 +40,10 @@ export function isBlackjack(cards: readonly Card[]): boolean {
   return cards.length === 2 && handValue(cards).total === 21;
 }
 
-// A new round's hand for a player with `chips`: BET, or all of it when that's less.
-export function newHand(chips: number, draw: () => Card): Hand {
-  if (chips <= 0) return { cards: [], bet: 0, status: "out" };
+export function newHand(chips: number, bet: number | undefined, draw: () => Card): Hand {
+  if (!bet) return { cards: [], bet: 0, status: chips > 0 ? "skipped" : "out" };
   const cards = [draw(), draw()];
-  return { cards, bet: Math.min(BET, chips), status: isBlackjack(cards) ? "blackjack" : "playing" };
+  return { cards, bet, status: isBlackjack(cards) ? "blackjack" : "playing" };
 }
 
 export function isDone(hand: Hand): boolean {
@@ -74,9 +74,9 @@ export function dealerPlays(cards: Card[], draw: () => Card) {
   while (handValue(cards).total < 17) cards.push(draw());
 }
 
-// How a finished hand did against the dealer's; null for a player out of chips.
+// Only players who placed a bet settle.
 export function handResult(hand: Hand, dealer: readonly Card[]): HandResult | null {
-  if (hand.status === "out") return null;
+  if (hand.status === "out" || hand.status === "skipped") return null;
   const outcome = handOutcome(hand, dealer);
   return { outcome, change: payout(outcome, hand.bet) };
 }

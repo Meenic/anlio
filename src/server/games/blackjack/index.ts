@@ -1,13 +1,16 @@
 import {
+  BETTING_MS,
   type BlackjackIntent,
   type BlackjackSettings,
   type Card,
   DEFAULT_BLACKJACK_SETTINGS,
+  type Move,
   MOVES,
   ROUND_COUNTS,
   ROUND_TIMES_MS,
   STARTING_CHIPS,
   type TableMessage,
+  validBet,
 } from "../../../shared/games/blackjack";
 import type { ServerMessage } from "../../../shared/protocol";
 import { everyoneDone, type GameModule, resultsMessage } from "../module";
@@ -42,42 +45,55 @@ export const blackjack: GameModule<Game, BlackjackSettings> = {
   },
 
   parseIntent(raw): BlackjackIntent | null {
-    if (raw.type !== "move") return null;
-    const { round, cardCount, move } = raw;
+    const { round, amount, cardCount, move } = raw;
     if (typeof round !== "number" || !Number.isSafeInteger(round) || round < 0) return null;
+    if (raw.type === "bet") {
+      if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0) return null;
+      return { type: "bet", round, amount };
+    }
+    if (raw.type !== "move") return null;
     if (typeof cardCount !== "number" || !Number.isSafeInteger(cardCount) || cardCount < 2)
       return null;
     if (!MOVES.some((m) => m === move)) return null;
-    return { type: "move", round, cardCount, move: move as BlackjackIntent["move"] };
+    return { type: "move", round, cardCount, move: move as Move };
   },
 
   start({ rounds, timeLimit }, players, _kv, now) {
     for (const p of players) p.score = STARTING_CHIPS;
     const game: Game = {
       kind: "blackjack",
-      phase: "play",
+      phase: "betting",
       rounds,
       timeLimit,
       round: 0,
-      deadline: 0,
-      endsAt: 0,
+      endsAt: now + BETTING_MS,
+      bets: {},
+      previousBets: {},
       players,
       shoe: [],
       dealer: [],
       hands: {},
       results: null,
     };
-    // The room drops away seats before a start, so everyone is connected.
-    return { game, send: deal(game, 0, now, new Set(players.map((p) => p.id))) };
+    return { game, send: [tableMessage(game, now)] };
   },
 
   act(game, id, intent, now, connected) {
-    if (intent.type !== "move" || game.phase !== "play") return null;
-    if (intent.round !== game.round || now > game.deadline) return null;
+    if (intent.type !== "move" && intent.type !== "bet") return null;
+    if (intent.round !== game.round || now > game.endsAt) return null;
+    const chips = game.players.find((p) => p.id === id)?.score;
+    if (chips === undefined) return null;
+    if (intent.type === "bet") {
+      if (game.phase !== "betting" || game.bets[id] || !validBet(intent.amount, chips)) return null;
+      game.bets[id] = intent.amount;
+      return everyoneDone(game, connected, blackjack.done)
+        ? deal(game, now, connected)
+        : [tableMessage(game, now)];
+    }
+    if (game.phase !== "play") return null;
     const hand = game.hands[id];
     if (!hand || hand.cards.length !== intent.cardCount) return null;
-    const chips = game.players.find((p) => p.id === id)?.score;
-    if (chips === undefined || !canMove(hand, intent.move, chips)) return null;
+    if (!canMove(hand, intent.move, chips)) return null;
     applyMove(hand, intent.move, () => draw(game));
     return everyoneDone(game, connected, blackjack.done)
       ? dealerTurn(game, now)
@@ -85,16 +101,30 @@ export const blackjack: GameModule<Game, BlackjackSettings> = {
   },
 
   onAlarm(game, now, connected) {
+    if (game.phase === "betting" && Object.keys(game.bets).length)
+      return deal(game, now, connected);
     if (game.phase === "play") return dealerTurn(game, now);
-    if (game.round + 1 < game.rounds) return deal(game, game.round + 1, now, connected);
-    game.phase = "results";
-    return [resultsMessage(game)];
+    if (game.round + 1 >= game.rounds || game.players.every((p) => p.score === 0)) {
+      game.phase = "results";
+      return [resultsMessage(game)];
+    }
+    game.phase = "betting";
+    game.round++;
+    game.endsAt = now + BETTING_MS;
+    game.previousBets = { ...game.previousBets, ...game.bets };
+    game.bets = {};
+    game.hands = {};
+    game.dealer = [];
+    game.shoe = [];
+    game.results = null;
+    return [tableMessage(game, now)];
   },
 
   onLeave(game, now, connected) {
-    if (game.phase === "play" && everyoneDone(game, connected, blackjack.done)) {
-      return dealerTurn(game, now);
-    }
+    if (!everyoneDone(game, connected, blackjack.done)) return null;
+    if (game.phase === "betting" && Object.keys(game.bets).length)
+      return deal(game, now, connected);
+    if (game.phase === "play") return dealerTurn(game, now);
     return null;
   },
 
@@ -103,23 +133,22 @@ export const blackjack: GameModule<Game, BlackjackSettings> = {
   },
 
   done(game, id) {
+    if (game.phase === "betting")
+      return !!game.bets[id] || game.players.some((p) => p.id === id && p.score === 0);
     const hand = game.hands[id];
     return game.phase === "play" && !!hand && isDone(hand);
   },
 };
 
 // A fresh shoe and new hands. The dealer peeks: with a blackjack, nobody plays.
-function deal(game: Game, round: number, now: number, connected: Set<string>): ServerMessage[] {
+function deal(game: Game, now: number, connected: Set<string>): ServerMessage[] {
   game.phase = "play";
-  game.round = round;
   game.shoe = newShoe();
-  game.results = null;
   game.dealer = [draw(game), draw(game)];
   game.hands = Object.fromEntries(
-    game.players.map((p) => [p.id, newHand(p.score, () => draw(game))]),
+    game.players.map((p) => [p.id, newHand(p.score, game.bets[p.id], () => draw(game))]),
   );
-  game.deadline = now + game.timeLimit;
-  game.endsAt = game.deadline;
+  game.endsAt = now + game.timeLimit;
   if (isBlackjack(game.dealer) || everyoneDone(game, connected, blackjack.done)) {
     return dealerTurn(game, now);
   }
@@ -147,13 +176,26 @@ function dealerTurn(game: Game, now: number): ServerMessage[] {
 
 // The dealer's second card only from the dealer's turn.
 export function tableMessage(game: Game, now: number): TableMessage {
-  const dealerTurn = game.phase !== "play";
-  return {
-    type: "table",
+  const table = {
+    type: "table" as const,
     round: game.round,
     total: game.rounds,
-    timeLimit: game.timeLimit,
-    timeLeft: Math.max(game.deadline - now, 0),
+    timeLeft: Math.max(game.endsAt - now, 0),
+  };
+  if (game.phase === "betting") {
+    return {
+      ...table,
+      phase: "betting",
+      timeLimit: BETTING_MS,
+      bets: game.bets,
+      previousBets: game.previousBets,
+    };
+  }
+  const dealerTurn = game.phase === "dealer";
+  return {
+    ...table,
+    phase: dealerTurn ? "dealer" : "play",
+    timeLimit: dealerTurn ? DEALER_TIME_MS : game.timeLimit,
     dealer: dealerTurn ? game.dealer : game.dealer.slice(0, 1),
     hands: game.hands,
     ...(dealerTurn && game.results && { results: game.results }),
