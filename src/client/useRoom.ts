@@ -6,6 +6,7 @@ import {
   type ClientMessage,
   DEFAULT_SETTINGS,
   type ErrorCode,
+  GAME_DEFAULTS,
   type GameKind,
   PARTY,
   type Phase,
@@ -17,6 +18,7 @@ import {
   type ServerMessage,
   type Settings,
 } from "../shared/protocol";
+import { type BlackjackState, useBlackjack } from "./games/blackjack/state";
 import { type TriviaState, useTrivia } from "./games/trivia/state";
 import { rememberToken, saveChatUsed, savedChatUsed, tabToken } from "./storage";
 
@@ -60,6 +62,7 @@ export type RoomState = {
   // The latest, or null before the first one arrives.
   results: ResultsMessage | null;
   trivia: TriviaState;
+  blackjack: BlackjackState;
   // Player id to the chat message showing beside them.
   messages: Record<string, ChatBubble>;
   error: ErrorCode | null;
@@ -72,6 +75,8 @@ export type RoomState = {
   // This player's public id, or "" until the server sends it.
   selfId: string;
   changeSettings: (settings: Settings) => void;
+  // Picks the next game, with the settings it last had on this page.
+  changeGame: (game: GameKind) => void;
   start: () => void;
   playAgain: () => void;
   chat: Chat;
@@ -95,6 +100,9 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [results, setResults] = useState<ResultsMessage | null>(null);
   const trivia = useTrivia(send);
+  const blackjack = useBlackjack(send);
+  // Each game's latest settings, so switching back keeps them.
+  const settingsByGame = useRef<Partial<Record<GameKind, Settings>>>({});
   const [error, setError] = useState<ErrorCode | null>(null);
   const [connected, setConnected] = useState(false);
   const [messages, setMessages] = useState<Record<string, ChatBubble>>({});
@@ -135,8 +143,12 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
           setPhase(msg.phase);
           setPlayers(msg.players);
           setSettings(msg.settings);
+          settingsByGame.current[msg.settings.game] = msg.settings;
           setError(null);
-          if (msg.phase === "lobby") trivia.reset();
+          if (msg.phase === "lobby") {
+            trivia.reset();
+            blackjack.reset();
+          }
           if (!readyNow.current) {
             readyNow.current = true;
             setReady(true);
@@ -165,12 +177,20 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
           break;
         default:
           trivia.receive(msg);
+          blackjack.receive(msg);
       }
     },
   });
 
   function send(msg: ClientMessage) {
     socket.send(JSON.stringify(msg));
+  }
+
+  // Shown straight away; the next state confirms or undoes it.
+  function changeSettings(s: Settings) {
+    setSettings(s);
+    settingsByGame.current[s.game] = s;
+    send({ type: "settings", ...s });
   }
 
   return {
@@ -182,17 +202,15 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
     settings,
     results,
     trivia: trivia.state,
+    blackjack: blackjack.state,
     messages,
     error,
     replaced,
     full,
     notFound,
     selfId,
-    // Shown straight away; the next state confirms or undoes it.
-    changeSettings(s) {
-      setSettings(s);
-      send({ type: "settings", ...s });
-    },
+    changeSettings,
+    changeGame: (kind) => changeSettings(settingsByGame.current[kind] ?? GAME_DEFAULTS[kind]),
     start: () => send({ type: "start" }),
     playAgain: () => send({ type: "playAgain" }),
     chat: {

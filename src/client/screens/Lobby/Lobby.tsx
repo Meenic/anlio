@@ -1,10 +1,14 @@
-import type { ErrorCode, Player, Settings } from "../../../shared/protocol";
+import type { ErrorCode, GameKind, Player, Settings } from "../../../shared/protocol";
 import { useLang } from "../../i18n/lang";
 import type { Chat, ChatBubble } from "../../useRoom";
 import { Button } from "../../ui/Button";
 import { PlayerList } from "../../ui/PlayerList";
 import { CopyButton } from "./CopyButton";
-import { SettingsPicker, SettingsSummary } from "../../games/trivia/SettingsPicker";
+import { GamePicker } from "./GamePicker";
+import { SettingsPicker as BlackjackSettingsPicker } from "../../games/blackjack/SettingsPicker";
+import { blackjackSummary } from "../../games/blackjack/summary";
+import { SettingsPicker as TriviaSettingsPicker } from "../../games/trivia/SettingsPicker";
+import { triviaSummary } from "../../games/trivia/summary";
 
 type Props = {
   room: string;
@@ -16,6 +20,7 @@ type Props = {
   messages: Record<string, ChatBubble>;
   chat: Chat | undefined;
   onSettings: (settings: Settings) => void;
+  onGame: (game: GameKind) => void;
   onStart: () => void;
 };
 
@@ -29,6 +34,7 @@ export function Lobby({
   messages,
   chat,
   onSettings,
+  onGame,
   onStart,
 }: Props) {
   const shareLink = `${window.location.origin}/${room}`;
@@ -55,9 +61,21 @@ export function Lobby({
       </div>
       <div className="mt-6">
         {isHost ? (
-          <SettingsPicker settings={settings} onChange={onSettings} />
+          <div className="grid gap-4">
+            <GamePicker game={settings.game} onChange={onGame} />
+            {settings.game === "trivia" ? (
+              <TriviaSettingsPicker settings={settings} onChange={onSettings} />
+            ) : (
+              <BlackjackSettingsPicker settings={settings} onChange={onSettings} />
+            )}
+          </div>
         ) : (
-          <SettingsSummary settings={settings} />
+          <p className="font-semibold">
+            {t.games[settings.game]} ·{" "}
+            {settings.game === "trivia"
+              ? triviaSummary(settings, t)
+              : blackjackSummary(settings, t)}
+          </p>
         )}
       </div>
       <div className="mt-6 grid">

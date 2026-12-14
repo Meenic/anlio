@@ -2,7 +2,7 @@ import { questionText, useLang } from "../../i18n/lang";
 import { AnswerTile } from "../../ui/AnswerTile";
 import { Button, type ButtonVariant } from "../../ui/Button";
 import type { TimedQuestion } from "./state";
-import { TimerBar } from "./TimerBar";
+import { TimerBar } from "../../ui/TimerBar";
 
 // Sun, pop, mint, sky, in option order.
 const ANSWER_VARIANTS: ButtonVariant[] = ["primary", "pop", "mint", "sky"];

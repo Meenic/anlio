@@ -1,4 +1,3 @@
-import type { ComponentProps } from "react";
 import {
   CATEGORIES,
   type CategoryId,
@@ -7,7 +6,7 @@ import {
   type TriviaSettings,
 } from "../../../shared/games/trivia";
 import { useLang } from "../../i18n/lang";
-import { ChevronDownIcon } from "../../ui/icons";
+import { Select } from "../../ui/Select";
 
 type Props = { settings: TriviaSettings; onChange: (settings: TriviaSettings) => void };
 
@@ -52,36 +51,5 @@ export function SettingsPicker({ settings, onChange }: Props) {
         </Select>
       </div>
     </div>
-  );
-}
-
-// What everyone but the host sees: "10 questions · 15 s each · Any category".
-export function SettingsSummary({ settings }: { settings: TriviaSettings }) {
-  const { count, timeLimit, category } = settings;
-  const { t } = useLang();
-  return (
-    <p className="font-semibold">
-      {t.settings.summary(count, timeLimit / 1000, t.categories[category])}
-    </p>
-  );
-}
-
-type SelectProps = Omit<ComponentProps<"select">, "className"> & { label: string };
-
-// A labelled select, styled like Field.
-function Select({ label, ...props }: SelectProps) {
-  return (
-    <label className="grid gap-1.5 text-sm font-semibold text-muted">
-      {label}
-      <span className="grid">
-        <select
-          className="col-start-1 row-start-1 cursor-pointer appearance-none rounded-2xl border-2 border-transparent bg-mist py-3 pr-12 pl-4 text-lg font-medium text-ink outline-none focus:border-sky"
-          {...props}
-        />
-        <span className="pointer-events-none col-start-1 row-start-1 mr-4 self-center justify-self-end">
-          <ChevronDownIcon size="size-5" />
-        </span>
-      </span>
-    </label>
   );
 }

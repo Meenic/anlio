@@ -28,6 +28,17 @@ describe("parseClientMessage", () => {
       choice: 2,
     });
     expect(parse({ type: "playAgain" })).toEqual({ type: "playAgain" });
+    expect(parse({ type: "move", round: 0, move: "hit" })).toEqual({
+      type: "move",
+      round: 0,
+      move: "hit",
+    });
+    expect(parse({ type: "settings", game: "blackjack", rounds: 5, timeLimit: 10_000 })).toEqual({
+      type: "settings",
+      game: "blackjack",
+      rounds: 5,
+      timeLimit: 10_000,
+    });
   });
 
   it("drops unknown fields", () => {

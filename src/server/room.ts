@@ -159,7 +159,8 @@ export class Room extends Server {
   }
 
   async onAlarm() {
-    if (this.connectedIds().size === 0) {
+    const connected = this.connectedIds();
+    if (connected.size === 0) {
       await this.clear();
       return;
     }
@@ -171,7 +172,7 @@ export class Room extends Server {
       await this.ctx.storage.setAlarm(game.endsAt);
       return;
     }
-    await this.change(game, (g) => gameModule(g.kind).onAlarm(g, now));
+    await this.change(game, (g) => gameModule(g.kind).onAlarm(g, now, connected));
   }
 
   // The seat for this token, with any other socket on it closed.

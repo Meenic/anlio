@@ -1,12 +1,14 @@
 import { GAME_KINDS, type GameKind, type Settings } from "../../shared/protocol";
 import type { GameModule } from "./module";
+import { blackjack } from "./blackjack";
+import type { Game as BlackjackGame } from "./blackjack/game";
 import { trivia } from "./trivia";
 import type { Game as TriviaGame } from "./trivia/game";
 
 // Any stored game.
-export type Game = TriviaGame;
+export type Game = TriviaGame | BlackjackGame;
 
-const GAMES: Record<GameKind, GameModule<Game, Settings>> = { trivia };
+const GAMES: Record<GameKind, GameModule<Game, Settings>> = { trivia, blackjack };
 
 export function gameModule(kind: GameKind): GameModule<Game, Settings> {
   return GAMES[kind];

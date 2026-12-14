@@ -1,8 +1,8 @@
 # Anlio
 
-A free trivia game you play live with friends in the browser. It's live at https://anlio.meenic.workers.dev.
+Free trivia and Blackjack you play live with friends in the browser. It's live at https://anlio.meenic.workers.dev.
 
-A whole game works today, in English or Turkish, with 315 of our own questions in seven categories. See the [roadmap](docs/ROADMAP.md) for what comes next.
+Both games work today, in English or Turkish. Trivia has 315 of our own questions in seven categories, and in Blackjack everyone plays against the dealer at once. See the [roadmap](docs/ROADMAP.md) for what comes next.
 
 ## Run it locally
 

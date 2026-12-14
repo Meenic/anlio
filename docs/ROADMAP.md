@@ -70,7 +70,7 @@ Only a real deploy can show these. Each gets its answer in the docs, or a fix as
 Games besides trivia share the one room, and the host picks the game in the lobby ([D52](DECISIONS.md#d52-more-games-share-one-room-picked-in-the-lobby)). 2026-12-14: Blackjack, with everyone playing at once, comes second and the this-or-that bracket third (D52's notes).
 
 - [x] Trivia moved behind a game module in `games/` folders, with no change in behaviour ([D52](DECISIONS.md#d52-more-games-share-one-room-picked-in-the-lobby))
-- [ ] Blackjack in its own folders, with its screens and its strings in both languages, and a game picker in the lobby above the settings. Everyone plays at once against the dealer, with hit, stand and double, and the dealer stands on 17 (D52's notes).
+- [x] Blackjack in its own folders, with its screens and its strings in both languages, and a game picker in the lobby above the settings. Everyone plays at once against the dealer, with hit, stand and double, and the dealer stands on 17 ([D53](DECISIONS.md#d53-blackjacks-rules))
 - [ ] The this-or-that bracket: two options at a time, the majority's pick goes through, and points for picking with the majority. Its lists are ours, approved like the questions (D52's notes).
 
 ## Owner decisions

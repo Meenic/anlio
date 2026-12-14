@@ -1,5 +1,7 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { MAX_PLAYERS } from "../shared/protocol";
+import { blackjackSound } from "./games/blackjack/result";
+import { blackjackScreen } from "./games/blackjack/screen";
 import type { GameScreen } from "./games/screen";
 import { triviaScreen, triviaSound } from "./games/trivia/screen";
 import { useLang } from "./i18n/lang";
@@ -22,24 +24,30 @@ type Props = {
 export function Room({ room, name, onReady, onFail }: Props) {
   const state = useRoom(room, name, { onReady, onFail });
   const { t } = useLang();
-  const { phase, players, trivia, results, selfId, messages } = state;
+  const { phase, players, trivia, blackjack, results, selfId, messages } = state;
   const watching = players.find((p) => p.id === selfId)?.watching ?? false;
   const playing = phase !== "lobby" && phase !== "results";
   // Watchers don't chat: the strip and the results leave them out.
   const chat = watching ? undefined : state.chat;
-  // Once per phase change, not per message.
-  const lastPhase = useRef(phase);
-  useEffect(() => {
-    if (phase === lastPhase.current) return;
-    lastPhase.current = phase;
-    const sound = phase === "results" ? "results" : triviaSound(phase, trivia, selfId);
-    if (sound && (!watching || sound === "results")) playSound(sound);
-  }, [phase, trivia, watching, selfId]);
+  let gameScreen: GameScreen | null = null;
+  if (playing && state.game === "trivia") {
+    gameScreen = triviaScreen({ phase, trivia, players, selfId, watching, t });
+  } else if (playing && state.game === "blackjack") {
+    gameScreen = blackjackScreen({ phase, blackjack, players, selfId, watching, t });
+  }
 
-  const gameScreen: GameScreen | null =
-    playing && state.game === "trivia"
-      ? triviaScreen({ phase, trivia, players, selfId, watching, t })
-      : null;
+  // Once per new screen, not per message.
+  const step = gameScreen?.screen ?? phase;
+  const lastStep = useRef(step);
+  useEffect(() => {
+    if (step === lastStep.current) return;
+    lastStep.current = step;
+    let sound = null;
+    if (phase === "results") sound = "results" as const;
+    else if (state.game === "trivia") sound = triviaSound(phase, trivia, selfId);
+    else sound = blackjackSound(phase, blackjack.table, selfId);
+    if (sound && (!watching || sound === "results")) playSound(sound);
+  }, [step, phase, state.game, trivia, blackjack.table, watching, selfId]);
 
   const sidebar = (
     <PlayerList
@@ -123,6 +131,7 @@ export function Room({ room, name, onReady, onFail }: Props) {
         messages={messages}
         chat={chat}
         onSettings={state.changeSettings}
+        onGame={state.changeGame}
         onStart={state.start}
       />
     );

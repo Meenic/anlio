@@ -67,14 +67,14 @@ export function PlayerList({ players, selfId, scores, points, messages, chat }: 
                   <span className="sr-only">{t.players.answered}</span>
                 </span>
               )}
-              {scores && gained > 0 && (
+              {scores && gained !== 0 && (
                 <span className="text-sm font-semibold text-muted motion-safe:animate-pop">
-                  +{gained}
+                  {gained > 0 ? `+${gained}` : `−${-gained}`}
                 </span>
               )}
               {scores && !p.watching && (
                 <span
-                  className={`font-bold tabular-nums ${gained > 0 ? "motion-safe:animate-pop" : ""}`}
+                  className={`font-bold tabular-nums ${gained !== 0 ? "motion-safe:animate-pop" : ""}`}
                 >
                   {p.score}
                 </span>

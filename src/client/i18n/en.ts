@@ -1,5 +1,6 @@
+import type { HandStatus } from "../../shared/games/blackjack";
 import type { CategoryId } from "../../shared/games/trivia";
-import type { ChatPhraseId, ErrorCode } from "../../shared/protocol";
+import type { ChatPhraseId, ErrorCode, GameKind } from "../../shared/protocol";
 
 // The interface's English words. tr.ts has the same keys.
 export const en = {
@@ -40,9 +41,14 @@ export const en = {
     copied: "Copied!",
     copyFailed: "Couldn't copy. Select the link above instead.",
     connecting: "Connecting…",
+    game: "Game",
     start: "Start game",
     waitingToStart: (host: string) => `Waiting for ${host} to start`,
   },
+  games: {
+    trivia: "Trivia",
+    blackjack: "Blackjack",
+  } satisfies Record<GameKind, string>,
   settings: {
     questions: "Questions",
     seconds: "Seconds each",
@@ -75,6 +81,38 @@ export const en = {
     rightAnswer: " (right answer)",
     yourPick: " (your pick)",
     pickedBy: (names: string) => ` (picked by ${names})`,
+  },
+  blackjack: {
+    rounds: "Rounds",
+    seconds: "Seconds each",
+    // What everyone but the host sees.
+    summary: (rounds: number, seconds: number) => `${rounds} rounds · ${seconds} s each`,
+    title: (n: number, total: number) => `Round ${n} of ${total}`,
+    dealer: "Dealer",
+    you: "You",
+    chips: (n: number) => `${n} chips`,
+    bet: (n: number) => `Bet ${n}`,
+    total: (total: number, soft: boolean) => (soft ? `Soft ${total}` : `${total}`),
+    // Read by screen readers in place of the dealer's face-down card.
+    hidden: "face-down card",
+    hit: "Hit",
+    stand: "Stand",
+    double: "Double",
+    status: {
+      playing: "playing",
+      stood: "stood",
+      bust: "bust",
+      blackjack: "blackjack",
+      out: "out of chips",
+    } satisfies Record<HandStatus, string>,
+    win: (n: number) => `You win! +${n}`,
+    blackjack: (n: number) => `Blackjack! +${n}`,
+    push: "Push. +0",
+    lose: (n: number) => `You lose. −${n}`,
+    bust: (n: number) => `Bust. −${n}`,
+    done: "Done. Waiting for the others…",
+    out: "You're out of chips, so you sit out the rest of this game.",
+    watching: "You joined mid-game, so you're watching. You'll play from the next one.",
   },
   results: {
     title: "Results",

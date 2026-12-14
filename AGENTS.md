@@ -1,6 +1,6 @@
 # Anlio
 
-A free browser trivia game for friends, in the spirit of bloob.io's trivia. It runs on Cloudflare Workers (Free plan) with PartyServer and React.
+A free browser game for friends, trivia and Blackjack, in the spirit of bloob.io. It runs on Cloudflare Workers (Free plan) with PartyServer and React.
 
 ## Read first
 
@@ -21,8 +21,9 @@ A free browser trivia game for friends, in the spirit of bloob.io's trivia. It r
 
 - Everything runs on the Cloudflare Workers Free plan. Use only free services.
 - The Room Durable Object owns the timer, the question, the answers and the scores. Clients send intents only.
-- Send the question and shuffled options; send the correct index only in the reveal.
+- Each player gets only what they may see: trivia's correct index only in the reveal, the dealer's hidden card only on the dealer's turn.
 - Score with the time the server received the answer. Ignore client timestamps.
+- Shuffle cards with `crypto.getRandomValues`, never `Math.random`.
 - Timers use Durable Object alarms with the phase and deadline in storage. Never `setTimeout`.
 - Keep `static options = { hibernate: true }` on the Room.
 - One answer per player per question. Ignore late answers.

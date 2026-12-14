@@ -64,7 +64,7 @@ export const trivia: GameModule<Game, TriviaSettings> = {
   },
 
   act(game, id, intent, now, connected) {
-    if (!canAnswer(game, id, intent.questionIndex, now)) return null;
+    if (intent.type !== "answer" || !canAnswer(game, id, intent.questionIndex, now)) return null;
     game.answers.push({ id, choice: intent.choice, at: now });
     return everyoneDone(game, connected, trivia.done) ? reveal(game, now) : [];
   },

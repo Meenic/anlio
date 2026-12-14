@@ -643,3 +643,23 @@ What each game needs beyond the split:
 Claude's order is now the bracket second, Blackjack with everyone at once third and Battleship last: each needs less from the room than the one after it. The bracket replaces Closest number as the pick for the second game, since it tests the split with a different flow and Closest number mostly repeats trivia.
 
 2026-12-14: The owner picked Blackjack, with everyone playing at once, as the second game, and the bracket as the third. Blackjack needs no new content, and like the bracket it needs nothing from the room beyond the split. Unlike trivia, a player can act several times in a round, hitting until they stand, so a player's ✓ means "done" (stood, bust or doubled), and a round ends early once every connected player is done. A player still playing at the deadline stands.
+
+## D53. Blackjack's rules
+
+2026-12-14
+
+Blackjack is the second game ([D52](#d52-more-games-share-one-room-picked-in-the-lobby)). Everyone plays their own hand against the dealer at the same time, for chips that are the score. The owner picked the rules below from Claude's recommendations.
+
+- Every player starts each game with 1,000 chips and bets 100 a hand, or all they have when that's less. A player with no chips sits out the rest of the game, marked done. A fixed bet keeps each round one phase; a picked bet would need a betting phase every round and about 14 more rows written per round with 12 players. bloob.io plays for points by default, 5 for a won hand, and its "Bet only" preset gives everyone 25 points to bet ([bloob.io](https://bloob.io/articles/blackjack-rules)).
+- The moves are hit, stand and double. Double takes one more card and stands, only on the first two cards and only with chips to cover twice the bet. A hand that reaches 21 stands by itself. Split, insurance and surrender wait.
+- A win pays 1:1 and a natural blackjack 3:2, rounded down: 150 on 100. A natural ends that player's turn at the deal. On bloob.io a natural is an ordinary 21 unless a lobby setting turns it on.
+- The dealer stands on every 17, soft ones included, as bloob.io does by default. The dealer peeks: with a blackjack, the round goes straight to the dealer's turn, so nobody doubles into a hidden one.
+- Each round shuffles a fresh shoe of 2 decks, bloob.io's default, with Fisher–Yates and `crypto.getRandomValues` ([MDN](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues)). A 32-bit value past the last whole multiple of the range is drawn again, so no card is likelier than another. A shoe that runs out mid-round shuffles a new one; 13 hands of 3 cards use 39 of its 104.
+- Chips change only on the dealer's turn, by what each hand won or lost, so the scores don't drop at the deal and come back.
+- A player who is away is dealt in like everyone else, and their hand stands when play ends, as D52's notes say for a player still playing at the deadline. Their chips can still change while they're gone.
+- The host picks 5, 10, 15 or 20 rounds, 10 by default like bloob.io, and 10, 15, 20 or 30 seconds for each round's play, 20 by default. A round ends early once every connected player is done, and a hand still playing at the deadline stands (D52's notes). The dealer's turn then shows for 5 seconds.
+- One message, `table`, carries the whole table to everyone on each change: every hand, the dealer's face-up card, and on the dealer's turn all the dealer's cards and each player's result. The hidden card stays on the server until then.
+- The game picker is a segmented control above the game's settings, one segment per game with its icon over its name. Material Design gives segmented buttons 2 to 5 choices, with labels that don't wrap ([Material 3](https://m3.material.io/components/segmented-buttons/guidelines)); it now points to connected button groups for the same job. Everyone else sees one line, such as "Blackjack · 10 rounds · 20 s each". Switching games sends that game's settings as this page last saw them, else its defaults.
+- In Turkish the game stays "Blackjack", as on bloob.io's Turkish pages, with "Krupiye" for the dealer, "fiş" for chips, and bloob.io's "Kart çek", "Dur" and "İkiye katla" for the moves. Trivia is "Bilgi yarışması", bloob.io's name for it.
+- Double sits on its own row under Hit and Stand: "İkiye katla" doesn't fit a third of the card on one line.
+- A round writes the game once per move, plus the game and its alarm at the deal and an alarm when play ends: about 2 rows per player and 3 more. With 12 players making 2 moves each, that is 27 a round and about 270 over 10 rounds, or about 290 with the seats and settings, under D52's estimate of 300 to 350.

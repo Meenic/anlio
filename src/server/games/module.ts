@@ -39,8 +39,8 @@ export type GameModule<G extends BaseGame, S> = {
     now: number,
     connected: Set<string>,
   ): ServerMessage[] | null;
-  // The current phase's end has passed. Not called once the game is over.
-  onAlarm(game: G, now: number): ServerMessage[];
+  // The current phase's end has passed, and someone is connected. Not called once the game is over.
+  onAlarm(game: G, now: number, connected: Set<string>): ServerMessage[];
   // A player's socket closed and others are still connected.
   onLeave(game: G, now: number, connected: Set<string>): ServerMessage[] | null;
   // What a joiner needs to catch up with the others before the game is over.
