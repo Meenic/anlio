@@ -71,6 +71,35 @@ Games besides trivia share the one room, and the host picks the game in the lobb
 
 - [x] Trivia moved behind a game module in `games/` folders, with no change in behaviour ([D52](DECISIONS.md#d52-more-games-share-one-room-picked-in-the-lobby))
 - [x] Blackjack in its own folders, with its screens and its strings in both languages, and a game picker in the lobby above the settings. Everyone plays at once against the dealer, with hit, stand and double, and the dealer stands on 17 ([D53](DECISIONS.md#d53-blackjacks-rules))
+
+### Connections
+
+- [ ] Connection bugs got past the unit tests. Add tests that run the Room itself ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
+- [ ] A trivia answer tapped while disconnected is lost and the buttons stay locked. PartySocket 1.3.0 sends queued messages before `onopen`, so they reach the Room before `join`. The Room drops chat the same way. Blackjack now waits to rejoin before sending moves.
+- [x] Blackjack waits for your own hand to change after a move. The Room ignores a second Hit on the same cards ([D53](DECISIONS.md#d53-blackjacks-rules)).
+- [ ] Reload after answering and you can pick again. The click plays, but the Room keeps your first answer. The page ignores your `answered` flag.
+- [ ] PartyServer broadcasts to every open socket, including ones that never joined. A page can show the room before `welcome`, and someone without a seat can watch.
+
+These take a modified client or rare timing.
+
+- [ ] A second `join` with another token on the same socket skips `onLeave`. A question or round can run to the deadline even when everyone still connected is done.
+- [ ] An unjoined socket closing in an empty room restarts the 2-minute wait before cleanup.
+- [ ] A replaced socket keeps its seat id while closing. An answer still on its way may count ahead of the new socket's answer.
+- [ ] An alarm firing as the last player leaves might clear the room early. Check this in `workerd` first.
+
+### Trivia
+
+- [ ] When a level runs out, repeats can appear before the last unseen questions in the same game. [DEVELOPMENT.md](DEVELOPMENT.md#what-works-today) says every question comes up before any repeat. Fix the wording or, if the owner prefers, change the order.
+- [ ] The next question may appear for one frame with the previous answer marks. Check in a browser first.
+
+### Accessibility
+
+- [ ] A screen reader can't tell how much time is left from the timer bar.
+- [ ] Home's placeholders (`muted-faint` on `mist`) have 2.33:1 contrast, below [WCAG's 4.5:1](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+- [ ] With four picks on one option, “Electromagnetic” may overlap the avatars in the reveal. Check at 375 px.
+
+### Next game
+
 - [ ] The this-or-that bracket: two options at a time, the majority's pick goes through, and points for picking with the majority. Its lists are ours, approved like the questions (D52's notes).
 
 ## Owner decisions
@@ -85,5 +114,7 @@ Sounds, then animations.
 ## Later
 
 - 2026-12-08: Switch to pull requests with required CI once someone else contributes or deploys run from `main`. Until then, commits go straight to `main` ([D14](DECISIONS.md#d14-commit-straight-to-main)).
-- 2026-12-08: Tests that run the Room Durable Object, once a bug gets past the unit tests ([D15](DECISIONS.md#d15-tests-for-pure-logic-first)).
 - 2026-12-13: Trivia modes, if friends want more variety. bloob.io's trivia offers several ways to score (speed, answering first, a fixed amount, points that grow, streak bonuses), teams, and "Hardcore Versus", where after the first few questions one wrong answer knocks you out ([bloob.io](https://bloob.io/trivia)). A streak bonus fits best: a host setting and a change to the server's scoring. Elimination also needs knocked-out players shown as out, and teams need screens for picking sides.
+- [ ] Anyone can look up the answer in the public question bank before the reveal. Keep the bank public and add a dated note to [D2](DECISIONS.md#d2-the-server-runs-the-game) explaining that a modified client can do this.
+- [ ] Invisible Unicode format characters (`\p{Cf}`, such as `U+200B`) get through nickname cleaning. A name can look blank or identical to another player's.
+- [ ] Each name or settings change writes a row with no rate limit. Repeated changes can use up the day's writes for every room.

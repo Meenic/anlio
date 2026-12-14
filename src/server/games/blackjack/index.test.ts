@@ -30,6 +30,8 @@ function game(shoe: Card[] = []): Game {
   };
 }
 
+const hit = { type: "move", round: 2, cardCount: 2, move: "hit" } as const;
+const stand = { ...hit, move: "stand" } as const;
 const both = new Set(["ana", "bo"]);
 const table = (sent: ServerMessage[] | null) => sent?.[0] as TableMessage;
 
@@ -65,28 +67,38 @@ describe("the blackjack module", () => {
 
   it("deals a hit to the player and tells everyone", () => {
     const g = game(["4C"]);
-    const sent = blackjack.act(g, "bo", { type: "move", round: 2, move: "hit" }, NOW, both);
+    const sent = blackjack.act(g, "bo", hit, NOW, both);
     expect(g.hands.bo.cards).toEqual(["5S", "6H", "4C"]);
     expect(table(sent).hands.bo.cards).toEqual(["5S", "6H", "4C"]);
     expect(blackjack.done(g, "bo")).toBe(false);
   });
 
+  it("ignores a second move on the same cards, then accepts a fresh hit", () => {
+    const g = game(["2H", "4C"]);
+    blackjack.act(g, "bo", hit, NOW, both);
+    expect(blackjack.act(g, "bo", hit, NOW, both)).toBeNull();
+    expect(blackjack.act(g, "bo", stand, NOW, both)).toBeNull();
+    expect(g.shoe).toEqual(["2H"]);
+    blackjack.act(g, "bo", { ...hit, cardCount: 3 }, NOW, both);
+    expect(g.hands.bo.cards).toEqual(["5S", "6H", "4C", "2H"]);
+  });
+
   it("ignores moves from another round, after the deadline, or not allowed", () => {
     const g = game(["4C"]);
-    expect(blackjack.act(g, "bo", { type: "move", round: 1, move: "hit" }, NOW, both)).toBeNull();
+    expect(blackjack.act(g, "bo", { ...hit, round: 1 }, NOW, both)).toBeNull();
     const late = NOW + 10_001;
-    expect(blackjack.act(g, "bo", { type: "move", round: 2, move: "hit" }, late, both)).toBeNull();
-    expect(blackjack.act(g, "cy", { type: "move", round: 2, move: "hit" }, NOW, both)).toBeNull();
+    expect(blackjack.act(g, "bo", hit, late, both)).toBeNull();
+    expect(blackjack.act(g, "cy", hit, NOW, both)).toBeNull();
     g.hands.bo.status = "stood";
-    expect(blackjack.act(g, "bo", { type: "move", round: 2, move: "hit" }, NOW, both)).toBeNull();
+    expect(blackjack.act(g, "bo", hit, NOW, both)).toBeNull();
     expect(g.shoe).toEqual(["4C"]);
   });
 
   it("goes to the dealer's turn once every connected player is done", () => {
     const g = game(["4C"]);
-    blackjack.act(g, "ana", { type: "move", round: 2, move: "stand" }, NOW, both);
+    blackjack.act(g, "ana", stand, NOW, both);
     expect(g.phase).toBe("play");
-    const sent = blackjack.act(g, "bo", { type: "move", round: 2, move: "stand" }, NOW, both);
+    const sent = blackjack.act(g, "bo", stand, NOW, both);
     expect(g.phase).toBe("dealer");
     expect(g.endsAt).toBe(NOW + 5_000);
     // Ana's 19 beats 17; Bo's 11 loses.
@@ -99,13 +111,7 @@ describe("the blackjack module", () => {
 
   it("doesn't wait for a player who is away", () => {
     const g = game();
-    const sent = blackjack.act(
-      g,
-      "ana",
-      { type: "move", round: 2, move: "stand" },
-      NOW,
-      new Set(["ana"]),
-    );
+    const sent = blackjack.act(g, "ana", stand, NOW, new Set(["ana"]));
     expect(g.phase).toBe("dealer");
     expect(g.hands.bo.status).toBe("stood");
     expect(table(sent).dealer).toEqual(["10S", "7H"]);
@@ -154,19 +160,19 @@ describe("the blackjack module", () => {
 
 describe("blackjack's messages", () => {
   it("accepts a move", () => {
-    expect(blackjack.parseIntent({ type: "move", round: 0, move: "double" })).toEqual({
-      type: "move",
-      round: 0,
-      move: "double",
-    });
+    const double = { ...hit, round: 0, move: "double" };
+    expect(blackjack.parseIntent(double)).toEqual(double);
   });
 
   it("refuses a broken move", () => {
-    expect(blackjack.parseIntent({ type: "move", round: -1, move: "hit" })).toBeNull();
-    expect(blackjack.parseIntent({ type: "move", round: 1.5, move: "hit" })).toBeNull();
-    expect(blackjack.parseIntent({ type: "move", round: "1", move: "hit" })).toBeNull();
-    expect(blackjack.parseIntent({ type: "move", round: 1, move: "split" })).toBeNull();
-    expect(blackjack.parseIntent({ type: "move", round: 1 })).toBeNull();
+    for (const round of [-1, 1.5, "1"]) {
+      expect(blackjack.parseIntent({ ...hit, round })).toBeNull();
+    }
+    for (const cardCount of [undefined, 1, 2.5, "2"]) {
+      expect(blackjack.parseIntent({ ...hit, cardCount })).toBeNull();
+    }
+    expect(blackjack.parseIntent({ ...hit, move: "split" })).toBeNull();
+    expect(blackjack.parseIntent({ ...hit, move: undefined })).toBeNull();
   });
 
   it("checks the settings", () => {

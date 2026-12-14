@@ -28,8 +28,8 @@ export const DEFAULT_BLACKJACK_SETTINGS: BlackjackSettings = {
   timeLimit: 20_000,
 };
 
-// `round` is the round the player saw, so a move from an earlier one is ignored.
-export type BlackjackIntent = { type: "move"; round: number; move: Move };
+// The round and hand size the player acted on.
+export type BlackjackIntent = { type: "move"; round: number; cardCount: number; move: Move };
 
 // "playing" until the player is done. "out": no chips left, so no hand.
 export type HandStatus = "playing" | "stood" | "bust" | "blackjack" | "out";

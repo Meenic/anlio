@@ -100,7 +100,7 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [results, setResults] = useState<ResultsMessage | null>(null);
   const trivia = useTrivia(send);
-  const blackjack = useBlackjack(send);
+  const blackjack = useBlackjack(sendNow);
   // Each game's latest settings, so switching back keeps them.
   const settingsByGame = useRef<Partial<Record<GameKind, Settings>>>({});
   const [error, setError] = useState<ErrorCode | null>(null);
@@ -121,6 +121,7 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
     },
     onClose(event) {
       setConnected(false);
+      blackjack.disconnect();
       if (event.code === REPLACED_CLOSE_CODE) setReplaced(true);
       if (event.code === ROOM_FULL_CLOSE_CODE) {
         if (readyNow.current) setFull(true);
@@ -136,6 +137,7 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
       switch (msg.type) {
         case "welcome":
           setSelfId(msg.id);
+          blackjack.receive(msg);
           rememberToken(room, seat.token);
           break;
         case "state":
@@ -183,7 +185,12 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
   });
 
   function send(msg: ClientMessage) {
-    socket.send(JSON.stringify(msg));
+    return socket.send(JSON.stringify(msg));
+  }
+
+  // PartySocket flushes queued messages before join.
+  function sendNow(msg: ClientMessage) {
+    return socket.readyState === WebSocket.OPEN && send(msg);
   }
 
   // Shown straight away; the next state confirms or undoes it.

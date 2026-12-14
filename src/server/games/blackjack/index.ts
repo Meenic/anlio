@@ -43,10 +43,12 @@ export const blackjack: GameModule<Game, BlackjackSettings> = {
 
   parseIntent(raw): BlackjackIntent | null {
     if (raw.type !== "move") return null;
-    const { round, move } = raw;
-    if (!Number.isInteger(round) || (round as number) < 0) return null;
+    const { round, cardCount, move } = raw;
+    if (typeof round !== "number" || !Number.isSafeInteger(round) || round < 0) return null;
+    if (typeof cardCount !== "number" || !Number.isSafeInteger(cardCount) || cardCount < 2)
+      return null;
     if (!MOVES.some((m) => m === move)) return null;
-    return { type: "move", round: round as number, move: move as BlackjackIntent["move"] };
+    return { type: "move", round, cardCount, move: move as BlackjackIntent["move"] };
   },
 
   start({ rounds, timeLimit }, players, _kv, now) {
@@ -73,8 +75,9 @@ export const blackjack: GameModule<Game, BlackjackSettings> = {
     if (intent.type !== "move" || game.phase !== "play") return null;
     if (intent.round !== game.round || now > game.deadline) return null;
     const hand = game.hands[id];
+    if (!hand || hand.cards.length !== intent.cardCount) return null;
     const chips = game.players.find((p) => p.id === id)?.score;
-    if (!hand || chips === undefined || !canMove(hand, intent.move, chips)) return null;
+    if (chips === undefined || !canMove(hand, intent.move, chips)) return null;
     applyMove(hand, intent.move, () => draw(game));
     return everyoneDone(game, connected, blackjack.done)
       ? dealerTurn(game, now)
