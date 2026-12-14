@@ -18,15 +18,15 @@ const table: TableMessage = {
 };
 
 describe("blackjackSound", () => {
-  it("plays right for a win and wrong for a loss on the dealer's turn", () => {
-    expect(blackjackSound("dealer", table, "ana")).toBe("right");
-    expect(blackjackSound("dealer", table, "bo")).toBe("wrong");
+  it("plays right for a win and wrong for a loss as soon as the table has results", () => {
+    expect(blackjackSound(table, "ana")).toBe("right");
+    expect(blackjackSound(table, "bo")).toBe("wrong");
   });
 
   it("stays quiet for a push, a player with no result and during play", () => {
-    expect(blackjackSound("dealer", table, "cy")).toBeNull();
-    expect(blackjackSound("dealer", table, "dee")).toBeNull();
-    expect(blackjackSound("play", table, "ana")).toBeNull();
-    expect(blackjackSound("dealer", null, "ana")).toBeNull();
+    expect(blackjackSound(table, "cy")).toBeNull();
+    expect(blackjackSound(table, "dee")).toBeNull();
+    expect(blackjackSound({ ...table, results: undefined }, "ana")).toBeNull();
+    expect(blackjackSound(null, "ana")).toBeNull();
   });
 });

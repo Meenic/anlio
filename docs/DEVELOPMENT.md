@@ -130,7 +130,7 @@ Trivia:
 Blackjack ([D53](DECISIONS.md#d53-blackjacks-rules)):
 
 - `start` sets every player's score to 1,000 chips and deals round 0. A deal shuffles a fresh 2-deck shoe into the game, deals the dealer two cards and every player a hand, and sets the play deadline. If the dealer has a blackjack, or every connected player is already done, it goes straight to the dealer's turn.
-- A `move` counts only for the current round, before the deadline, from a player whose hand is still playing, and for a double, whose chips cover it. It changes the hand in place and sends `table`, or moves to the dealer's turn once every connected player is done. The phase's alarm doesn't move, so a move writes one row.
+- A `move` counts only for the current round, before the deadline, from a player whose hand is still playing, and for a double, whose chips cover it. It changes the hand in place and sends `table`, or moves to the dealer's turn once every connected player is done. Each accepted move writes one row for the game. A move that ends play writes a second row to set the dealer's alarm unless the deadline stays the same.
 - The dealer's turn stands every hand still playing, draws the dealer to 17, pays each hand into its player's score and shows for 5 seconds. Its alarm deals the next round, or after the last one shows the results.
 - `table` leaves out the dealer's second card until the dealer's turn. A player who joins mid-game gets the current `table`.
 

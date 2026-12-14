@@ -45,7 +45,7 @@ export function Room({ room, name, onReady, onFail }: Props) {
     let sound = null;
     if (phase === "results") sound = "results" as const;
     else if (state.game === "trivia") sound = triviaSound(phase, trivia, selfId);
-    else sound = blackjackSound(phase, blackjack.table, selfId);
+    else if (phase !== "lobby") sound = blackjackSound(blackjack.table, selfId);
     if (sound && (!watching || sound === "results")) playSound(sound);
   }, [step, phase, state.game, trivia, blackjack.table, watching, selfId]);
 
