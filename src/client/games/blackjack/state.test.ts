@@ -13,6 +13,7 @@ const table: TableMessage = {
   timeLimit: 10_000,
   timeLeft: 8_000,
   dealer: ["5H"],
+  bets: { ana: 100, bo: 100 },
   hands: {
     ana: { cards: ["4D", "2S"], bet: 100, status: "playing" },
     bo: { cards: ["AH", "AD"], bet: 100, status: "playing" },

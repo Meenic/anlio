@@ -516,6 +516,8 @@ describe("blackjack", () => {
     ana.client.send({ type: "move", round: 0, cardCount: 2, move: "double" });
     expect(await ana.client.take("table")).toMatchObject({
       phase: "dealer",
+      bets: { [ana.id]: 500 },
+      hands: { [ana.id]: { bet: 1000 } },
       results: { [ana.id]: { change: -1000 } },
     });
     await expire(stub, 5_000);

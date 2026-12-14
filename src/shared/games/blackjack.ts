@@ -62,11 +62,12 @@ type Table = {
   // Duration and time remaining in this phase, in ms.
   timeLimit: number;
   timeLeft: number;
+  // Confirmed opening stakes, unchanged by Double.
+  bets: Record<string, number>;
 };
 
 export type BettingTable = Table & {
   phase: "betting";
-  bets: Record<string, number>;
   previousBets: Record<string, number>;
 };
 

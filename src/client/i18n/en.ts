@@ -1,4 +1,4 @@
-import type { HandStatus } from "../../shared/games/blackjack";
+import type { HandStatus, Rank, Suit } from "../../shared/games/blackjack";
 import type { CategoryId } from "../../shared/games/trivia";
 import type { ChatPhraseId, ErrorCode, GameKind } from "../../shared/protocol";
 
@@ -92,7 +92,7 @@ export const en = {
     title: (n: number, total: number) => `Round ${n} of ${total}`,
     dealer: "Dealer",
     you: "You",
-    chips: (n: number) => `${n} chips`,
+    chips: (n: number) => `${n.toLocaleString("en")} chips`,
     bet: (n: number) => `Bet ${n}`,
     betting: "Place bets",
     secondsUnit: "s",
@@ -105,7 +105,15 @@ export const en = {
     confirmed: (n: number) => `${n} locked in`,
     pending: "Waiting for bet",
     skipped: "You missed the bet. You're sitting out this round.",
-    total: (total: number, soft: boolean) => (soft ? `Soft ${total}` : `${total}`),
+    move: "Your move",
+    dealerTurn: "Dealer’s turn",
+    friends: "Friends",
+    playing: (n: number) => `${n} still playing`,
+    doubled: "Doubled",
+    card: (rank: Rank, suit: Suit) => {
+      const name = { A: "Ace", J: "Jack", Q: "Queen", K: "King" };
+      return `${rank in name ? name[rank as keyof typeof name] : rank} of ${{ S: "spades", H: "hearts", D: "diamonds", C: "clubs" }[suit]}`;
+    },
     // Read by screen readers in place of the dealer's face-down card.
     hidden: "face-down card",
     hit: "Hit",
@@ -113,18 +121,16 @@ export const en = {
     double: "Double",
     status: {
       playing: "playing",
-      stood: "stood",
-      bust: "bust",
-      blackjack: "blackjack",
+      stood: "Stood",
+      bust: "Bust",
+      blackjack: "Blackjack!",
       out: "out of chips",
       skipped: "sitting out",
     } satisfies Record<HandStatus, string>,
     win: (n: number) => `You win! +${n}`,
-    blackjack: (n: number) => `Blackjack! +${n}`,
     push: "Push. +0",
     lose: (n: number) => `You lose. −${n}`,
-    bust: (n: number) => `Bust. −${n}`,
-    done: "Done. Waiting for the others…",
+    done: "Waiting for others…",
     out: "You're out of chips, so you sit out the rest of this game.",
     watching: "You joined mid-game, so you're watching. You'll play from the next one.",
   },

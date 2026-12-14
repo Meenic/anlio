@@ -36,8 +36,8 @@ export function Room({ room, name, onReady, onFail }: Props) {
     gameScreen = blackjackScreen({ phase, blackjack, players, selfId, watching, t });
   }
 
-  // Once per new screen, not per message.
-  const step = gameScreen?.screen ?? phase;
+  // Blackjack keeps one screen across phases.
+  const step = gameScreen?.soundKey ?? gameScreen?.screen ?? phase;
   const lastStep = useRef(step);
   useEffect(() => {
     if (step === lastStep.current) return;
@@ -55,6 +55,7 @@ export function Room({ room, name, onReady, onFail }: Props) {
       selfId={selfId}
       scores={playing}
       points={gameScreen?.points}
+      details={gameScreen?.playerDetails}
       messages={messages}
       chat={chat}
     />

@@ -181,13 +181,13 @@ export function tableMessage(game: Game, now: number): TableMessage {
     round: game.round,
     total: game.rounds,
     timeLeft: Math.max(game.endsAt - now, 0),
+    bets: game.bets ?? {},
   };
   if (game.phase === "betting") {
     return {
       ...table,
       phase: "betting",
       timeLimit: BETTING_MS,
-      bets: game.bets,
       previousBets: game.previousBets,
     };
   }

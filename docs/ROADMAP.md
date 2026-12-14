@@ -80,7 +80,7 @@ The owner approved [D54](DECISIONS.md#d54-blackjack-betting-and-table-pacing). I
 
 - [x] **1. Move acknowledgement** (`6bc25b6`). Blackjack waits for your own hand to change. The Room ignores a second Hit on the same cards. Reconnecting waits for a fresh table ([D53](DECISIONS.md#d53-blackjacks-rules)).
 - [x] **2. Player bets.** [Simultaneous betting](DECISIONS.md#betting-with-friends), server checks, chip picker, missed bets and reconnects. The deal is still instant. Saved hands finish on their existing terms. [Step 2 costs](DECISIONS.md#blackjack-on-workers-free) include the betting window.
-- [ ] **3. Table and cards.** Build the [phone and desktop layouts](DECISIONS.md#the-blackjack-table), card faces and backs, shoe, chip stacks and hand feedback. Keep chat and the table mounted across phases. Fix the full-room overflow.
+- [x] **3. Table and cards.** [Phone and desktop tables](DECISIONS.md#the-blackjack-table), original cards, shoe, chip stacks and hand feedback. The table and chat stay mounted. Full rooms use a scrolling sidebar or an expandable list.
 - [ ] **4. Dealing and payouts.** Add the [timed deal and dealer sequence](DECISIONS.md#dealing-and-settlement), including naturals, the final Hit or Double, catch-up, hidden cards, delayed score display and countdown. Check [Room costs](DECISIONS.md#blackjack-on-workers-free) again.
 - [ ] **5. Sounds and final polish.** Sync [generated sounds](DECISIONS.md#blackjack-sounds) with the visible cards and payout. Tune timing, reduced motion, keyboard use and both languages in small and full rooms.
 

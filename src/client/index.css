@@ -13,6 +13,10 @@
   --color-mist: #f1eefc;
   --color-white: #ffffff;
   --color-danger: #c0143c;
+  --color-grape: #694cd5;
+  --color-violet: #392785;
+  --color-lilac: #c6baff;
+  --color-chalk: #c6baff52;
 
   /* See-through colours carry their alpha: muted at 60%, black at 25%. */
   --color-muted-faint: #6b639099;

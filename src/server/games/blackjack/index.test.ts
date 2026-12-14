@@ -38,6 +38,16 @@ const both = new Set(["ana", "bo"]);
 const table = (sent: ServerMessage[] | null) => sent?.[0] as HandTable;
 
 describe("tableMessage", () => {
+  it("keeps the opening stake on catch-up after a Double", () => {
+    const g = game(["8D"]);
+    blackjack.act(g, "bo", { ...hit, move: "double" }, NOW, both);
+    expect(blackjack.catchUp(g, NOW)[0]).toMatchObject({
+      phase: "play",
+      bets: { bo: 100 },
+      hands: { bo: { bet: 200, status: "stood" } },
+    });
+  });
+
   it("hides the dealer's second card until the dealer's turn", () => {
     const g = game();
     expect(tableMessage(g, NOW)).toMatchObject({ dealer: ["10S"] });

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import type { Player } from "../../shared/protocol";
 import type { ChatBubble as Bubble, Chat } from "../useRoom";
 import { chatEmoji, chatPhrase } from "../chat";
@@ -13,6 +13,8 @@ type Props = {
   selfId: string;
   // Scores and ✓ marks; off in the lobby.
   scores?: boolean;
+  details?: (player: Player) => ReactNode;
+  compact?: boolean;
   points?: Record<string, number>;
   messages?: Record<string, Bubble>;
   // Makes this player's own row open the chat picker.
@@ -20,17 +22,28 @@ type Props = {
 };
 
 // Highest score first, ties in join order, watchers last.
-export function PlayerList({ players, selfId, scores, points, messages, chat }: Props) {
+export function PlayerList({
+  players,
+  selfId,
+  scores,
+  points,
+  messages,
+  chat,
+  details,
+  compact,
+}: Props) {
   const [picking, setPicking] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const sorted = [...players].sort(
     (a, b) => Number(a.watching) - Number(b.watching) || b.score - a.score,
   );
   return (
     <>
-      <h2 className="mb-3 text-lg font-bold">{t.players.heading(players.length)}</h2>
-      <ul className="grid grid-cols-1 gap-1">
+      {!compact && <h2 className="mb-3 text-lg font-bold">{t.players.heading(players.length)}</h2>}
+      <ul
+        className={`${details ? (compact ? "max-h-72 overflow-y-auto" : "max-h-[calc(92dvh-8rem)] overflow-y-auto") : ""} grid grid-cols-1 gap-1`}
+      >
         {sorted.map((p) => {
           const self = p.id === selfId;
           const status = [
@@ -43,6 +56,7 @@ export function PlayerList({ players, selfId, scores, points, messages, chat }: 
           const row = (
             <>
               <Avatar
+                small={!!details}
                 name={p.name}
                 colour={p.colour}
                 emoji={chatEmoji(message)}
@@ -61,7 +75,7 @@ export function PlayerList({ players, selfId, scores, points, messages, chat }: 
                   <span className="block text-sm text-muted">{status.join(" · ")}</span>
                 )}
               </span>
-              {scores && p.answered && (
+              {scores && !details && p.answered && (
                 <span className="flex text-mint-edge motion-safe:animate-grow">
                   <CheckIcon />
                   <span className="sr-only">{t.players.answered}</span>
@@ -76,43 +90,46 @@ export function PlayerList({ players, selfId, scores, points, messages, chat }: 
                 <span
                   className={`font-bold tabular-nums ${gained !== 0 ? "motion-safe:animate-pop" : ""}`}
                 >
-                  {p.score}
+                  {details ? p.score.toLocaleString(lang) : p.score}
                 </span>
               )}
+              {details?.(p)}
             </>
           );
-          const look = "flex w-full items-center gap-3 rounded-2xl px-2 py-1.5 text-left";
+          const look = `${details ? "flex-wrap gap-x-2 gap-y-1 -outline-offset-2" : "gap-3"} flex w-full items-center rounded-2xl px-2 py-1.5 text-left`;
           return (
             <li
               key={p.id}
-              className={`relative rounded-2xl motion-safe:animate-enter ${self ? "bg-mist" : ""}`}
+              className={`${details ? "" : "relative"} rounded-2xl motion-safe:animate-enter ${self ? "bg-mist" : ""}`}
             >
-              {self && chat ? (
-                <button
-                  type="button"
-                  ref={opener}
-                  aria-haspopup="dialog"
-                  aria-expanded={picking}
-                  onClick={() => setPicking(!picking)}
-                  className={`${look} cursor-pointer tap-highlight-none`}
-                >
-                  {row}
-                  <span className="sr-only">{t.chat.opens}</span>
-                </button>
-              ) : (
-                <div className={look}>{row}</div>
-              )}
-              <ChatBubble
-                message={chatPhrase(message, t)}
-                place="inset-y-0 left-15 items-center"
-                tail="left"
-              />
+              <div className="relative">
+                {self && chat ? (
+                  <button
+                    type="button"
+                    ref={opener}
+                    aria-haspopup="dialog"
+                    aria-expanded={picking}
+                    onClick={() => setPicking(!picking)}
+                    className={`${look} cursor-pointer tap-highlight-none`}
+                  >
+                    {row}
+                    <span className="sr-only">{t.chat.opens}</span>
+                  </button>
+                ) : (
+                  <div className={look}>{row}</div>
+                )}
+                <ChatBubble
+                  message={chatPhrase(message, t)}
+                  place={details ? "top-1.5 left-12" : "inset-y-0 left-15 items-center"}
+                  tail="left"
+                />
+              </div>
               {self && chat && picking && (
                 <ChatPicker
                   chat={chat}
                   opener={opener}
                   onClose={() => setPicking(false)}
-                  place="top-full left-0 mt-1"
+                  place={details ? "top-10 left-1/2 -translate-x-1/2" : "top-full left-0 mt-1"}
                 />
               )}
             </li>

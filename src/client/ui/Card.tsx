@@ -15,18 +15,19 @@ type Props = {
   children: ReactNode;
 };
 
-// The page: a title on the background above one white card, 420 px wide at most.
+// The title and white card stay mounted throughout a game.
 export function Card({ title, strip, sidebar, screen, langButton, children }: Props) {
+  const table = screen === "blackjack";
   return (
     <div
-      className={`${strip ? "max-md:pt-4" : ""} px-4 pt-[8vh] pb-8 md:flex md:justify-center md:gap-6`}
+      className={`${table ? "px-3 py-3 md:px-5 md:py-[4dvh]" : `${strip ? "max-md:pt-4" : ""} px-4 pt-[8vh] pb-8`} md:flex md:justify-center md:gap-6`}
     >
-      <div className="mx-auto w-full max-w-97 md:mx-0">
-        {strip && <div className="mb-3 md:hidden">{strip}</div>}
+      <div className={`${table ? "max-w-132 min-w-0" : "max-w-97"} mx-auto w-full md:mx-0`}>
+        {strip && <div className={table ? "mb-1.5 md:hidden" : "mb-3 md:hidden"}>{strip}</div>}
         {/* The title stays clear of the buttons, and is centred from md. */}
-        <div className="relative mb-6">
+        <div className={table ? "relative mb-2 md:mb-4" : "relative mb-6"}>
           <h1
-            className={`${langButton ? "pr-36 md:pl-36" : "pr-12 md:pl-12"} text-center text-4xl font-bold text-white`}
+            className={`${table ? "px-11 text-2xl leading-10 md:text-3xl md:leading-10" : langButton ? "pr-36 text-4xl md:pl-36" : "pr-12 text-4xl md:pl-12"} text-center font-bold text-white`}
           >
             {title}
           </h1>
@@ -35,7 +36,7 @@ export function Card({ title, strip, sidebar, screen, langButton, children }: Pr
             <MuteButton />
           </div>
         </div>
-        <main className="rounded-3xl bg-white p-6">
+        <main className={`${table ? "p-3.5 md:p-5" : "p-6"} rounded-3xl bg-white`}>
           <div key={screen} className="motion-safe:animate-enter">
             {children}
           </div>
@@ -43,7 +44,9 @@ export function Card({ title, strip, sidebar, screen, langButton, children }: Pr
       </div>
       {/* mt-16 lines it up with the card. */}
       {sidebar && (
-        <aside className="hidden w-72 shrink-0 self-start rounded-3xl bg-white p-4 md:mt-16 md:block">
+        <aside
+          className={`${table ? "relative mt-14 w-72 lg:w-84" : "mt-16 w-72"} hidden shrink-0 self-start rounded-3xl bg-white p-4 md:block`}
+        >
           {sidebar}
         </aside>
       )}

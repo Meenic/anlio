@@ -1,178 +1,222 @@
-import {
-  type Hand,
-  type HandResult,
-  type HandTable,
-  handValue,
-} from "../../../shared/games/blackjack";
+import { type HandResult, type HandTable, handValue } from "../../../shared/games/blackjack";
 import type { Player } from "../../../shared/protocol";
 import type { Messages } from "../../i18n/en";
 import { useLang } from "../../i18n/lang";
-import { Avatar } from "../../ui/Avatar";
 import { Button } from "../../ui/Button";
-import { CheckIcon, ClockIcon, CrossIcon } from "../../ui/icons";
+import { CheckIcon, CrossIcon } from "../../ui/icons";
 import { TimerBar } from "../../ui/TimerBar";
-import { Cards } from "./PlayingCard";
-import type { BlackjackState } from "./state";
+import { Betting } from "./Betting";
+import { Stake } from "./Chips";
+import { Friends, HandStatus, Total } from "./Friends";
+import { Cards, Shoe } from "./PlayingCard";
+import type { BlackjackState, TimedTable } from "./state";
 
 type Props = {
-  table: HandTable & { endsAt: number };
+  table: TimedTable;
   blackjack: BlackjackState;
   players: Player[];
   selfId: string;
   watching: boolean;
 };
 
-// The dealer, this player's hand and moves, then everyone else's hands.
 export function Table({ table, blackjack, players, selfId, watching }: Props) {
-  const { t } = useLang();
-  const dealerTurn = table.phase === "dealer";
-  const own = table.hands[selfId];
-  const chips = players.find((p) => p.id === selfId)?.score ?? 0;
-  const others = players.filter((p) => p.id !== selfId && table.hands[p.id]);
-  const othersLeft = players.some((p) => p.id !== selfId && !p.watching && !p.away && !p.answered);
-
+  const {
+    t: { blackjack: b },
+  } = useLang();
+  const playing = table.phase === "play" && table.hands[selfId]?.status === "playing";
+  const remaining =
+    table.phase === "play"
+      ? players.filter((p) => p.id !== selfId && !p.away && table.hands[p.id]?.status === "playing")
+          .length
+      : 0;
+  const title =
+    table.phase === "betting"
+      ? b.betting
+      : table.phase === "dealer"
+        ? b.dealerTurn
+        : playing
+          ? b.move
+          : b.done;
   return (
     <>
-      {!dealerTurn && <TimerBar endsAt={table.endsAt} timeLimit={table.timeLimit} />}
-
-      <section className="mt-5">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 className="font-bold">{t.blackjack.dealer}</h2>
-          <Total cards={table.dealer} t={t} />
-        </div>
-        <div className="mt-2">
-          <Cards cards={table.dealer} hidden={!dealerTurn} />
-        </div>
-      </section>
-
-      {own && own.bet > 0 && (
-        <section className="mt-5 rounded-2xl bg-mist p-3">
-          <div className="flex items-baseline justify-between gap-3 text-sm font-semibold text-muted">
-            <span>
-              {t.blackjack.you} · {t.blackjack.chips(chips)}
-            </span>
-            <span>{t.blackjack.bet(own.bet)}</span>
-          </div>
-          <div className="mt-2 flex items-end justify-between gap-3">
-            <Cards cards={own.cards} />
-            <Total cards={own.cards} t={t} big />
-          </div>
-        </section>
-      )}
-
-      {dealerTurn && own && table.results?.[selfId] && (
-        <Banner hand={own} result={table.results[selfId]} t={t} />
-      )}
-
-      {!dealerTurn && own?.status === "playing" && !watching && (
-        <div className="mt-4 grid grid-cols-2 gap-3">
-          <Button variant="mint" disabled={blackjack.waiting} onClick={() => blackjack.move("hit")}>
-            {t.blackjack.hit}
-          </Button>
-          <Button
-            variant="pop"
-            disabled={blackjack.waiting}
-            onClick={() => blackjack.move("stand")}
-          >
-            {t.blackjack.stand}
-          </Button>
-          <div className="col-span-2 grid">
-            <Button
-              variant="sky"
-              disabled={blackjack.waiting || own.cards.length !== 2 || chips < own.bet * 2}
-              onClick={() => blackjack.move("double")}
-            >
-              {t.blackjack.double}
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {!dealerTurn && own && own.status !== "playing" && own.bet > 0 && othersLeft && (
-        <p className="mt-4 text-center font-semibold text-muted">{t.blackjack.done}</p>
-      )}
-      {own?.status === "skipped" && (
-        <p className="mt-5 text-center font-semibold text-muted">{t.blackjack.skipped}</p>
-      )}
-      {own?.status === "out" && (
-        <p className="mt-5 text-center font-semibold text-muted">{t.blackjack.out}</p>
-      )}
-      {watching && (
-        <p className="mt-5 text-center font-semibold text-muted">{t.blackjack.watching}</p>
-      )}
-
-      {others.length > 0 && (
-        <ul className="mt-5 grid gap-2">
-          {others.map((p) => (
-            <OtherHand
-              key={p.id}
-              player={p}
-              hand={table.hands[p.id]}
-              change={table.results?.[p.id]?.change}
-              t={t}
+      <div className="mb-2 flex min-h-7 items-center justify-between gap-3 md:mb-3">
+        <h2 className="font-bold md:text-xl" aria-live="polite">
+          {title}
+        </h2>
+        {table.phase !== "dealer" && (
+          <div className="min-w-20 flex-1">
+            <TimerBar
+              endsAt={table.endsAt}
+              timeLimit={table.timeLimit}
+              secondsUnit={b.secondsUnit}
             />
-          ))}
-        </ul>
+          </div>
+        )}
+      </div>
+      {table.phase === "betting" ? (
+        <Betting
+          key={table.round}
+          table={table}
+          players={players}
+          selfId={selfId}
+          watching={watching}
+          waiting={blackjack.waiting}
+          bet={blackjack.bet}
+        />
+      ) : (
+        <Hands
+          table={table}
+          selfId={selfId}
+          remaining={remaining}
+          balance={players.find((p) => p.id === selfId)?.score ?? 0}
+          watching={watching}
+          blackjack={blackjack}
+        />
       )}
+      <Friends remaining={remaining} players={players} table={table} selfId={selfId} />
     </>
   );
 }
 
-function Total({ cards, t, big }: { cards: Hand["cards"]; t: Messages; big?: boolean }) {
-  if (cards.length === 0) return null;
-  const { total, soft } = handValue(cards);
+function Hands({
+  table,
+  selfId,
+  remaining,
+  balance,
+  watching,
+  blackjack,
+}: {
+  table: HandTable;
+  selfId: string;
+  remaining: number;
+  balance: number;
+  watching: boolean;
+  blackjack: BlackjackState;
+}) {
+  const { t } = useLang();
+  const b = t.blackjack;
+  const own = table.hands[selfId];
+  const result = table.results?.[selfId];
+  const doubled = !!own && own.bet > table.bets[selfId];
+  const dealer = table.phase === "dealer";
+  const total = handValue(table.dealer).total;
+  const canPlay = !dealer && own?.status === "playing" && !watching;
   return (
-    <span className={`font-bold tabular-nums ${big ? "text-xl" : ""}`}>
-      {t.blackjack.total(total, soft && total < 21)}
-    </span>
+    <>
+      <div className="relative rounded-2xl bg-radial from-grape to-violet px-3 py-2.5 text-white inset-ring-2 inset-ring-chalk md:p-5">
+        <Shoe />
+        <div className="mb-1 flex gap-2 text-sm font-semibold md:text-base">
+          {b.dealer}
+          {total > 21 && <span>{b.status.bust}</span>}
+          {total === 21 && table.dealer.length === 2 && <span>{b.status.blackjack}</span>}
+        </div>
+        <div
+          className={`${table.dealer.length > 2 ? "pr-10 md:pr-12" : ""} flex items-center justify-center gap-2 md:gap-3`}
+        >
+          <Cards cards={table.dealer} hidden={!dealer} />
+          <Total cards={table.dealer} />
+        </div>
+        {own && own.bet > 0 && (
+          <>
+            <div className="relative my-2 grid place-items-center md:my-4">
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 300 32"
+                preserveAspectRatio="none"
+                className="absolute h-full w-full stroke-chalk"
+                fill="none"
+                strokeWidth="2"
+              >
+                <path d="M0 4Q150 44 300 4" />
+                <path d="M0 10Q150 50 300 10" strokeDasharray="3 5" strokeWidth="1.5" />
+                <path
+                  className="fill-lilac"
+                  stroke="none"
+                  d="m59 10 4 7-4 7-4-7zM241 10l4 7-4 7-4-7z"
+                />
+              </svg>
+              <div className="relative flex rounded-full bg-night px-3 py-1 ring-2 ring-chalk">
+                <Stake amount={own.bet} doubled={doubled} />
+              </div>
+            </div>
+            <div className="flex items-center justify-center gap-2 md:gap-3">
+              <Cards cards={own.cards} />
+              <Total cards={own.cards} />
+            </div>
+            <div className="mt-1 flex justify-between text-sm font-semibold md:text-base">
+              <span>{b.you}</span>
+              <span>{b.chips(balance)}</span>
+            </div>
+          </>
+        )}
+      </div>
+      <div className="grid min-h-33 content-center pt-4">
+        {canPlay && (
+          <div className="grid grid-cols-2 gap-3">
+            <Button
+              variant="mint"
+              disabled={blackjack.waiting}
+              onClick={() => blackjack.move("hit")}
+            >
+              {b.hit}
+            </Button>
+            <Button
+              variant="pop"
+              disabled={blackjack.waiting}
+              onClick={() => blackjack.move("stand")}
+            >
+              {b.stand}
+            </Button>
+            <div className="col-span-2 grid">
+              <Button
+                variant="sky"
+                disabled={blackjack.waiting || own.cards.length !== 2 || balance < own.bet * 2}
+                onClick={() => blackjack.move("double")}
+              >
+                {b.double} · {own.bet * 2}
+              </Button>
+            </div>
+          </div>
+        )}
+        <div role="status" className="text-center font-semibold">
+          {watching && b.watching}
+          {own?.status === "skipped" && b.skipped}
+          {own?.status === "out" && b.out}
+          {own && own.bet > 0 && own.status !== "playing" && (
+            <div
+              className={`${own.status === "blackjack" ? "bg-sun" : own.status === "bust" ? "bg-danger text-white" : "bg-mist"} inline-flex rounded-full px-4 py-1 motion-safe:animate-pop`}
+            >
+              <HandStatus hand={own} doubled={doubled} />
+            </div>
+          )}
+          {result && <Banner result={result} t={t} />}
+        </div>
+        {!canPlay && remaining > 0 && (
+          <p className="mt-2 text-center font-medium text-muted">{b.playing(remaining)}</p>
+        )}
+      </div>
+    </>
   );
 }
 
 // This player's result, like trivia's reveal banner.
-function Banner({ hand, result, t }: { hand: Hand; result: HandResult; t: Messages }) {
-  let banner = { look: "bg-night", icon: <ClockIcon />, text: t.blackjack.push };
+function Banner({ result, t }: { result: HandResult; t: Messages }) {
+  let banner = {
+    look: "bg-night",
+    icon: <span aria-hidden="true">=</span>,
+    text: t.blackjack.push,
+  };
   if (result.change > 0) {
-    const text = result.outcome === "blackjack" ? t.blackjack.blackjack : t.blackjack.win;
-    banner = { look: "bg-mint-edge", icon: <CheckIcon />, text: text(result.change) };
+    banner = { look: "bg-mint-edge", icon: <CheckIcon />, text: t.blackjack.win(result.change) };
   } else if (result.change < 0) {
-    const text = hand.status === "bust" ? t.blackjack.bust : t.blackjack.lose;
-    banner = { look: "bg-danger", icon: <CrossIcon />, text: text(-result.change) };
+    banner = { look: "bg-danger", icon: <CrossIcon />, text: t.blackjack.lose(-result.change) };
   }
   return (
     <div
-      className={`${banner.look} mt-4 flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xl font-bold text-white motion-safe:animate-pop`}
+      className={`${banner.look} mt-2 flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xl font-bold text-white motion-safe:animate-pop`}
     >
       {banner.icon}
       <span className="min-w-0 text-center">{banner.text}</span>
     </div>
-  );
-}
-
-type OtherProps = { player: Player; hand: Hand; change?: number; t: Messages };
-
-// Another player's hand: avatar, name, status, cards and total.
-function OtherHand({ player, hand, change, t }: OtherProps) {
-  const status = hand.status === "playing" ? null : t.blackjack.status[hand.status];
-  return (
-    <li className="flex items-center gap-3">
-      <Avatar name={player.name} colour={player.colour} small />
-      <span className="min-w-0 flex-1">
-        <span className="flex items-baseline gap-2">
-          <span className="truncate font-medium">{player.name}</span>
-          {change !== undefined && change !== 0 && (
-            <span className="text-sm font-semibold text-muted motion-safe:animate-pop">
-              {change > 0 ? `+${change}` : `−${-change}`}
-            </span>
-          )}
-        </span>
-        <span className="block text-sm text-muted">
-          {[hand.bet > 0 && t.blackjack.bet(hand.bet), status].filter(Boolean).join(" · ")}
-        </span>
-      </span>
-      <Cards cards={hand.cards} small />
-      <span className="w-14 shrink-0 text-right">
-        <Total cards={hand.cards} t={t} />
-      </span>
-    </li>
   );
 }

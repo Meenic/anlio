@@ -2,9 +2,10 @@ import { useState } from "react";
 import { type BettingTable, MAX_BET, validBet } from "../../../shared/games/blackjack";
 import type { Player } from "../../../shared/protocol";
 import { useLang } from "../../i18n/lang";
-import { Avatar } from "../../ui/Avatar";
 import { Button } from "../../ui/Button";
-import { TimerBar } from "../../ui/TimerBar";
+import { CheckIcon } from "../../ui/icons";
+import { Chip, Stake } from "./Chips";
+import { Shoe } from "./PlayingCard";
 import type { BlackjackState } from "./state";
 
 const chips = [
@@ -40,94 +41,74 @@ export function Betting({ table, players, selfId, watching, waiting, bet }: Prop
 
   return (
     <>
-      <TimerBar endsAt={table.endsAt} timeLimit={table.timeLimit} secondsUnit={b.secondsUnit} />
-      <div className="mt-3 flex items-baseline justify-between gap-2">
-        <h2 className="text-xl font-bold">{b.betting}</h2>
-        <span className="font-semibold text-muted">{b.ready(ready, eligible.length)}</span>
-      </div>
-      {watching || !balance ? (
-        <p className="mt-4 text-muted">{watching ? b.watching : b.out}</p>
-      ) : (
-        <div className="mt-3 grid gap-4">
-          <div className="flex items-center justify-between gap-2 rounded-2xl bg-mist px-4 py-3 font-semibold">
-            <span className="text-muted">{b.chips(balance)}</span>
-            <span className="flex items-center gap-2 text-xl tabular-nums" role="status">
-              {confirmed && <Stack />}
-              {confirmed ? b.confirmed(confirmed) : b.bet(amount)}
+      <div className="relative grid min-h-32 place-items-center gap-1 rounded-2xl bg-radial from-grape to-violet px-4 py-4 text-white inset-ring-2 inset-ring-chalk md:min-h-40 md:py-6">
+        <Shoe />
+        {watching || !balance ? (
+          <p className="pr-12 font-semibold">{watching ? b.watching : b.out}</p>
+        ) : (
+          <>
+            <span className="font-semibold">{b.chips(balance)}</span>
+            <span
+              role="status"
+              className="flex items-center gap-2 rounded-full bg-night px-5 py-1 text-xl font-bold tabular-nums"
+            >
+              {confirmed ? <Stake amount={confirmed} /> : b.bet(amount)}
             </span>
-          </div>
-          {confirmed ? (
-            <p className="text-center font-semibold text-muted">{b.done}</p>
-          ) : (
-            <>
-              <div className="flex justify-between gap-1 px-1">
-                {chips.map(([value, colour]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    disabled={waiting || amount + value > max}
-                    aria-label={b.addChips(value)}
-                    onClick={() => setAmount(amount + value)}
-                    className={`${colour} grid size-14 cursor-pointer place-items-center rounded-full p-1 font-bold shadow-[0_4px_0] outline-offset-4 enabled:active:translate-y-0.5 disabled:opacity-40 motion-safe:transition-transform motion-safe:enabled:hover:-translate-y-0.5`}
-                  >
-                    <span className="grid size-full place-items-center rounded-full border-4 border-dashed border-white">
-                      {value}
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {shortcuts.map(([label, value]) => (
-                  <button
-                    key={label}
-                    type="button"
-                    className="min-h-11 cursor-pointer rounded-xl bg-mist font-semibold enabled:hover:brightness-95 disabled:opacity-40"
-                    disabled={waiting || value === null || value === amount}
-                    onClick={() => value !== null && setAmount(value)}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <Button
-                variant="mint"
-                disabled={waiting || !validBet(amount, balance)}
-                onClick={() => bet(amount)}
-              >
-                {b.confirm(amount)}
-              </Button>
-            </>
+          </>
+        )}
+      </div>
+      {watching || !balance || confirmed ? (
+        <p
+          className="grid min-h-50 place-content-center justify-items-center gap-2 text-center text-lg font-bold text-muted"
+          role="status"
+        >
+          {confirmed && (
+            <span className="flex items-center gap-2 rounded-full bg-mint px-4 py-2 text-ink motion-safe:animate-pop">
+              <CheckIcon />
+              {b.confirmed(confirmed)}
+            </span>
           )}
+          {b.done}
+        </p>
+      ) : (
+        <div className="grid gap-4 pt-5">
+          <div className="flex justify-around gap-1">
+            {chips.map(([value, colour]) => (
+              <button
+                key={value}
+                type="button"
+                disabled={waiting || amount + value > max}
+                aria-label={b.addChips(value)}
+                onClick={() => setAmount(amount + value)}
+                className={`${colour} grid size-14 cursor-pointer place-items-center rounded-full p-1 font-bold shadow-[0_4px_0] outline-offset-4 enabled:active:translate-y-0.5 disabled:opacity-40 motion-safe:transition-transform motion-safe:enabled:hover:-translate-y-0.5 md:size-16`}
+              >
+                <Chip value={value} />
+              </button>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {shortcuts.map(([label, value]) => (
+              <button
+                key={label}
+                type="button"
+                className="min-h-11 cursor-pointer rounded-xl bg-mist font-semibold enabled:hover:brightness-95 disabled:opacity-40"
+                disabled={waiting || value === null || value === amount}
+                onClick={() => value !== null && setAmount(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <Button
+            variant="mint"
+            disabled={waiting || !validBet(amount, balance)}
+            onClick={() => bet(amount)}
+          >
+            {b.confirm(amount)}
+          </Button>
         </div>
       )}
-      <ul className="mt-4 grid gap-2">
-        {players
-          .filter((p) => !p.watching && p.id !== selfId)
-          .map((p) => (
-            <li key={p.id} className="flex items-center gap-2">
-              <Avatar name={p.name} colour={p.colour} small />
-              <span className="min-w-0 flex-1 truncate font-medium">{p.name}</span>
-              {p.away && <span className="text-sm text-muted">{t.players.away}</span>}
-              {table.bets[p.id] ? (
-                <span className="flex items-center gap-2 font-semibold">
-                  <Stack />
-                  {b.bet(table.bets[p.id])}
-                </span>
-              ) : (
-                <span className="text-sm text-muted">{p.score ? b.pending : b.status.out}</span>
-              )}
-            </li>
-          ))}
-      </ul>
+      <p className="pt-3 text-center font-semibold text-muted">{b.ready(ready, eligible.length)}</p>
     </>
-  );
-}
-
-function Stack() {
-  return (
-    <span
-      aria-hidden="true"
-      className="mb-1 h-2.5 w-5 rounded-[50%] border-2 border-sun-edge bg-sun shadow-[0_3px_var(--color-sun),0_5px_var(--color-sun-edge)]"
-    />
   );
 }
