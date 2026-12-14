@@ -16,7 +16,7 @@ export type TriviaState = {
 };
 
 // Trivia's part of the room: its messages and this player's answer.
-export function useTrivia(send: (msg: ClientMessage) => void) {
+export function useTrivia(send: (msg: ClientMessage) => boolean) {
   const [question, setQuestion] = useState<TimedQuestion | null>(null);
   const [reveal, setReveal] = useState<RevealMessage | null>(null);
   const [answered, setAnswered] = useState<{ index: number; choice: number } | null>(null);
@@ -29,9 +29,10 @@ export function useTrivia(send: (msg: ClientMessage) => void) {
     choice,
     answer(c) {
       if (!question || choice !== null) return;
+      // False while offline: the buttons stay open.
+      if (!send({ type: "answer", questionIndex: question.index, choice: c })) return;
       playSound("lockIn");
       setAnswered({ index: question.index, choice: c });
-      send({ type: "answer", questionIndex: question.index, choice: c });
     },
   };
 

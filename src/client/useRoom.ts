@@ -114,6 +114,8 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
     party: PARTY,
     room,
     shouldReconnectOnClose,
+    // send() drops a message while offline and returns false.
+    maxEnqueuedMessages: 0,
     onOpen() {
       setConnected(true);
       // Sent on every (re)connect, so the server always knows this player.
@@ -222,8 +224,7 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
     playAgain: () => send({ type: "playAgain" }),
     chat: {
       send(id) {
-        if (chatResting) return;
-        send({ type: "chat", id });
+        if (chatResting || !send({ type: "chat", id })) return;
         saveChatUsed();
         setChatHint(false);
         setChatResting(true);
