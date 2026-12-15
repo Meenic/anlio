@@ -23,6 +23,7 @@ export function triviaScreen({ phase, trivia, players, selfId, watching, t }: Pr
   if (!question) return null;
   const title = t.question.title(question.index + 1, question.total);
   if (phase === "question") {
+    const locked = trivia.choice !== null || !!players.find((p) => p.id === selfId)?.answered;
     return {
       screen: "question",
       title,
@@ -30,6 +31,7 @@ export function triviaScreen({ phase, trivia, players, selfId, watching, t }: Pr
         <Question
           question={question}
           choice={trivia.choice}
+          locked={locked}
           watching={watching}
           othersLeft={players.some((p) => p.id !== selfId && !p.watching && !p.away && !p.answered)}
           onAnswer={trivia.answer}

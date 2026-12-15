@@ -90,7 +90,7 @@ Use the [development checks](DEVELOPMENT.md#checking-a-change) and the [Blackjac
 
 - [x] Tests that run the Room itself in `workerd` ([D15](DECISIONS.md#d15-tests-for-pure-logic-first))
 - [x] A trivia answer or chat tapped while disconnected is dropped and leaves the buttons open
-- [ ] Reload after answering and you can pick again. The click plays, but the Room keeps your first answer. The page ignores your `answered` flag.
+- [x] After a reload, a player who answered sees the buttons locked, with none pressed
 - [x] Room messages go only to sockets that have joined
 
 These take a modified client or rare timing.

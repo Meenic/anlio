@@ -390,6 +390,16 @@ describe("trivia", () => {
     });
   });
 
+  it("tells a reload that its player has answered", async () => {
+    const { code, ana } = await startTrivia();
+    ana.client.send({ type: "answer", questionIndex: 0, choice: 1 });
+    await ana.client.flush();
+    ana.client.close();
+    const back = await join(code, "Ana", 1);
+    expect(back.state).toMatchObject({ phase: "question" });
+    expect(back.state.players.find((p) => p.id === ana.id)?.answered).toBe(true);
+  });
+
   it("drops an answer from a socket that a reload replaced", async () => {
     const { code, ana, bo } = await startTrivia();
     const back = await connect(code);

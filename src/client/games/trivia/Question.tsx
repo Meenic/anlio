@@ -11,13 +11,15 @@ type Props = {
   question: TimedQuestion;
   // This player's choice, or null before answering.
   choice: number | null;
+  // This player has answered the current question.
+  locked: boolean;
   watching: boolean;
   // Another connected player still has to answer.
   othersLeft: boolean;
   onAnswer: (choice: number) => void;
 };
 
-export function Question({ question, choice, watching, othersLeft, onAnswer }: Props) {
+export function Question({ question, choice, locked, watching, othersLeft, onAnswer }: Props) {
   const { lang, t } = useLang();
   const { text, options } = questionText(question, lang);
   return (
@@ -46,7 +48,7 @@ export function Question({ question, choice, watching, othersLeft, onAnswer }: P
               key={i}
               variant={ANSWER_VARIANTS[i]}
               pressed={choice === i}
-              disabled={choice !== null}
+              disabled={locked}
               onClick={() => onAnswer(i)}
             >
               {option}
@@ -55,7 +57,7 @@ export function Question({ question, choice, watching, othersLeft, onAnswer }: P
         )}
       </div>
 
-      {choice !== null && othersLeft && (
+      {locked && othersLeft && (
         <p className="mt-5 text-center font-semibold text-muted">{t.question.lockedIn}</p>
       )}
       {watching && (
