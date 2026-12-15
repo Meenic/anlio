@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current priority, 2026-12-14.** The owner picked the [Blackjack redesign](#blackjack-redesign) ahead of the other open items. Take its first unchecked step. Connections and the this-or-that bracket stay on the list for afterwards.
+The [Blackjack redesign](#blackjack-redesign) is complete. The remaining [friends tests](#milestone-5-ship) need a deploy or real devices. The next local item is under [Connections](#connections).
 
 Work goes top to bottom: a session picks the first unchecked item unless the owner names another. Each item is one commit or a few small ones. Finished items stay ticked, in one line; the decisions and the git history hold the details.
 
@@ -76,15 +76,15 @@ Games besides trivia share the one room, and the host picks the game in the lobb
 
 ### Blackjack redesign
 
-The owner approved [D54](DECISIONS.md#d54-blackjack-betting-and-table-pacing). It has the rules, sketches, timings and Free plan estimate. Keep each step playable as one commit on `main`. Update the docs as each part lands. Keep unrelated audit fixes in their own items.
+The five steps follow [D54](DECISIONS.md#d54-blackjack-betting-and-table-pacing). It has the rules, sketches, timings and Free plan estimate.
 
 - [x] **1. Move acknowledgement** (`6bc25b6`). Blackjack waits for your own hand to change. The Room ignores a second Hit on the same cards. Reconnecting waits for a fresh table ([D53](DECISIONS.md#d53-blackjacks-rules)).
 - [x] **2. Player bets.** [Simultaneous betting](DECISIONS.md#betting-with-friends), server checks, chip picker, missed bets and reconnects. The deal is still instant. Saved hands finish on their existing terms. [Step 2 costs](DECISIONS.md#blackjack-on-workers-free) include the betting window.
 - [x] **3. Table and cards.** [Phone and desktop tables](DECISIONS.md#the-blackjack-table), original cards, shoe, chip stacks and hand feedback. The table and chat stay mounted. Full rooms use a scrolling sidebar or an expandable list.
 - [x] **4. Dealing and payouts.** The [timed deal and dealer sequence](DECISIONS.md#dealing-and-settlement) give naturals and the last move time to show. Rejoining skips elapsed effects. Payouts and rankings appear together before the next round or results. [Room costs](DECISIONS.md#blackjack-on-workers-free) include the dealing alarm.
-- [ ] **5. Sounds and final polish.** Sync [generated sounds](DECISIONS.md#blackjack-sounds) with the visible cards and payout. Tune timing, reduced motion, keyboard use and both languages in small and full rooms.
+- [x] **5. Sounds and final polish.** [Generated sounds](DECISIONS.md#blackjack-sounds) follow visible bets, cards and payouts. Improved keyboard focus, spoken feedback and long hands in both languages.
 
-Use the [development checks](DEVELOPMENT.md#checking-a-change) and the [Blackjack cases](DECISIONS.md#checking-the-blackjack-redesign) for each step. Keep reports short. The owner waived pasting diffs in chat for this work. Review the whole diff and get approval for each commit. Push only when asked.
+Use the [development checks](DEVELOPMENT.md#checking-a-change) and the [Blackjack cases](DECISIONS.md#checking-the-blackjack-redesign) for changes to the table. Keep unrelated audit fixes separate.
 
 ### Connections
 

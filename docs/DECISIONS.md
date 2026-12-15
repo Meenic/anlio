@@ -674,7 +674,7 @@ Blackjack is the second game ([D52](#d52-more-games-share-one-room-picked-in-the
 
 2026-12-14
 
-The owner approved the [five steps](ROADMAP.md#blackjack-redesign). Move acknowledgement (`6bc25b6`), player bets, the table redesign, timed deal and payouts are built. Sounds and final polish come next. [Development](DEVELOPMENT.md#what-works-today) says what works now. Keep [D53's other rules](#d53-blackjacks-rules). The sketches and timings are starting points to try with friends.
+The owner approved the [five steps](ROADMAP.md#blackjack-redesign). All five are built. [Development](DEVELOPMENT.md#what-works-today) says what works now. Keep [D53's other rules](#d53-blackjacks-rules). The sketches and timings are starting points to try with friends.
 
 Give the deal, each decision and the payout room to happen in order. Even a player who gets a natural should see the hand arrive. Keep everyone playing at once, from a solo game to twelve friends.
 
@@ -875,3 +875,7 @@ The dealer table gives a final Hit or Double 200 ms before the 300 ms flip. Each
 Compared with step 3, a normal round adds one game save and one alarm write when dealing ends. Over ten full rounds that's 20 extra rows and ten extra alarm invocations. Skipping play saves the play alarm and the moves. A betting or play deadline can add a save when the transition doesn't share a bet or move. The animations add no messages, alarms or writes.
 
 With the same early finishes, ten rounds use 120 bets, 240 moves and 20 alarm invocations (deal and dealer). Budget 380 Durable Object requests before setup, chat and reconnects. The last dealer alarm saves Results once, included in the roughly 20 rows of overhead above.
+
+2026-12-15: Step 5 keeps the step 4 timings. A chip tap clinks locally. Placement waits for the Room to show the bet, even when the same message starts the deal. A bettor hears four opening slides, one for each of their cards and the dealer's. Hit and Double sound when the new card appears. Double adds a placement and Stand keeps the click. A natural gets its accent when visible, including the dealer's at the flip.
+
+The [table sounds](../src/client/games/blackjack/result.ts) follow the visible cards with or without motion. The flip sounds as the face appears. A win adds a chip collection to the rising notes, a push gets a neutral return and a loss plays once at payout, even after a bust. A reconnect or return from a hidden tab skips past sounds. Watchers hear only the final results.

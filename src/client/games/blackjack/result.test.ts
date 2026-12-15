@@ -20,13 +20,13 @@ const table: TableMessage = {
 };
 
 describe("blackjackSound", () => {
-  it("plays right for a win and wrong for a loss as soon as the table has results", () => {
-    expect(blackjackSound(table, "ana")).toBe("right");
+  it("chooses the payout from the visible table, including a neutral return", () => {
+    expect(blackjackSound(table, "ana")).toBe("win");
     expect(blackjackSound(table, "bo")).toBe("wrong");
+    expect(blackjackSound(table, "cy")).toBe("push");
   });
 
-  it("stays quiet for a push, a player with no result and during play", () => {
-    expect(blackjackSound(table, "cy")).toBeNull();
+  it("stays quiet for a player with no result and during play", () => {
     expect(blackjackSound(table, "dee")).toBeNull();
     expect(blackjackSound({ ...table, phase: "play", results: undefined }, "ana")).toBeNull();
     expect(blackjackSound(null, "ana")).toBeNull();

@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 // endsAt is on the performance.now() clock; timeLimit is the full time in ms.
-type Props = { endsAt: number; timeLimit: number; secondsUnit?: string };
+type Props = { endsAt: number; timeLimit: number; secondsUnit?: ReactNode };
 
 // The bar turns red for the last 5 seconds.
 const LOW_MS = 5000;

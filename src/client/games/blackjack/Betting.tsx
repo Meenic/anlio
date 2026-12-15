@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { type BettingTable, MAX_BET, validBet } from "../../../shared/games/blackjack";
 import type { Player } from "../../../shared/protocol";
 import { useLang } from "../../i18n/lang";
+import { playSound } from "../../sound";
 import { Button } from "../../ui/Button";
 import { CheckIcon } from "../../ui/icons";
 import { Chip, Stake } from "./Chips";
@@ -33,6 +34,7 @@ export function Betting({ table, players, selfId, watching, waiting, bet }: Prop
   const repeat = validBet(previous, balance);
   const [amount, setAmount] = useState(repeat ? previous : Math.min(100, balance));
   const max = Math.min(MAX_BET, balance);
+  const stake = useRef<HTMLSpanElement>(null);
   const shortcuts = [
     [b.clear, 0],
     [b.repeat, repeat ? previous : null],
@@ -49,8 +51,10 @@ export function Betting({ table, players, selfId, watching, waiting, bet }: Prop
           <>
             <span className="font-semibold">{b.chips(balance)}</span>
             <span
+              ref={stake}
+              tabIndex={-1}
               role="status"
-              className="flex items-center gap-2 rounded-full bg-night px-5 py-1 text-xl font-bold tabular-nums"
+              className="flex items-center gap-2 rounded-full bg-night px-5 py-1 text-xl font-bold tabular-nums outline-offset-2"
             >
               {confirmed ? <Stake amount={confirmed} /> : b.bet(amount)}
             </span>
@@ -79,8 +83,14 @@ export function Betting({ table, players, selfId, watching, waiting, bet }: Prop
                 type="button"
                 disabled={waiting || amount + value > max}
                 aria-label={b.addChips(value)}
-                onClick={() => setAmount(amount + value)}
-                className={`${colour} grid size-14 cursor-pointer place-items-center rounded-full p-1 font-bold shadow-[0_4px_0] outline-offset-4 enabled:active:translate-y-0.5 disabled:opacity-40 motion-safe:transition-transform motion-safe:enabled:hover:-translate-y-0.5 md:size-16`}
+                onClick={(event) => {
+                  const next = amount + value;
+                  if (next + value > max && event.currentTarget.matches(":focus-visible"))
+                    stake.current?.focus();
+                  setAmount(next);
+                  playSound("chip");
+                }}
+                className={`${colour} grid size-14 cursor-pointer place-items-center rounded-full p-1 font-bold shadow-[0_4px_0] outline-offset-4 disabled:opacity-40 motion-safe:transition-transform motion-safe:duration-125 motion-safe:enabled:hover:-translate-y-0.5 motion-safe:enabled:active:translate-y-0.5 md:size-16`}
               >
                 <Chip value={value} />
               </button>
@@ -93,7 +103,11 @@ export function Betting({ table, players, selfId, watching, waiting, bet }: Prop
                 type="button"
                 className="min-h-11 cursor-pointer rounded-xl bg-mist font-semibold enabled:hover:brightness-95 disabled:opacity-40"
                 disabled={waiting || value === null || value === amount}
-                onClick={() => value !== null && setAmount(value)}
+                onClick={(event) => {
+                  if (value === null) return;
+                  if (event.currentTarget.matches(":focus-visible")) stake.current?.focus();
+                  setAmount(value);
+                }}
               >
                 {label}
               </button>

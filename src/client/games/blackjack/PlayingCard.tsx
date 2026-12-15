@@ -100,7 +100,9 @@ function Face({ card, small, tight }: { card: Card; small: boolean; tight: boole
       </span>
       {!small && (
         <>
-          <Pip suit={suit} size="absolute top-1/2 left-1/2 size-6 -translate-1/2 md:size-7" />
+          {!tight && (
+            <Pip suit={suit} size="absolute top-1/2 left-1/2 size-6 -translate-1/2 md:size-7" />
+          )}
           <span className="absolute right-0.5 bottom-0 hidden rotate-180 group-last/card:block">
             {corner}
           </span>
@@ -185,7 +187,7 @@ export function Cards({
             className={`relative block ${face} ${!card && !(hidden && i === 1) ? "invisible" : ""} ${dealer && i === 1 && frame.flip ? (frame.flip === "back" ? "motion-safe:animate-turn-away" : "motion-safe:animate-turn-up") : moving && i === cards.length - 1 && i >= 2 ? "motion-safe:animate-draw" : ""}`}
           >
             {card ? (
-              <Face card={card} small={small} tight={slots.length > 10} />
+              <Face card={card} small={small} tight={slots.length > 6 && i < slots.length - 1} />
             ) : (
               hidden &&
               i === 1 && (

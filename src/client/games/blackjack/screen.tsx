@@ -25,7 +25,6 @@ export function blackjackScreen({ phase, blackjack, players, selfId, watching, t
   const { table } = frame;
   return {
     screen: "blackjack",
-    soundKey: `${table.phase}-${table.round}${table.phase === "dealer" && table.results ? "-paid" : ""}`,
     title: t.blackjack.title(table.round + 1, table.total),
     body: (
       <Table

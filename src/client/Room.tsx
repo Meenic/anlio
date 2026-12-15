@@ -1,6 +1,5 @@
 import { type ReactNode, useEffect, useRef } from "react";
 import { MAX_PLAYERS } from "../shared/protocol";
-import { blackjackSound } from "./games/blackjack/result";
 import { blackjackScreen } from "./games/blackjack/screen";
 import type { GameScreen } from "./games/screen";
 import { triviaScreen, triviaSound } from "./games/trivia/screen";
@@ -36,8 +35,7 @@ export function Room({ room, name, onReady, onFail }: Props) {
     gameScreen = blackjackScreen({ phase, blackjack, players, selfId, watching, t });
   }
 
-  // Blackjack keeps one screen across phases.
-  const step = gameScreen?.soundKey ?? gameScreen?.screen ?? phase;
+  const step = gameScreen?.screen ?? phase;
   const lastStep = useRef(step);
   useEffect(() => {
     if (step === lastStep.current) return;
@@ -45,11 +43,9 @@ export function Room({ room, name, onReady, onFail }: Props) {
     let sound = null;
     if (phase === "results") sound = "results" as const;
     else if (state.game === "trivia") sound = triviaSound(phase, trivia, selfId);
-    else if (phase !== "lobby" && blackjack.frame?.paying)
-      sound = blackjackSound(blackjack.frame.table, selfId);
-    if (state.game === "blackjack" && document.hidden) return;
+    if (state.game === "blackjack" && (document.hidden || !blackjack.live)) return;
     if (sound && (!watching || sound === "results")) playSound(sound);
-  }, [step, phase, state.game, trivia, blackjack.frame, watching, selfId]);
+  }, [step, phase, state.game, trivia, blackjack.live, watching, selfId]);
 
   const sidebar = (
     <PlayerList

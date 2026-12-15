@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { HandTable } from "../../../shared/games/blackjack";
 import { dealTiming } from "../../../shared/games/blackjack-timing";
 import type { Player } from "../../../shared/protocol";
+import { tableSounds } from "./result";
 import { frameAt, receiveTable, visiblePlayers } from "./timeline";
 
 const deal: HandTable = {
@@ -39,6 +40,108 @@ const players: Player[] = ["ana", "bo", "cy"].map((id) => ({
   score: 1000,
   colour: 0,
 }));
+
+describe("table sounds", () => {
+  it("places each bet only on confirmation, including the bet that starts the deal", () => {
+    const open = {
+      type: "table",
+      phase: "betting",
+      round: 0,
+      total: 5,
+      timeLimit: 12000,
+      timeLeft: 12000,
+      bets: {},
+      previousBets: {},
+    } as const;
+    const first = receiveTable(null, open, 0, false);
+    const bet = receiveTable(first, { ...open, bets: { bo: 50 } }, 50, false);
+    const next = receiveTable(bet, deal, 100, false);
+    const before = frameAt(first, 0);
+    const confirmed = frameAt(bet, 50);
+    const dealing = frameAt(next, 100);
+    expect(tableSounds(before, confirmed, "ana")).toEqual([]);
+    expect(tableSounds(before, confirmed, "bo")).toEqual(["place"]);
+    expect(tableSounds(confirmed, dealing, "bo")).toEqual([]);
+    expect(tableSounds(confirmed, dealing, "ana")).toEqual(["place"]);
+    expect(tableSounds(dealing, dealing, "ana")).toEqual([]);
+  });
+
+  it("plays four landings per bettor in a full room and accents only their own natural", () => {
+    const ids = Array.from({ length: 12 }, (_, i) => String(i));
+    const full = receiveTable(
+      null,
+      {
+        ...deal,
+        timeLimit: 2400,
+        timeLeft: 2400,
+        hands: Object.fromEntries(
+          ids.map((id) => [id, id === "0" ? deal.hands.ana : deal.hands.bo]),
+        ),
+        bets: Object.fromEntries(ids.map((id) => [id, 50])),
+      },
+      0,
+      false,
+    );
+    const sounds = (id: string) => {
+      let frame = frameAt(full, 0);
+      const heard = [];
+      while (Number.isFinite(frame.next)) {
+        const next = frameAt(full, frame.next);
+        heard.push(...tableSounds(frame, next, id));
+        frame = next;
+      }
+      return heard;
+    };
+    expect(sounds("0")).toEqual(["slide", "slide", "slide", "natural", "slide"]);
+    expect(sounds("11")).toEqual(["slide", "slide", "slide", "slide"]);
+    expect(sounds("watcher")).toEqual([]);
+  });
+
+  it("plays the last Double, flip, draws and payout once, leaving friends' moves quiet", () => {
+    const s = receiveTable(null, play, 0, false);
+    const end = receiveTable(s, dealer, 1000, false);
+    const at = (ms: number) => frameAt(end, 1000 + ms);
+    expect(tableSounds(frameAt(s, 0), at(0), "bo")).toEqual(["place", "slide"]);
+    expect(tableSounds(frameAt(s, 0), at(0), "ana")).toEqual([]);
+    const cue = (ms: number) => tableSounds(at(ms - 1), at(ms), "bo");
+    expect(cue(200)).toEqual([]);
+    expect(cue(350)).toEqual(["flip"]);
+    expect(cue(900)).toEqual(["slide"]);
+    expect(cue(1300)).toEqual(["slide"]);
+    expect(cue(1650)).toEqual(["wrong"]);
+    expect(cue(1651)).toEqual([]);
+    // A stalled frame can skip both the last draw and the payout animation.
+    expect(tableSounds(at(1299), at(2050), "bo")).toEqual([]);
+    expect(tableSounds(at(1649), at(1650), "ana")).toEqual(["win"]);
+    expect(tableSounds(at(1649), at(1650), "cy")).toEqual([]);
+  });
+
+  it("accents a dealer natural at reveal and returns a push at payout", () => {
+    const s = receiveTable(
+      null,
+      {
+        ...dealer,
+        dealer: ["AS", "KS"],
+        timeLeft: 3850,
+        timeLimit: 3850,
+        results: { ana: { outcome: "push", change: 0 } },
+      },
+      0,
+      false,
+    );
+    expect(tableSounds(frameAt(s, 349), frameAt(s, 350), "ana")).toEqual(["flip", "natural"]);
+    expect(tableSounds(frameAt(s, 849), frameAt(s, 850), "ana")).toEqual(["push"]);
+  });
+
+  it("skips elapsed sounds on return and rejoin, then resumes at the next landing", () => {
+    const s = receiveTable(null, deal, 0, false);
+    const back = receiveTable(s, { ...deal, timeLeft: 750 }, 750, true);
+    for (const at of [(ms: number) => frameAt(s, ms, 750), (ms: number) => frameAt(back, ms)]) {
+      expect(tableSounds(frameAt(s, 0), at(750), "ana")).toEqual([]);
+      expect(tableSounds(at(750), at(1050), "ana")).toEqual(["slide"]);
+    }
+  });
+});
 
 describe("the visible table", () => {
   it("lands two passes in seat order, showing a natural only on the second landing", () => {
@@ -135,6 +238,8 @@ describe("the visible table", () => {
     };
     for (const now of [500, 9900]) {
       const updated = receiveTable(s, { ...hit, timeLeft: 10000 - now }, now, false);
+      expect(tableSounds(frameAt(s, 0), frameAt(updated, now), "bo")).toEqual(["slide"]);
+      expect(tableSounds(frameAt(s, 0), frameAt(updated, now), "ana")).toEqual([]);
       expect(frameAt(updated, now).table).toMatchObject({ hands: hit.hands });
       expect(frameAt(updated, now).moving.has("bo")).toBe(now === 500);
       expect(frameAt(receiveTable(updated, hit, now + 200, false), now + 200).moving.size).toBe(0);

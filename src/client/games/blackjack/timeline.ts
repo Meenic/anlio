@@ -57,6 +57,7 @@ export function receiveTable(
 export type Flight = { seat: string; index: number; elapsed: number };
 export type Frame = {
   table: TimedTable;
+  quietUntil: number;
   next: number;
   flights: Flight[];
   hidden: boolean;
@@ -74,6 +75,7 @@ export function frameAt(snapshot: Snapshot, now: number, resumed = -Infinity): F
   const quiet = Math.max(snapshot.quietUntil, resumed);
   const frame: Frame = {
     table,
+    quietUntil: quiet,
     next: Infinity,
     flights: [],
     hidden: table.phase === "play",

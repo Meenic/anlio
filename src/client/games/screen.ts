@@ -5,7 +5,6 @@ import type { Player } from "../../shared/protocol";
 export type GameScreen = {
   // Names the screen, so the card fades its contents in when it changes.
   screen: string;
-  soundKey?: string;
   title: string;
   body: ReactNode;
   // Points just scored, for the sidebar.

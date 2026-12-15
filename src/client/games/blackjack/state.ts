@@ -6,6 +6,7 @@ import { type Frame, frameAt, receiveTable, type Snapshot, visiblePlayers } from
 
 export type BlackjackState = {
   frame: Frame | null;
+  live: boolean;
   // Waiting for our action or for a fresh table after joining.
   waiting: boolean;
   bet: (amount: number) => void;
@@ -52,7 +53,7 @@ export function useBlackjack(
     document.addEventListener("visibilitychange", visibility);
     return () => document.removeEventListener("visibilitychange", visibility);
   }, []);
-  const [waiting, setWaiting] = useState(true);
+  const [waiting, setWaiting] = useState<"joining" | "pending" | null>("joining");
   const seat = useRef("");
   const joining = useRef(true);
   const pending = useRef<BlackjackIntent | null>(null);
@@ -61,20 +62,21 @@ export function useBlackjack(
     if (!table || joining.current) return;
     if (pending.current && actionPending(table, seat.current, pending.current)) return;
     pending.current = null;
-    setWaiting(false);
+    setWaiting(null);
   }, [table]);
 
   function submit(intent: BlackjackIntent) {
     if (!table || joining.current || pending.current || performance.now() >= table.endsAt) return;
     if (!send(intent)) return;
     pending.current = intent;
-    setWaiting(true);
-    playSound("lockIn");
+    setWaiting("pending");
+    if (intent.type === "move" && intent.move === "stand") playSound("lockIn");
   }
 
   const state: BlackjackState = {
     frame,
-    waiting,
+    live: waiting !== "joining",
+    waiting: waiting !== null,
     bet(amount) {
       if (table?.phase !== "betting" || table.bets[seat.current]) return;
       submit({ type: "bet", round: table.round, amount });
@@ -99,7 +101,7 @@ export function useBlackjack(
       seat.current = "";
       joining.current = true;
       pending.current = null;
-      setWaiting(true);
+      setWaiting("joining");
     },
     receive(msg: ServerMessage) {
       if (msg.type === "welcome") seat.current = msg.id;
@@ -113,7 +115,7 @@ export function useBlackjack(
     reset() {
       pending.current = null;
       setSnapshot(null);
-      setWaiting(true);
+      setWaiting("joining");
     },
   };
 }

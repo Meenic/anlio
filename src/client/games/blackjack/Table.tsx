@@ -1,7 +1,9 @@
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { type HandResult, type HandTable, handValue } from "../../../shared/games/blackjack";
 import type { Player } from "../../../shared/protocol";
 import type { Messages } from "../../i18n/en";
 import { useLang } from "../../i18n/lang";
+import { playSound } from "../../sound";
 import { Button } from "../../ui/Button";
 import { CheckIcon, CrossIcon } from "../../ui/icons";
 import { TimerBar } from "../../ui/TimerBar";
@@ -9,6 +11,7 @@ import { Betting } from "./Betting";
 import { Stake } from "./Chips";
 import { Friends, HandStatus, Total } from "./Friends";
 import { Cards, FlyingCard, Shoe } from "./PlayingCard";
+import { tableSounds } from "./result";
 import type { BlackjackState } from "./state";
 import type { Frame } from "./timeline";
 
@@ -21,17 +24,36 @@ type Props = {
 };
 
 export function Table({ frame, blackjack, players, selfId, watching }: Props) {
+  const previous = useRef(frame);
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = frame;
+    if (!blackjack.live || watching || document.hidden) return;
+    for (const sound of tableSounds(before, frame, selfId)) playSound(sound);
+  }, [frame, blackjack.live, watching, selfId]);
+
   const {
     t: { blackjack: b },
   } = useLang();
   const { table } = frame;
   const playing = table.phase === "play" && table.hands[selfId]?.status === "playing";
+  const heading = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    if ((table.phase === "betting" || playing) && document.activeElement === document.body)
+      heading.current?.focus();
+  }, [table.phase, table.round, playing]);
   const remaining =
     table.phase === "play"
       ? players.filter((p) => p.id !== selfId && !p.away && table.hands[p.id]?.status === "playing")
           .length
       : 0;
   const settled = table.phase === "dealer" && !!table.results;
+  const secondsUnit = (
+    <>
+      <span aria-hidden="true">{b.secondsUnit}</span>
+      <span className="sr-only">{b.secondsSpoken}</span>
+    </>
+  );
   const last = table.round + 1 === table.total || players.every((p) => p.score === 0);
   const title = {
     betting: b.betting,
@@ -42,21 +64,22 @@ export function Table({ frame, blackjack, players, selfId, watching }: Props) {
   return (
     <>
       <div className="mb-2 flex min-h-7 items-center justify-between gap-3 md:mb-3">
-        <h2 className="font-bold md:text-xl" aria-live="polite">
+        <h2
+          ref={heading}
+          tabIndex={-1}
+          className="rounded font-bold outline-offset-2 md:text-xl"
+          aria-live="polite"
+        >
           {title}
         </h2>
         {settled && (
           <span role="timer" className="font-bold tabular-nums">
-            {frame.seconds} {b.secondsUnit}
+            {frame.seconds} {secondsUnit}
           </span>
         )}
         {(table.phase === "betting" || table.phase === "play") && (
           <div className="min-w-20 flex-1">
-            <TimerBar
-              endsAt={table.endsAt}
-              timeLimit={table.timeLimit}
-              secondsUnit={b.secondsUnit}
-            />
+            <TimerBar endsAt={table.endsAt} timeLimit={table.timeLimit} secondsUnit={secondsUnit} />
           </div>
         )}
       </div>
@@ -81,7 +104,12 @@ export function Table({ frame, blackjack, players, selfId, watching }: Props) {
           blackjack={blackjack}
         />
       )}
-      <Friends remaining={remaining} players={players} frame={frame} selfId={selfId} />
+      <Friends
+        remaining={playing ? remaining : 0}
+        players={players}
+        frame={frame}
+        selfId={selfId}
+      />
       {frame.flights.map((flight) => (
         <FlyingCard key={`${table.round}-${flight.seat}-${flight.index}`} flight={flight} />
       ))}
@@ -114,12 +142,19 @@ function Hands({
   const moving = frame.moving.has(selfId);
   const total = handValue(table.dealer).total;
   const canPlay = table.phase === "play" && own?.status === "playing" && !watching;
+  const lastHit = useRef<HTMLButtonElement | null>(null);
+  useLayoutEffect(() => {
+    if (blackjack.waiting) return;
+    if (canPlay && document.activeElement === document.body) lastHit.current?.focus();
+    lastHit.current = null;
+  }, [blackjack.waiting, canPlay]);
   return (
     <>
       <div className="relative rounded-2xl bg-radial from-grape to-violet px-3 py-2.5 text-white inset-ring-2 inset-ring-chalk md:p-5">
         <Shoe />
-        <div className="mb-1 flex gap-2 text-sm font-semibold md:text-base">
+        <div role="status" className="mb-1 flex gap-2 text-sm font-semibold md:text-base">
           {b.dealer}
+          {table.phase === "dealer" && !frame.hidden && <span className="sr-only">{total}</span>}
           {total > 21 && <span>{b.status.bust}</span>}
           {total === 21 && table.dealer.length === 2 && <span>{b.status.blackjack}</span>}
         </div>
@@ -174,7 +209,13 @@ function Hands({
             <Button
               variant="mint"
               disabled={blackjack.waiting}
-              onClick={() => blackjack.move("hit")}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && event.repeat) event.preventDefault();
+              }}
+              onClick={(event) => {
+                lastHit.current = event.currentTarget;
+                blackjack.move("hit");
+              }}
             >
               {b.hit}
             </Button>
@@ -197,6 +238,9 @@ function Hands({
           </div>
         )}
         <div role="status" className="text-center font-semibold">
+          {own && own.bet > 0 && table.phase !== "dealing" && !result && (
+            <span className="sr-only">{b.yourTotal(handValue(own.cards).total)}</span>
+          )}
           {watching && b.watching}
           {own?.status === "skipped" && b.skipped}
           {own?.status === "out" && b.out}
