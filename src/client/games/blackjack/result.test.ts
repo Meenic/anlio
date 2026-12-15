@@ -22,7 +22,7 @@ const table: TableMessage = {
 describe("blackjackSound", () => {
   it("chooses the payout from the visible table, including a neutral return", () => {
     expect(blackjackSound(table, "ana")).toBe("win");
-    expect(blackjackSound(table, "bo")).toBe("wrong");
+    expect(blackjackSound(table, "bo")).toBe("lose");
     expect(blackjackSound(table, "cy")).toBe("push");
   });
 

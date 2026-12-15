@@ -1,35 +1,16 @@
+import { durations, renderSound, type TableSound } from "./games/blackjack/sounds";
 import { saveMuted, savedMuted } from "./storage";
 
-export type Sound = keyof typeof TONES | "slide" | "flip";
+export type Sound = keyof typeof TONES | TableSound;
 
 // Times in seconds; `to` glides the pitch until the tone ends.
 type Tone = { hz: number; to?: number; at: number; length: number; volume?: number };
 
-const right = [
-  { hz: 660, at: 0, length: 0.12 },
-  { hz: 990, at: 0.1, length: 0.25 },
-];
 const TONES = {
   lockIn: [{ hz: 880, at: 0, length: 0.07 }],
-  chip: [{ hz: 1850, to: 1550, at: 0, length: 0.06, volume: 0.075 }],
-  place: [
-    { hz: 620, to: 380, at: 0, length: 0.1, volume: 0.11 },
-    { hz: 1450, at: 0.035, length: 0.09, volume: 0.07 },
-  ],
-  natural: [
-    { hz: 1175, at: 0, length: 0.16, volume: 0.08 },
-    { hz: 1760, at: 0.065, length: 0.22, volume: 0.065 },
-  ],
-  right,
-  win: [
-    ...right,
-    { hz: 1320, at: 0.19, length: 0.07, volume: 0.055 },
-    { hz: 1650, at: 0.24, length: 0.07, volume: 0.055 },
-    { hz: 1490, at: 0.3, length: 0.09, volume: 0.055 },
-  ],
-  push: [
-    { hz: 780, at: 0, length: 0.09, volume: 0.08 },
-    { hz: 780, at: 0.085, length: 0.12, volume: 0.07 },
+  right: [
+    { hz: 660, at: 0, length: 0.12 },
+    { hz: 990, at: 0.1, length: 0.25 },
   ],
   wrong: [{ hz: 330, to: 165, at: 0, length: 0.35 }],
   timeUp: [
@@ -98,23 +79,21 @@ export function playSound(sound: Sound) {
   }
 }
 
+function isTableSound(sound: Sound): sound is TableSound {
+  return sound in durations;
+}
+
 function play(ctx: AudioContext, sound: Sound) {
-  if (sound === "slide" || sound === "flip") {
-    // A short brush of filtered noise, lower for the turn.
-    const flip = sound === "flip";
-    const length = flip ? 0.15 : 0.09;
-    const buffer = ctx.createBuffer(1, ctx.sampleRate * length, ctx.sampleRate);
-    const samples = buffer.getChannelData(0);
-    for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  if (isTableSound(sound)) {
+    const buffer = ctx.createBuffer(
+      1,
+      Math.ceil((ctx.sampleRate * durations[sound]) / 1000),
+      ctx.sampleRate,
+    );
+    renderSound(sound, buffer.getChannelData(0), ctx.sampleRate);
     const source = new AudioBufferSourceNode(ctx, { buffer });
-    const filter = new BiquadFilterNode(ctx, { type: "bandpass", frequency: flip ? 650 : 2400 });
-    const gain = new GainNode(ctx, { gain: 0 });
-    const start = ctx.currentTime;
-    gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(flip ? 0.24 : 0.1, start + length * 0.25);
-    gain.gain.linearRampToValueAtTime(0, start + length);
-    source.connect(filter).connect(gain).connect(ctx.destination);
-    source.start(start);
+    source.connect(ctx.destination);
+    source.start();
     return;
   }
   const tones: Tone[] = TONES[sound];

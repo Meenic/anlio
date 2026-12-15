@@ -10,6 +10,7 @@ import {
   RESULT_MS,
 } from "../../../shared/games/blackjack-timing";
 import type { Phase, Player } from "../../../shared/protocol";
+import { SLIDE_MS } from "./sounds";
 
 export type TimedTable = TableMessage & { endsAt: number };
 export type Snapshot = {
@@ -60,6 +61,7 @@ export type Frame = {
   quietUntil: number;
   next: number;
   flights: Flight[];
+  slides: Record<string, number>;
   hidden: boolean;
   flip?: "back" | "face";
   moving: Set<string>;
@@ -78,6 +80,7 @@ export function frameAt(snapshot: Snapshot, now: number, resumed = -Infinity): F
     quietUntil: quiet,
     next: Infinity,
     flights: [],
+    slides: {},
     hidden: table.phase === "play",
     moving: new Set(),
     paying: false,
@@ -90,6 +93,8 @@ export function frameAt(snapshot: Snapshot, now: number, resumed = -Infinity): F
   }
   function flight(seat: string, index: number, at: number) {
     if (!reached(at)) return false;
+    // Count the slide even when a returning player skips the flight.
+    if (reached(at + FLIGHT_MS - SLIDE_MS)) frame.slides[seat] = index + 1;
     if (reached(at + FLIGHT_MS)) return true;
     if (start + at > quiet) frame.flights.push({ seat, index, elapsed: elapsed - at });
     return false;

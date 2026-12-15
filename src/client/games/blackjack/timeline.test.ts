@@ -66,6 +66,26 @@ describe("table sounds", () => {
     expect(tableSounds(dealing, dealing, "ana")).toEqual([]);
   });
 
+  it("starts paper before landing, keeping the natural on the visible card", () => {
+    const s = receiveTable(null, deal, 0, false);
+    const at = (ms: number) => frameAt(s, ms);
+    expect(at(0).next).toBe(164);
+    expect(tableSounds(at(0), at(164), "ana")).toEqual(["slide"]);
+    expect(tableSounds(at(164), at(220), "ana")).toEqual([]);
+    expect(tableSounds(at(0), at(220), "ana")).toEqual(["slide"]);
+    expect(tableSounds(at(661), at(662), "ana")).toEqual(["slide"]);
+    expect(tableSounds(at(662), at(718), "ana")).toEqual(["natural"]);
+  });
+
+  it("does not replay a slide when returning between its start and landing", () => {
+    const s = receiveTable(null, deal, 0, false);
+    const back = receiveTable(s, { ...deal, timeLeft: 1300 }, 200, true);
+    for (const at of [(ms: number) => frameAt(s, ms, 200), (ms: number) => frameAt(back, ms)]) {
+      expect(tableSounds(at(200), at(220), "ana")).toEqual([]);
+      expect(tableSounds(at(220), at(496), "ana")).toEqual(["slide"]);
+    }
+  });
+
   it("plays four landings per bettor in a full room and accents only their own natural", () => {
     const ids = Array.from({ length: 12 }, (_, i) => String(i));
     const full = receiveTable(
@@ -106,9 +126,10 @@ describe("table sounds", () => {
     const cue = (ms: number) => tableSounds(at(ms - 1), at(ms), "bo");
     expect(cue(200)).toEqual([]);
     expect(cue(350)).toEqual(["flip"]);
-    expect(cue(900)).toEqual(["slide"]);
-    expect(cue(1300)).toEqual(["slide"]);
-    expect(cue(1650)).toEqual(["wrong"]);
+    expect(cue(844)).toEqual(["slide"]);
+    expect(cue(900)).toEqual([]);
+    expect(cue(1300)).toEqual([]);
+    expect(cue(1650)).toEqual(["lose"]);
     expect(cue(1651)).toEqual([]);
     // A stalled frame can skip both the last draw and the payout animation.
     expect(tableSounds(at(1299), at(2050), "bo")).toEqual([]);

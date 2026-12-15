@@ -70,7 +70,7 @@ export function useBlackjack(
     if (!send(intent)) return;
     pending.current = intent;
     setWaiting("pending");
-    if (intent.type === "move" && intent.move === "stand") playSound("lockIn");
+    if (intent.type === "move" && intent.move === "stand") playSound("stand");
   }
 
   const state: BlackjackState = {
