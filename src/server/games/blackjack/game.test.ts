@@ -7,7 +7,7 @@ import {
   handResult,
   isBlackjack,
   isDone,
-  newHand,
+  dealHands,
   payout,
 } from "./game";
 
@@ -35,23 +35,27 @@ describe("isBlackjack", () => {
   });
 });
 
-describe("newHand", () => {
-  it("deals two cards for the confirmed stake", () => {
-    expect(newHand(1_000, 150, drawing("5S", "9H"))).toEqual(hand(["5S", "9H"], "playing", 150));
-  });
-
-  it("skips a player who didn't bet without changing their balance", () => {
-    const skipped = newHand(50, undefined, drawing());
-    expect(skipped).toEqual(hand([], "skipped", 0));
-    expect(handResult(skipped, ["AD", "KH"])).toBeNull();
-  });
-
-  it("is done at once with a natural", () => {
-    expect(newHand(1_000, 100, drawing("AS", "KH")).status).toBe("blackjack");
-  });
-
-  it("deals nothing to a player out of chips", () => {
-    expect(newHand(0, undefined, drawing())).toEqual({ cards: [], bet: 0, status: "out" });
+describe("dealHands", () => {
+  it("deals two passes in seat order, skipping missed bets and empty balances", () => {
+    const players = [
+      { id: "a", score: 1000 },
+      { id: "b", score: 50 },
+      { id: "c", score: 0 },
+      { id: "d", score: 100 },
+    ].map((p) => ({ ...p, name: p.id }));
+    const game = dealHands(
+      players,
+      { d: 100, a: 150 },
+      drawing("5S", "AS", "4C", "9H", "KH", "4C"),
+    );
+    expect(game.hands).toEqual({
+      a: hand(["5S", "9H"], "playing", 150),
+      b: hand([], "skipped", 0),
+      c: hand([], "out", 0),
+      d: hand(["AS", "KH"], "blackjack"),
+    });
+    expect(game.dealer).toEqual(["4C", "4C"]);
+    expect(handResult(game.hands.b, game.dealer)).toBeNull();
   });
 });
 

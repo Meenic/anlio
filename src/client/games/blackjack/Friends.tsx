@@ -1,12 +1,22 @@
-import { handValue, type TableMessage, type Hand } from "../../../shared/games/blackjack";
+import { handValue, type Hand } from "../../../shared/games/blackjack";
 import type { Player } from "../../../shared/protocol";
 import { useLang } from "../../i18n/lang";
 import { ChevronDownIcon, CheckIcon } from "../../ui/icons";
 import { PlayerList } from "../../ui/PlayerList";
 import { Stake } from "./Chips";
+import type { Frame } from "./timeline";
 import { Cards } from "./PlayingCard";
 
-export function Total({ cards, small }: { cards: Hand["cards"]; small?: boolean }) {
+export function Total({
+  cards,
+  small,
+  moving,
+}: {
+  cards: Hand["cards"];
+  small?: boolean;
+  moving?: boolean;
+}) {
+  if (!cards.length) return <span className="w-10" />;
   const { total, soft } = handValue(cards);
   const bust = total > 21;
   const natural = total === 21 && cards.length === 2;
@@ -20,7 +30,7 @@ export function Total({ cards, small }: { cards: Hand["cards"]; small?: boolean 
   return (
     <span
       key={total}
-      className={`${colour} ${small ? "rounded-md px-1 text-sm" : "rounded-full px-2.5 py-1 text-lg md:px-3 md:text-xl"} ${total === 21 ? "motion-safe:animate-bump" : ""} shrink-0 font-bold tabular-nums`}
+      className={`${colour} ${small ? "rounded-md px-1 text-sm" : "rounded-full px-2.5 py-1 text-lg md:px-3 md:text-xl"} ${moving && total === 21 ? (natural ? "motion-safe:animate-natural" : "motion-safe:animate-bump") : ""} shrink-0 font-bold tabular-nums`}
     >
       {soft && total < 21 ? `${total - 10} / ${total}` : total}
     </span>
@@ -42,7 +52,8 @@ export function HandStatus({ hand, doubled }: { hand: Hand; doubled: boolean }) 
   );
 }
 
-export function Seat({ table, player }: { table: TableMessage; player: Player }) {
+export function Seat({ frame, player }: { frame: Frame; player: Player }) {
+  const { table } = frame;
   const {
     t: { blackjack: b },
   } = useLang();
@@ -54,11 +65,11 @@ export function Seat({ table, player }: { table: TableMessage; player: Player })
   const doubled = !!hand && hand.bet > opening;
   return (
     <span className="flex w-full flex-wrap items-center justify-between gap-x-1 gap-y-1 text-sm">
-      {hand?.cards.length ? (
+      {hand?.bet ? (
         <>
           <span className="flex min-w-0 flex-1 items-center gap-1">
-            <Cards cards={hand.cards} small />
-            <Total cards={hand.cards} small />
+            <Cards seat={id} frame={frame} cards={hand.cards} small />
+            <Total cards={hand.cards} small moving={frame.moving.has(id)} />
           </span>
           <Stake amount={hand.bet} doubled={doubled} />
         </>
@@ -87,12 +98,12 @@ export function Seat({ table, player }: { table: TableMessage; player: Player })
 
 export function Friends({
   players,
-  table,
+  frame,
   selfId,
   remaining,
 }: {
   players: Player[];
-  table: TableMessage;
+  frame: Frame;
   selfId: string;
   remaining: number;
 }) {
@@ -107,7 +118,7 @@ export function Friends({
       scores
       players={friends}
       selfId={selfId}
-      details={(player) => <Seat player={player} table={table} />}
+      details={(player) => <Seat player={player} frame={frame} />}
     />
   );
   return (

@@ -100,7 +100,7 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [results, setResults] = useState<ResultsMessage | null>(null);
   const trivia = useTrivia(send);
-  const blackjack = useBlackjack(sendNow);
+  const blackjack = useBlackjack(sendNow, players, phase);
   // Each game's latest settings, so switching back keeps them.
   const settingsByGame = useRef<Partial<Record<GameKind, Settings>>>({});
   const [error, setError] = useState<ErrorCode | null>(null);
@@ -207,7 +207,7 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
     connected,
     game,
     phase,
-    players,
+    players: blackjack.players,
     settings,
     results,
     trivia: trivia.state,

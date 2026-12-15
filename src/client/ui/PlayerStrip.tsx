@@ -48,7 +48,7 @@ export function PlayerStrip({ players, selfId, messages, chat }: Props) {
               </span>
             );
             return (
-              <li key={p.id} className="relative">
+              <li key={p.id} data-avatar={p.id} className="relative">
                 {self && chat ? (
                   <button
                     type="button"

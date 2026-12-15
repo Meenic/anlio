@@ -26,7 +26,7 @@ export type Suit = (typeof SUITS)[number];
 export type Card = `${Rank}${Suit}`;
 export type Move = (typeof MOVES)[number];
 
-export type BlackjackPhase = "betting" | "play" | "dealer";
+export type BlackjackPhase = "betting" | "dealing" | "play" | "dealer";
 
 // `timeLimit` is the ms each round's play lasts.
 export type BlackjackSettings = { game: "blackjack"; rounds: number; timeLimit: number };
@@ -72,7 +72,7 @@ export type BettingTable = Table & {
 };
 
 export type HandTable = Table & {
-  phase: "play" | "dealer";
+  phase: "dealing" | "play" | "dealer";
   // Only the face-up card until the dealer's turn, then all of them.
   dealer: Card[];
   // Player id to hand, for every player in the game.

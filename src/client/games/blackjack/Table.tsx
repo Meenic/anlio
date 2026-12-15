@@ -8,42 +8,49 @@ import { TimerBar } from "../../ui/TimerBar";
 import { Betting } from "./Betting";
 import { Stake } from "./Chips";
 import { Friends, HandStatus, Total } from "./Friends";
-import { Cards, Shoe } from "./PlayingCard";
-import type { BlackjackState, TimedTable } from "./state";
+import { Cards, FlyingCard, Shoe } from "./PlayingCard";
+import type { BlackjackState } from "./state";
+import type { Frame } from "./timeline";
 
 type Props = {
-  table: TimedTable;
+  frame: Frame;
   blackjack: BlackjackState;
   players: Player[];
   selfId: string;
   watching: boolean;
 };
 
-export function Table({ table, blackjack, players, selfId, watching }: Props) {
+export function Table({ frame, blackjack, players, selfId, watching }: Props) {
   const {
     t: { blackjack: b },
   } = useLang();
+  const { table } = frame;
   const playing = table.phase === "play" && table.hands[selfId]?.status === "playing";
   const remaining =
     table.phase === "play"
       ? players.filter((p) => p.id !== selfId && !p.away && table.hands[p.id]?.status === "playing")
           .length
       : 0;
-  const title =
-    table.phase === "betting"
-      ? b.betting
-      : table.phase === "dealer"
-        ? b.dealerTurn
-        : playing
-          ? b.move
-          : b.done;
+  const settled = table.phase === "dealer" && !!table.results;
+  const last = table.round + 1 === table.total || players.every((p) => p.score === 0);
+  const title = {
+    betting: b.betting,
+    dealing: b.dealing,
+    play: playing ? b.move : b.done,
+    dealer: settled ? (last ? b.final : b.nextRound) : b.dealerTurn,
+  }[table.phase];
   return (
     <>
       <div className="mb-2 flex min-h-7 items-center justify-between gap-3 md:mb-3">
         <h2 className="font-bold md:text-xl" aria-live="polite">
           {title}
         </h2>
-        {table.phase !== "dealer" && (
+        {settled && (
+          <span role="timer" className="font-bold tabular-nums">
+            {frame.seconds} {b.secondsUnit}
+          </span>
+        )}
+        {(table.phase === "betting" || table.phase === "play") && (
           <div className="min-w-20 flex-1">
             <TimerBar
               endsAt={table.endsAt}
@@ -65,6 +72,7 @@ export function Table({ table, blackjack, players, selfId, watching }: Props) {
         />
       ) : (
         <Hands
+          frame={frame}
           table={table}
           selfId={selfId}
           remaining={remaining}
@@ -73,12 +81,16 @@ export function Table({ table, blackjack, players, selfId, watching }: Props) {
           blackjack={blackjack}
         />
       )}
-      <Friends remaining={remaining} players={players} table={table} selfId={selfId} />
+      <Friends remaining={remaining} players={players} frame={frame} selfId={selfId} />
+      {frame.flights.map((flight) => (
+        <FlyingCard key={`${table.round}-${flight.seat}-${flight.index}`} flight={flight} />
+      ))}
     </>
   );
 }
 
 function Hands({
+  frame,
   table,
   selfId,
   remaining,
@@ -86,6 +98,7 @@ function Hands({
   watching,
   blackjack,
 }: {
+  frame: Frame;
   table: HandTable;
   selfId: string;
   remaining: number;
@@ -98,9 +111,9 @@ function Hands({
   const own = table.hands[selfId];
   const result = table.results?.[selfId];
   const doubled = !!own && own.bet > table.bets[selfId];
-  const dealer = table.phase === "dealer";
+  const moving = frame.moving.has(selfId);
   const total = handValue(table.dealer).total;
-  const canPlay = !dealer && own?.status === "playing" && !watching;
+  const canPlay = table.phase === "play" && own?.status === "playing" && !watching;
   return (
     <>
       <div className="relative rounded-2xl bg-radial from-grape to-violet px-3 py-2.5 text-white inset-ring-2 inset-ring-chalk md:p-5">
@@ -111,10 +124,10 @@ function Hands({
           {total === 21 && table.dealer.length === 2 && <span>{b.status.blackjack}</span>}
         </div>
         <div
-          className={`${table.dealer.length > 2 ? "pr-10 md:pr-12" : ""} flex items-center justify-center gap-2 md:gap-3`}
+          className={`${table.dealer.length > 2 || (table.phase === "dealer" && frame.flights.length) ? "pr-10 md:pr-12" : ""} flex items-center justify-center gap-2 md:gap-3`}
         >
-          <Cards cards={table.dealer} hidden={!dealer} />
-          <Total cards={table.dealer} />
+          <Cards cards={table.dealer} seat="dealer" frame={frame} />
+          <Total cards={table.dealer} moving={frame.flip === "face"} />
         </div>
         {own && own.bet > 0 && (
           <>
@@ -136,16 +149,21 @@ function Hands({
                 />
               </svg>
               <div className="relative flex rounded-full bg-night px-3 py-1 ring-2 ring-chalk">
-                <Stake amount={own.bet} doubled={doubled} />
+                <Stake amount={own.bet} doubled={doubled} payout={result} paying={frame.paying} />
               </div>
             </div>
             <div className="flex items-center justify-center gap-2 md:gap-3">
-              <Cards cards={own.cards} />
-              <Total cards={own.cards} />
+              <Cards cards={own.cards} seat={selfId} frame={frame} />
+              <Total cards={own.cards} moving={moving} />
             </div>
             <div className="mt-1 flex justify-between text-sm font-semibold md:text-base">
               <span>{b.you}</span>
-              <span>{b.chips(balance)}</span>
+              <span
+                data-balance=""
+                className={frame.paying && result ? "motion-safe:animate-bump" : ""}
+              >
+                {b.chips(balance)}
+              </span>
             </div>
           </>
         )}
@@ -184,12 +202,12 @@ function Hands({
           {own?.status === "out" && b.out}
           {own && own.bet > 0 && own.status !== "playing" && (
             <div
-              className={`${own.status === "blackjack" ? "bg-sun" : own.status === "bust" ? "bg-danger text-white" : "bg-mist"} inline-flex rounded-full px-4 py-1 motion-safe:animate-pop`}
+              className={`${own.status === "blackjack" ? "bg-sun" : own.status === "bust" ? "bg-danger text-white" : "bg-mist"} inline-flex rounded-full px-4 py-1 ${moving ? "motion-safe:animate-pop" : ""}`}
             >
               <HandStatus hand={own} doubled={doubled} />
             </div>
           )}
-          {result && <Banner result={result} t={t} />}
+          {result && <Banner result={result} t={t} paying={frame.paying} />}
         </div>
         {!canPlay && remaining > 0 && (
           <p className="mt-2 text-center font-medium text-muted">{b.playing(remaining)}</p>
@@ -200,7 +218,7 @@ function Hands({
 }
 
 // This player's result, like trivia's reveal banner.
-function Banner({ result, t }: { result: HandResult; t: Messages }) {
+function Banner({ result, t, paying }: { result: HandResult; t: Messages; paying: boolean }) {
   let banner = {
     look: "bg-night",
     icon: <span aria-hidden="true">=</span>,
@@ -213,7 +231,7 @@ function Banner({ result, t }: { result: HandResult; t: Messages }) {
   }
   return (
     <div
-      className={`${banner.look} mt-2 flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xl font-bold text-white motion-safe:animate-pop`}
+      className={`${banner.look} mt-2 flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xl font-bold text-white ${paying ? "motion-safe:animate-pop" : ""}`}
     >
       {banner.icon}
       <span className="min-w-0 text-center">{banner.text}</span>

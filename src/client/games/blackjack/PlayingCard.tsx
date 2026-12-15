@@ -1,3 +1,6 @@
+import { useLayoutEffect, useRef } from "react";
+import type { Frame, Flight } from "./timeline";
+import { FLIGHT_MS } from "../../../shared/games/blackjack-timing";
 import type { Card, Rank, Suit } from "../../../shared/games/blackjack";
 import { useLang } from "../../i18n/lang";
 
@@ -50,6 +53,7 @@ export function Shoe() {
   return (
     <span
       aria-hidden="true"
+      data-shoe=""
       className="absolute top-3 right-5 block h-11 w-8 rotate-12 md:top-5 md:right-7 md:h-14 md:w-10"
     >
       {[2, 1, 0].map((i) => (
@@ -106,18 +110,66 @@ function Face({ card, small, tight }: { card: Card; small: boolean; tight: boole
   );
 }
 
+// Fly a back above the table, outside the sidebar's scroll container.
+export function FlyingCard({ flight }: { flight: Flight }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const initial = useRef(flight);
+  useLayoutEffect(() => {
+    const flight = initial.current;
+    const el = ref.current;
+    const shoe = document.querySelector("[data-shoe]")?.getBoundingClientRect();
+    if (!el || !shoe) return;
+    const targets = document.querySelectorAll(`[data-slot="${flight.seat}-${flight.index}"]`);
+    const destination =
+      Array.from(targets).find(
+        (target) => !target.closest("details:not([open])") && target.getBoundingClientRect().width,
+      ) ?? document.querySelector(`[data-avatar="${flight.seat}"]`);
+    if (!destination) return;
+    const end = destination.getBoundingClientRect();
+    const deltaX = shoe.left + shoe.width / 2 - end.left - end.width / 2;
+    const deltaY = shoe.top + shoe.height / 2 - end.top - end.height / 2;
+    el.style.setProperty("--from-x", `${deltaX}px`);
+    el.style.setProperty("--from-y", `${deltaY}px`);
+    el.style.setProperty("--scale", String(36 / end.width));
+    Object.assign(el.style, {
+      left: `${end.left}px`,
+      top: `${end.top}px`,
+      width: `${end.width}px`,
+      height: `${end.height}px`,
+      animationDelay: `-${flight.elapsed}ms`,
+      animationDuration: `${FLIGHT_MS}ms`,
+    });
+  }, []);
+  return (
+    <span
+      aria-hidden="true"
+      ref={ref}
+      className="pointer-events-none fixed z-20 hidden rounded-md border-2 border-white bg-white shadow-lg motion-safe:block motion-safe:animate-fly"
+    >
+      <Back />
+    </span>
+  );
+}
+
 // Keep the last card whole. Earlier slots shrink to overlap long hands.
 export function Cards({
   cards,
   small = false,
-  hidden = false,
+  seat,
+  frame,
 }: {
   cards: readonly Card[];
   small?: boolean;
-  hidden?: boolean;
+  seat: string;
+  frame: Frame;
 }) {
   const { t } = useLang();
-  const slots = hidden ? [...cards, undefined] : cards;
+  const dealer = seat === "dealer";
+  const hidden = dealer && frame.hidden;
+  const slots: (Card | undefined)[] = hidden ? [...cards, undefined] : [...cards];
+  if (frame.table.phase === "dealing") slots.length = 2;
+  else if (dealer && frame.flights.length) slots.push(undefined);
+  const moving = frame.moving.has(seat);
   const dense = small && slots.length > 6;
   const width = dense ? "w-4.5 shrink-0" : small ? "w-6" : "w-11 md:w-13";
   const size = small ? "h-8 w-5 rounded-md" : "h-19 w-13.5 rounded-lg md:h-22.5 md:w-16";
@@ -126,16 +178,22 @@ export function Cards({
     : `${size} border-2 border-white bg-white shadow-md ring-1 shadow-shadow ring-shadow`;
   return (
     <span className={`flex min-w-0 ${dense ? "flex-wrap" : ""}`}>
-      {slots.map((card, i) => (
+      {Array.from(slots, (card, i) => (
         <span key={i} className={`group/card min-w-0 last:w-auto last:shrink-0 ${width}`}>
-          <span className={`relative block motion-safe:animate-pop ${face}`}>
+          <span
+            data-slot={`${seat}-${i}`}
+            className={`relative block ${face} ${!card && !(hidden && i === 1) ? "invisible" : ""} ${dealer && i === 1 && frame.flip ? (frame.flip === "back" ? "motion-safe:animate-turn-away" : "motion-safe:animate-turn-up") : moving && i === cards.length - 1 && i >= 2 ? "motion-safe:animate-draw" : ""}`}
+          >
             {card ? (
               <Face card={card} small={small} tight={slots.length > 10} />
             ) : (
-              <>
-                <Back />
-                <span className="sr-only">{t.blackjack.hidden}</span>
-              </>
+              hidden &&
+              i === 1 && (
+                <>
+                  <Back />
+                  <span className="sr-only">{t.blackjack.hidden}</span>
+                </>
+              )
             )}
           </span>
         </span>

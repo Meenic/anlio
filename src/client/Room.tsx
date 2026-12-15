@@ -45,9 +45,11 @@ export function Room({ room, name, onReady, onFail }: Props) {
     let sound = null;
     if (phase === "results") sound = "results" as const;
     else if (state.game === "trivia") sound = triviaSound(phase, trivia, selfId);
-    else if (phase !== "lobby") sound = blackjackSound(blackjack.table, selfId);
+    else if (phase !== "lobby" && blackjack.frame?.paying)
+      sound = blackjackSound(blackjack.frame.table, selfId);
+    if (state.game === "blackjack" && document.hidden) return;
     if (sound && (!watching || sound === "results")) playSound(sound);
-  }, [step, phase, state.game, trivia, blackjack.table, watching, selfId]);
+  }, [step, phase, state.game, trivia, blackjack.frame, watching, selfId]);
 
   const sidebar = (
     <PlayerList

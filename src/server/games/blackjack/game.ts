@@ -40,10 +40,24 @@ export function isBlackjack(cards: readonly Card[]): boolean {
   return cards.length === 2 && handValue(cards).total === 21;
 }
 
-export function newHand(chips: number, bet: number | undefined, draw: () => Card): Hand {
-  if (!bet) return { cards: [], bet: 0, status: chips > 0 ? "skipped" : "out" };
-  const cards = [draw(), draw()];
-  return { cards, bet, status: isBlackjack(cards) ? "blackjack" : "playing" };
+export function dealHands(players: Game["players"], bets: Game["bets"], draw: () => Card) {
+  const hands: Game["hands"] = {};
+  const dealer: Card[] = [];
+  for (const { id, score } of players) {
+    const bet = bets[id] ?? 0;
+    hands[id] = { bet, cards: [], status: bet ? "playing" : score ? "skipped" : "out" };
+  }
+  for (let pass = 0; pass < 2; pass++) {
+    for (const { id } of players) {
+      const hand = hands[id];
+      if (hand.bet) hand.cards.push(draw());
+    }
+    dealer.push(draw());
+  }
+  for (const hand of Object.values(hands)) {
+    if (isBlackjack(hand.cards)) hand.status = "blackjack";
+  }
+  return { hands, dealer };
 }
 
 export function isDone(hand: Hand): boolean {

@@ -148,6 +148,52 @@ describe("the blackjack module", () => {
     expect(g).toMatchObject({ phase: "betting", bets: {}, previousBets: {} });
   });
 
+  it("starts a full clock after the deal and skips it when only a natural is connected", () => {
+    const g = game();
+    g.phase = "dealing";
+    g.hands.ana = { cards: ["AS", "KD"], status: "blackjack", bet: 100 };
+    expect(blackjack.act(g, "bo", hit, NOW, both)).toBeNull();
+    expect(blackjack.onLeave(g, NOW, new Set(["ana"]))).toBeNull();
+    const solo = structuredClone(g);
+    expect(table(blackjack.onAlarm(solo, solo.endsAt, new Set(["ana"])))).toMatchObject({
+      phase: "dealer",
+      results: { ana: { change: 150 } },
+    });
+    const late = g.endsAt + 500;
+    expect(table(blackjack.onAlarm(g, late, both))).toMatchObject({
+      phase: "play",
+      timeLeft: 20_000,
+    });
+    expect(g.endsAt).toBe(late + 20_000);
+  });
+
+  it("sends the final bust with the flip and skips draws if every bettor busts", () => {
+    const g = game(["8S", "KD"]);
+    g.dealer = ["3D", "5S"];
+    g.hands.ana = { cards: [], bet: 0, status: "skipped" };
+    delete g.bets.ana;
+    g.hands.bo.cards = ["7S", "6H"];
+    expect(table(blackjack.act(g, "bo", hit, NOW, both))).toMatchObject({
+      phase: "dealer",
+      dealer: ["3D", "5S"],
+      hands: { bo: { cards: ["7S", "6H", "KD"], status: "bust" } },
+      results: { bo: { change: -100 } },
+    });
+    expect(g.shoe).toEqual(["8S"]);
+  });
+
+  it("budgets a flip, each draw, the final total and three seconds to read payouts", () => {
+    const g = game(["5S", "4D"]);
+    g.dealer = ["3D", "5S"];
+    expect(table(blackjack.onAlarm(g, NOW, both))).toMatchObject({
+      phase: "dealer",
+      dealer: ["3D", "5S", "4D", "5S"],
+      timeLimit: 4650,
+      timeLeft: 4650,
+    });
+    expect(table(blackjack.catchUp(g, NOW + 750)).timeLeft).toBe(3900);
+  });
+
   it("deals a hit to the player and tells everyone", () => {
     const g = game(["4C"]);
     const sent = blackjack.act(g, "bo", hit, NOW, both);
@@ -183,7 +229,7 @@ describe("the blackjack module", () => {
     expect(g.phase).toBe("play");
     const sent = blackjack.act(g, "bo", stand, NOW, both);
     expect(g.phase).toBe("dealer");
-    expect(g.endsAt).toBe(NOW + 5_000);
+    expect(g.endsAt).toBe(NOW + 3_850);
     // Ana's 19 beats 17; Bo's 11 loses.
     expect(table(sent).results).toEqual({
       ana: { outcome: "win", change: 100 },

@@ -13,7 +13,7 @@ import {
   type ServerMessage,
 } from "../shared/protocol";
 
-// Cards in the order the next deal draws them: the dealer's two, then two for each player.
+// Cards in the order the next deal draws them: two passes, dealer last.
 const deck = vi.hoisted(() => ({ next: [] as string[] }));
 vi.mock("./games/blackjack/deck", async (importOriginal) => {
   const original = await importOriginal<typeof import("./games/blackjack/deck")>();
@@ -437,7 +437,7 @@ describe("trivia", () => {
 
 describe("blackjack", () => {
   // Dealer 10 and 7; Ana 5 and 6; Bo 9 and 8; then the cards anyone draws.
-  const DEAL: Card[] = ["10S", "7H", "5C", "6D", "9C", "8D", "4S", "2H", "3C", "2D"];
+  const DEAL: Card[] = ["5C", "9C", "10S", "6D", "8D", "7H", "4S", "2H", "3C", "2D"];
 
   async function openBets() {
     deck.next = DEAL;
@@ -464,13 +464,22 @@ describe("blackjack", () => {
 
   const bet = { type: "bet", round: 0, amount: 100 } as const;
 
+  async function finishDeal(stub: DurableObjectStub, client: Client) {
+    const table = await client.take("table");
+    expect(table.phase).toBe("dealing");
+    expect(table).not.toHaveProperty("results");
+    expect(table).not.toHaveProperty("shoe");
+    await expire(stub, table.timeLeft);
+    return client.take("table");
+  }
+
   async function startBlackjack() {
     const room = await openBets();
     const { ana, bo } = room;
     ana.client.send(bet);
     await bo.client.take("table");
     bo.client.send(bet);
-    const table = await bo.client.take("table");
+    const table = await finishDeal(room.stub, bo.client);
     if (table.phase !== "play") throw new Error("expected play");
     await ana.client.flush();
     await bo.client.flush();
@@ -490,8 +499,9 @@ describe("blackjack", () => {
     ana.client.send(bet);
     expect(await bo.client.take("table")).toMatchObject({ bets: { [ana.id]: 150 } });
     await evictDurableObject(stub);
+    deck.next = ["5C", "10S", "6D", "7H"];
     await expire(stub, 12_000);
-    expect(await bo.client.take("table")).toMatchObject({
+    expect(await finishDeal(stub, bo.client)).toMatchObject({
       phase: "play",
       timeLeft: 10_000,
       hands: { [ana.id]: { bet: 150 }, [bo.id]: { cards: [], bet: 0, status: "skipped" } },
@@ -507,9 +517,9 @@ describe("blackjack", () => {
     ana.client.send({ ...bet, amount: 500 });
     await ana.client.take("table");
     // Bo sits out, so Ana draws the fifth card on Double.
-    deck.next = ["10S", "7H", "5C", "6D", "4S"];
+    deck.next = ["5C", "10S", "6D", "7H", "4S"];
     bo.client.close();
-    expect(await ana.client.take("table")).toMatchObject({
+    expect(await finishDeal(stub, ana.client)).toMatchObject({
       phase: "play",
       hands: { [bo.id]: { status: "skipped" } },
     });
@@ -520,7 +530,7 @@ describe("blackjack", () => {
       hands: { [ana.id]: { bet: 1000 } },
       results: { [ana.id]: { change: -1000 } },
     });
-    await expire(stub, 5_000);
+    await expire(stub, 3_850);
     expect(await ana.client.take("table")).toMatchObject({
       phase: "betting",
       previousBets: { [ana.id]: 500 },
@@ -530,7 +540,7 @@ describe("blackjack", () => {
   });
 
   it("keeps a confirmed bet across a reload and deals the away player in", async () => {
-    const { code, ana, bo } = await openBets();
+    const { stub, code, ana, bo } = await openBets();
     ana.client.send(bet);
     await bo.client.take("table");
     ana.client.close();
@@ -541,7 +551,7 @@ describe("blackjack", () => {
     });
     back.client.close();
     bo.client.send(bet);
-    expect(await bo.client.take("table")).toMatchObject({
+    expect(await finishDeal(stub, bo.client)).toMatchObject({
       phase: "play",
       hands: { [ana.id]: { bet: 100, status: "playing" } },
     });
@@ -550,6 +560,42 @@ describe("blackjack", () => {
       phase: "dealer",
       hands: { [ana.id]: { status: "stood" } },
     });
+  });
+
+  it("keeps a dealer natural private through catch-up and a stale alarm, then settles once", async () => {
+    const { code, stub, ana, bo } = await openBets();
+    deck.next = ["AS", "7D", "AH", "QD", "5S", "KC"];
+    ana.client.send(bet);
+    await bo.client.take("table");
+    bo.client.send(bet);
+    const deal = await bo.client.take("table");
+    expect(deal).toMatchObject({ phase: "dealing", dealer: ["AH"], timeLeft: 1500 });
+    const deadline = await storedAlarm(stub);
+    bo.client.send({ type: "move", round: 0, cardCount: 2, move: "double" });
+    await expire(stub, 500);
+    expect(await storedAlarm(stub)).toBe(deadline);
+    await evictDurableObject(stub);
+    const watcher = await join(code, "Cy", 3);
+    expect(await watcher.client.take("table")).toEqual({ ...deal, timeLeft: 1000 });
+    expect(JSON.stringify(deal)).not.toContain("KC");
+    expect(deal).not.toHaveProperty("results");
+    expect(watcher.state.players.map((p) => p.score)).toEqual([1000, 1000, 0]);
+    await expire(stub, 1000);
+    const dealer = await bo.client.take("table");
+    expect(dealer).toMatchObject({
+      phase: "dealer",
+      dealer: ["AH", "KC"],
+      results: { [ana.id]: { change: 0 }, [bo.id]: { change: -100 } },
+    });
+    await expire(stub, 500);
+    const back = await join(code, "Bo", 2);
+    expect(await back.client.take("table")).toEqual({
+      ...dealer,
+      timeLeft: dealer.timeLimit - 500,
+    });
+    expect(back.state.players[1].score).toBe(900);
+    await expire(stub, dealer.timeLimit - 500);
+    expect((await back.client.take("state")).players[1].score).toBe(900);
   });
 
   it("hides the dealer's second card until the dealer's turn", async () => {
@@ -597,7 +643,7 @@ describe("blackjack", () => {
     await bo.client.flush();
 
     deck.next = DEAL;
-    await expire(stub, 5_000);
+    await expire(stub, dealer.timeLeft);
     expect(await bo.client.take("table")).toMatchObject({ phase: "betting", round: 1 });
   });
 

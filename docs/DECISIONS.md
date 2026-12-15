@@ -674,7 +674,7 @@ Blackjack is the second game ([D52](#d52-more-games-share-one-room-picked-in-the
 
 2026-12-14
 
-The owner approved the [five steps](ROADMAP.md#blackjack-redesign). Move acknowledgement (`6bc25b6`), player bets and the table redesign are built. The timed deal, payout sequence and sound work are planned. [Development](DEVELOPMENT.md#what-works-today) says what works now. Keep [D53's other rules](#d53-blackjacks-rules). The sketches and timings are starting points to try with friends.
+The owner approved the [five steps](ROADMAP.md#blackjack-redesign). Move acknowledgement (`6bc25b6`), player bets, the table redesign, timed deal and payouts are built. Sounds and final polish come next. [Development](DEVELOPMENT.md#what-works-today) says what works now. Keep [D53's other rules](#d53-blackjacks-rules). The sketches and timings are starting points to try with friends.
 
 Give the deal, each decision and the payout room to happen in order. Even a player who gets a natural should see the hand arrive. Keep everyone playing at once, from a solo game to twelve friends.
 
@@ -778,7 +778,7 @@ On desktop, aim for a 480–540 px main card where space permits. Combine the tw
 
 ### Dealing and settlement
 
-The planned flow once step 4 lands.
+The flow after step 4.
 
 ```text
 Lobby → Betting → Dealing → Play → Dealer → Betting or Results
@@ -836,7 +836,7 @@ Keep [D39](#d39-short-generated-sounds-on-until-muted), [sound.ts](../src/client
 
 2026-12-14. Step 2 keeps the instant deal. With 12 bets, 24 moves and early finishes, the Room writes 2 rows to open betting, 12 for confirmations, 1 to set the play alarm, 24 for moves and 1 for the dealer alarm. The final confirmation includes the deal and the final move includes settlement. That gives `3n + 4` rows for `n` bettors, or 40 per full round and about 420 per ten-round game including setup. An expiry can add a game write. Chip taps stay local. The timed deal in step 4 adds two rows per round.
 
-Estimate for the finished flow, using [D53's baseline](ARCHITECTURE.md#limits-we-design-around). Assume 12 players confirm, make two moves each and finish early. The [Room](../src/server/room.ts) saves a changed game once and sets the alarm when its deadline moves. The last confirmation also saves the deal. The last move also saves settlement.
+Step 4 estimate from the Room's writes, using [D53's baseline](ARCHITECTURE.md#limits-we-design-around). Assume 12 players confirm, make two moves each and finish early. The [Room](../src/server/room.ts) saves a changed game once and sets the alarm when its deadline moves. The last confirmation also saves the deal. The last move also saves settlement.
 
 | Rows written each round        | D53 | D54 |
 | ------------------------------ | --: | --: |
@@ -851,9 +851,9 @@ Estimate for the finished flow, using [D53's baseline](ARCHITECTURE.md#limits-we
 
 For `n` bettors under those assumptions, about `2n + 3` becomes `3n + 6` writes a round. Solo goes from 5 to 9, two players from 7 to 12 and six from 15 to 24. D53 allowed about 14 extra writes for betting. The separate deal brings the increase to 15. An expiry can cost another game write when an action didn't already save the transition.
 
-Over ten full rounds with about 20 rows for room setup and other overhead, that's roughly 290 versus 440 writes. At 100,000 rows a day, that's about 340 versus 227 games if nothing else uses the allowance. Recount after each phase change is implemented. These figures exclude unusual reconnects, retries and cleanup costs.
+Over ten full rounds with about 20 rows for room setup and other overhead, that's roughly 290 versus 440 writes. At 100,000 rows a day, that's about 340 versus 227 games if nothing else uses the allowance. These figures exclude unusual reconnects, retries and cleanup costs.
 
-The full game adds 120 incoming confirmations, ten dealing alarm invocations and up to ten betting expiries. It adds no Worker HTTP requests during play. [Cloudflare pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/) counts each `setAlarm()` as one row written. Outgoing messages are free. Keep budgeting one request per incoming message, even though compute billing uses 20:1. The daily Free allowances include 100,000 Durable Object requests, 13,000 GB-s of duration, 5 million rows read and 100,000 rows written.
+Compared with D53, the full game adds 120 incoming confirmations, ten dealing alarm invocations and up to ten betting expiries. It adds no Worker HTTP requests during play. [Cloudflare pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/) counts each `setAlarm()` as one row written. Outgoing messages are free. Keep budgeting one request per incoming message, even though compute billing uses 20:1. The daily Free allowances include 100,000 Durable Object requests, 13,000 GB-s of duration, 5 million rows read and 100,000 rows written.
 
 The extra CPU work is checking bets, serialising and broadcasting updates for up to twelve seats. Shuffling and settling still happen once per ordinary round. Keep [hibernation](https://developers.cloudflare.com/durable-objects/best-practices/websockets/) so idle eligible time stays free. [Worker HTTP limits](https://developers.cloudflare.com/workers/platform/limits/) and [Durable Object limits](https://developers.cloudflare.com/durable-objects/platform/limits/) are separate. CPU, duration and actual row use still need measurement.
 
@@ -867,3 +867,11 @@ Follow [Checking a change](DEVELOPMENT.md#checking-a-change) and [the move regre
 - **Accessibility and sound.** Give cards localised names and the timer readable seconds. Announce key changes, including bust, blackjack, dealer turn and outcome. Pair words with icons and colour. Use [motion-safe](https://tailwindcss.com/docs/animation) for transforms and opacity. Reduced motion keeps the order without flights or flips. Verify the sounds against visible events, mute across reloads, background return and one win or loss cue per payout.
 
 2026-12-14: Step 3 keeps one Blackjack screen through betting, play and the dealer’s turn. Only the bet picker resets by round. The phase and round still identify the sound. The Room includes the opening stakes it already stores in play and dealer tables, so a reload can tell a Double from a Hit followed by a Stand. No extra write.
+
+2026-12-15: Step 4 uses [shared timings](../src/shared/games/blackjack-timing.ts). The deal takes 1.3 seconds solo, 1.5 for two bettors and up to 2.4 for twelve. Each flight takes 220 ms. Spacing the starts by bettor count leaves 450 ms after the last card for every deal, including a dealer natural. The Room checks who still needs to play when the alarm fires.
+
+The dealer table gives a final Hit or Double 200 ms before the 300 ms flip. Each draw adds 400 ms. The final total holds for 350 ms before the 3-second payout display. The page uses the same visible cards and scores for the table and both player lists. The existing win or loss sound waits for the payout.
+
+Compared with step 3, a normal round adds one game save and one alarm write when dealing ends. Over ten full rounds that's 20 extra rows and ten extra alarm invocations. Skipping play saves the play alarm and the moves. A betting or play deadline can add a save when the transition doesn't share a bet or move. The animations add no messages, alarms or writes.
+
+With the same early finishes, ten rounds use 120 bets, 240 moves and 20 alarm invocations (deal and dealer). Budget 380 Durable Object requests before setup, chat and reconnects. The last dealer alarm saves Results once, included in the roughly 20 rows of overhead above.
