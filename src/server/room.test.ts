@@ -12,6 +12,7 @@ import {
   ROOM_NOT_FOUND_CLOSE_CODE,
   type ServerMessage,
 } from "../shared/protocol";
+import type { Room } from "./room";
 
 // Cards in the order the next deal draws them: two passes, dealer last.
 const deck = vi.hoisted(() => ({ next: [] as string[] }));
@@ -291,6 +292,39 @@ describe("an empty room", () => {
     await lurker.closed();
     await pause();
     expect(await storedAlarm(stub)).toBe(clearAt);
+  });
+
+  it("starts the 2-minute wait in the same step that removes the last socket", async () => {
+    const { code, stub } = await newRoom();
+    const ana = await join(code, "Ana", 1);
+    ana.client.send({
+      type: "settings",
+      game: "trivia",
+      count: 5,
+      timeLimit: 10_000,
+      category: "any",
+    });
+    ana.client.send({ type: "start" });
+    await ana.client.take("question");
+    await ana.client.flush();
+
+    // Polls inside the room while the close arrives.
+    const watch = runInDurableObject(stub, async (room: Room, state) => {
+      const seen = new Set<string>();
+      const start = performance.now();
+      for (let open = 1; open > 0 && performance.now() - start < WAIT_MS;) {
+        open = [...room.getConnections()].length;
+        const alarm = await state.storage.getAlarm();
+        const endsAt = state.storage.kv.get<{ endsAt: number }>("game")?.endsAt;
+        const which = alarm === endsAt ? "game" : alarm === Date.now() + 120_000 ? "clear" : alarm;
+        seen.add(`open=${open} alarm=${which}`);
+        await new Promise((resolve) => setTimeout(resolve, 1));
+      }
+      return [...seen];
+    });
+    await pause();
+    ana.client.close();
+    expect(await watch).toEqual(["open=1 alarm=game", "open=0 alarm=clear"]);
   });
 });
 
