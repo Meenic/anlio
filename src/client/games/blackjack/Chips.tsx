@@ -31,15 +31,17 @@ function Stack() {
 export function Stake({
   amount,
   doubled,
+  stackRight,
   payout,
   paying,
 }: {
   amount: number;
   doubled?: boolean;
+  stackRight?: boolean;
   payout?: HandResult;
   paying?: boolean;
 }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const stack = useRef<HTMLSpanElement>(null);
   const change = payout?.change;
   useLayoutEffect(() => {
@@ -53,16 +55,18 @@ export function Stake({
     el.style.setProperty("--to-y", `${to.top + to.height / 2 - from.top - from.height / 2}px`);
   }, [paying, change]);
   return (
-    <span className="relative inline-flex shrink-0 items-center gap-1.5 font-bold tabular-nums">
+    <span
+      className={`relative inline-flex shrink-0 items-center gap-1.5 font-bold tabular-nums ${stackRight ? "flex-row-reverse" : ""}`}
+    >
       <span
         ref={stack}
-        className={`z-10 flex -space-x-2 ${payout ? "absolute right-full mr-1.5 opacity-0" : "relative"} ${paying ? "motion-safe:animate-collect" : ""}`}
+        className={`z-10 flex -space-x-2 ${payout ? "absolute left-full ml-1.5 opacity-0" : "relative"} ${paying ? "motion-safe:animate-collect" : ""}`}
       >
         {payout && payout.change > 0 && <Stack />}
         {doubled && <Stack />}
         <Stack />
       </span>
-      <span aria-hidden="true">{amount}</span>
+      <span aria-hidden="true">{amount.toLocaleString(lang)}</span>
       <span className="sr-only">{t.blackjack.bet(amount)}</span>
     </span>
   );

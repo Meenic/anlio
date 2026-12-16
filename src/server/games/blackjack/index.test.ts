@@ -182,16 +182,16 @@ describe("the blackjack module", () => {
     expect(g.shoe).toEqual(["8S"]);
   });
 
-  it("budgets a flip, each draw, the final total and three seconds to read payouts", () => {
+  it("budgets a flip, each draw, the final total and 3.5 seconds to read payouts", () => {
     const g = game(["5S", "4D"]);
     g.dealer = ["3D", "5S"];
     expect(table(blackjack.onAlarm(g, NOW, both))).toMatchObject({
       phase: "dealer",
       dealer: ["3D", "5S", "4D", "5S"],
-      timeLimit: 4650,
-      timeLeft: 4650,
+      timeLimit: 5950,
+      timeLeft: 5950,
     });
-    expect(table(blackjack.catchUp(g, NOW + 750)).timeLeft).toBe(3900);
+    expect(table(blackjack.catchUp(g, NOW + 750)).timeLeft).toBe(5200);
   });
 
   it("deals a hit to the player and tells everyone", () => {
@@ -229,7 +229,7 @@ describe("the blackjack module", () => {
     expect(g.phase).toBe("play");
     const sent = blackjack.act(g, "bo", stand, NOW, both);
     expect(g.phase).toBe("dealer");
-    expect(g.endsAt).toBe(NOW + 3_850);
+    expect(g.endsAt).toBe(NOW + 4_850);
     // Ana's 19 beats 17; Bo's 11 loses.
     expect(table(sent).results).toEqual({
       ana: { outcome: "win", change: 100 },

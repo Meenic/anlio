@@ -42,7 +42,7 @@ export function PlayerList({
     <>
       {!compact && <h2 className="mb-3 text-lg font-bold">{t.players.heading(players.length)}</h2>}
       <ul
-        className={`${details ? (compact ? "max-h-72 overflow-y-auto" : "max-h-[calc(92dvh-8rem)] overflow-y-auto") : ""} grid grid-cols-1 gap-1`}
+        className={`${details ? (compact ? "max-h-72 overflow-y-auto" : "-mb-1 max-h-[calc(92dvh-8rem)] overflow-y-auto pb-1") : ""} grid grid-cols-1 gap-1`}
       >
         {sorted.map((p) => {
           const self = p.id === selfId;
@@ -96,11 +96,11 @@ export function PlayerList({
               {details?.(p)}
             </>
           );
-          const look = `${details ? "flex-wrap gap-x-2 gap-y-1 -outline-offset-2" : "gap-3"} flex w-full items-center rounded-2xl px-2 py-1.5 text-left`;
+          const look = `${details ? "flex-wrap gap-x-2 -outline-offset-2 md:gap-y-1" : "gap-3"} ${compact ? "py-0.5" : "py-1.5"} flex w-full items-center rounded-2xl px-2 text-left`;
           return (
             <li
               key={p.id}
-              className={`${details ? "" : "relative"} rounded-2xl motion-safe:animate-enter ${self ? "bg-mist" : ""}`}
+              className={`${details ? "" : "relative motion-safe:animate-enter"} rounded-2xl ${self ? "bg-mist" : ""}`}
             >
               <div className="relative">
                 {self && chat ? (

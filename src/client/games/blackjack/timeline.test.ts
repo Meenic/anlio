@@ -10,8 +10,8 @@ const deal: HandTable = {
   phase: "dealing",
   round: 0,
   total: 5,
-  timeLimit: 1500,
-  timeLeft: 1500,
+  timeLimit: 1800,
+  timeLeft: 1800,
   bets: { bo: 50, ana: 100 },
   dealer: ["5D"],
   hands: {
@@ -24,8 +24,8 @@ const play: HandTable = { ...deal, phase: "play", timeLimit: 10000, timeLeft: 10
 const dealer: HandTable = {
   ...deal,
   phase: "dealer",
-  timeLimit: 4650,
-  timeLeft: 4650,
+  timeLimit: 5950,
+  timeLeft: 5950,
   dealer: ["5D", "3C", "4H", "5C"],
   hands: { ...deal.hands, bo: { cards: ["4D", "4D", "3H"], bet: 100, status: "stood" } },
   results: { ana: { change: 150, outcome: "blackjack" }, bo: { change: -100, outcome: "lose" } },
@@ -73,16 +73,16 @@ describe("table sounds", () => {
     expect(tableSounds(at(0), at(164), "ana")).toEqual(["slide"]);
     expect(tableSounds(at(164), at(220), "ana")).toEqual([]);
     expect(tableSounds(at(0), at(220), "ana")).toEqual(["slide"]);
-    expect(tableSounds(at(661), at(662), "ana")).toEqual(["slide"]);
-    expect(tableSounds(at(662), at(718), "ana")).toEqual(["natural"]);
+    expect(tableSounds(at(841), at(842), "ana")).toEqual(["slide"]);
+    expect(tableSounds(at(842), at(898), "ana")).toEqual(["natural"]);
   });
 
   it("does not replay a slide when returning between its start and landing", () => {
     const s = receiveTable(null, deal, 0, false);
-    const back = receiveTable(s, { ...deal, timeLeft: 1300 }, 200, true);
+    const back = receiveTable(s, { ...deal, timeLeft: 1600 }, 200, true);
     for (const at of [(ms: number) => frameAt(s, ms, 200), (ms: number) => frameAt(back, ms)]) {
       expect(tableSounds(at(200), at(220), "ana")).toEqual([]);
-      expect(tableSounds(at(220), at(496), "ana")).toEqual(["slide"]);
+      expect(tableSounds(at(220), at(616), "ana")).toEqual(["slide"]);
     }
   });
 
@@ -125,16 +125,16 @@ describe("table sounds", () => {
     expect(tableSounds(frameAt(s, 0), at(0), "ana")).toEqual([]);
     const cue = (ms: number) => tableSounds(at(ms - 1), at(ms), "bo");
     expect(cue(200)).toEqual([]);
-    expect(cue(350)).toEqual(["flip"]);
-    expect(cue(844)).toEqual(["slide"]);
-    expect(cue(900)).toEqual([]);
+    expect(cue(575)).toEqual(["flip"]);
+    expect(cue(1244)).toEqual(["slide"]);
     expect(cue(1300)).toEqual([]);
-    expect(cue(1650)).toEqual(["lose"]);
-    expect(cue(1651)).toEqual([]);
+    expect(cue(1850)).toEqual([]);
+    expect(cue(2450)).toEqual(["lose"]);
+    expect(cue(2451)).toEqual([]);
     // A stalled frame can skip both the last draw and the payout animation.
-    expect(tableSounds(at(1299), at(2050), "bo")).toEqual([]);
-    expect(tableSounds(at(1649), at(1650), "ana")).toEqual(["win"]);
-    expect(tableSounds(at(1649), at(1650), "cy")).toEqual([]);
+    expect(tableSounds(at(1849), at(2850), "bo")).toEqual([]);
+    expect(tableSounds(at(2449), at(2450), "ana")).toEqual(["win"]);
+    expect(tableSounds(at(2449), at(2450), "cy")).toEqual([]);
   });
 
   it("accents a dealer natural at reveal and returns a push at payout", () => {
@@ -143,23 +143,23 @@ describe("table sounds", () => {
       {
         ...dealer,
         dealer: ["AS", "KS"],
-        timeLeft: 3850,
-        timeLimit: 3850,
+        timeLeft: 4850,
+        timeLimit: 4850,
         results: { ana: { outcome: "push", change: 0 } },
       },
       0,
       false,
     );
-    expect(tableSounds(frameAt(s, 349), frameAt(s, 350), "ana")).toEqual(["flip", "natural"]);
-    expect(tableSounds(frameAt(s, 849), frameAt(s, 850), "ana")).toEqual(["push"]);
+    expect(tableSounds(frameAt(s, 574), frameAt(s, 575), "ana")).toEqual(["flip", "natural"]);
+    expect(tableSounds(frameAt(s, 1349), frameAt(s, 1350), "ana")).toEqual(["push"]);
   });
 
   it("skips elapsed sounds on return and rejoin, then resumes at the next landing", () => {
     const s = receiveTable(null, deal, 0, false);
-    const back = receiveTable(s, { ...deal, timeLeft: 750 }, 750, true);
-    for (const at of [(ms: number) => frameAt(s, ms, 750), (ms: number) => frameAt(back, ms)]) {
-      expect(tableSounds(frameAt(s, 0), at(750), "ana")).toEqual([]);
-      expect(tableSounds(at(750), at(1050), "ana")).toEqual(["slide"]);
+    const back = receiveTable(s, { ...deal, timeLeft: 800 }, 1000, true);
+    for (const at of [(ms: number) => frameAt(s, ms, 1000), (ms: number) => frameAt(back, ms)]) {
+      expect(tableSounds(frameAt(s, 0), at(1000), "ana")).toEqual([]);
+      expect(tableSounds(at(1000), at(1350), "ana")).toEqual(["slide"]);
     }
   });
 });
@@ -168,30 +168,30 @@ describe("the visible table", () => {
   it("lands two passes in seat order, showing a natural only on the second landing", () => {
     const s = receiveTable(null, deal, 0, false);
     const at = (time: number) => frameAt(s, time).table as HandTable;
-    expect([1, 2, 12].map((n) => dealTiming(n).duration)).toEqual([1300, 1500, 2400]);
-    expect(frameAt(s, 180).flights.map((f) => f.seat)).toEqual(["ana", "bo"]);
+    expect([1, 2, 12].map((n) => dealTiming(n).duration)).toEqual([1600, 1800, 2400]);
+    expect(frameAt(s, 226).flights.map((f) => f.seat)).toEqual(["bo"]);
     expect(at(219).hands.ana.cards).toEqual([]);
     expect(at(220).hands.ana).toMatchObject({ cards: ["AS"], status: "playing" });
-    expect(at(386).hands.bo.cards).toEqual(["4D"]);
-    expect(at(552).dealer).toEqual(["5D"]);
-    expect(at(717).hands.ana.status).toBe("playing");
-    expect(at(718).hands.ana.status).toBe("blackjack");
-    expect(at(884).hands.bo.cards).toEqual(["4D", "4D"]);
-    expect(frameAt(s, 1049).hidden).toBe(false);
-    expect(frameAt(s, 1050).hidden).toBe(true);
-    expect(at(1050)).toEqual(s.table);
+    expect(at(446).hands.bo.cards).toEqual(["4D"]);
+    expect(at(672).dealer).toEqual(["5D"]);
+    expect(at(897).hands.ana.status).toBe("playing");
+    expect(at(898).hands.ana.status).toBe("blackjack");
+    expect(at(1124).hands.bo.cards).toEqual(["4D", "4D"]);
+    expect(frameAt(s, 1349).hidden).toBe(false);
+    expect(frameAt(s, 1350).hidden).toBe(true);
+    expect(at(1350)).toEqual(s.table);
   });
 
   it("never extends a deadline or restarts a flight on repeats, reload or background return", () => {
     const first = receiveTable(null, deal, 0, false);
     const repeat = receiveTable(first, deal, 500, false);
-    expect(repeat.table.endsAt).toBe(1500);
+    expect(repeat.table.endsAt).toBe(1800);
     expect(frameAt(repeat, 500)).toEqual(frameAt(first, 500));
-    const back = receiveTable(null, { ...deal, timeLeft: 1000 }, 500, true);
-    expect(frameAt(back, 500).table).toEqual({ ...frameAt(first, 500).table, timeLeft: 1000 });
+    const back = receiveTable(null, { ...deal, timeLeft: 1300 }, 500, true);
+    expect(frameAt(back, 500).table).toEqual({ ...frameAt(first, 500).table, timeLeft: 1300 });
     expect(frameAt(back, 500).flights).toEqual([]);
     expect(frameAt(first, 500, 500).flights).toEqual([]);
-    expect(frameAt(back, 700).flights.map((f) => f.seat)).toEqual(["bo"]);
+    expect(frameAt(back, 920).flights.map((f) => f.seat)).toEqual(["bo"]);
     expect(frameAt(first, 1300, 1300).moving.size).toBe(0);
   });
 
@@ -219,34 +219,37 @@ describe("the visible table", () => {
     const at = (ms: number) => frameAt(s, 1000 + ms);
     expect(at(0).moving.has("bo")).toBe(true);
     expect(at(0).table).toMatchObject({ hands: dealer.hands, dealer: ["5D"] });
-    expect(at(200).flip).toBe("back");
-    expect(at(350).flip).toBe("face");
-    expect(at(500).flip).toBeUndefined();
-    expect(at(899).table).toMatchObject({ dealer: ["5D", "3C"] });
-    expect(at(900).table).toMatchObject({ dealer: ["5D", "3C", "4H"] });
-    expect(at(1300).table).toMatchObject({ dealer: dealer.dealer });
+    expect(at(399).flip).toBeUndefined();
+    expect(at(400).flip).toBe("back");
+    expect(at(575).flip).toBe("face");
+    expect(at(750).flip).toBeUndefined();
+    expect(at(1299).table).toMatchObject({ dealer: ["5D", "3C"] });
+    expect(at(1300).table).toMatchObject({ dealer: ["5D", "3C", "4H"] });
+    expect(at(1850).table).toMatchObject({ dealer: dealer.dealer });
     const paid = players.map((p) => ({
       ...p,
       score: p.score + (dealer.results?.[p.id]?.change ?? 0),
     }));
     expect(visiblePlayers(players, "play", s.table, at(0))).toEqual(players);
-    expect(visiblePlayers(paid, "dealer", s.table, at(1649))).toEqual(players);
-    expect((at(1649).table as HandTable).results).toBeUndefined();
-    expect(at(1650).table).toMatchObject({ results: dealer.results });
-    expect(visiblePlayers(paid, "dealer", s.table, at(1650))).toEqual(paid);
-    expect([1649, 1650, 2650, 3650, 4650].map((t) => at(t).seconds)).toEqual([0, 3, 2, 1, 0]);
+    expect(visiblePlayers(paid, "dealer", s.table, at(2449))).toEqual(players);
+    expect((at(2449).table as HandTable).results).toBeUndefined();
+    expect(at(2450).table).toMatchObject({ results: dealer.results });
+    expect(visiblePlayers(paid, "dealer", s.table, at(2450))).toEqual(paid);
+    expect([2449, 2450, 2950, 3950, 4950, 5950].map((t) => at(t).seconds)).toEqual([
+      0, 4, 3, 2, 1, 0,
+    ]);
   });
 
   it("skips past moves, flips and payouts when catching up", () => {
-    const s = receiveTable(null, { ...dealer, timeLeft: 4350 }, 0, true);
+    const s = receiveTable(null, { ...dealer, timeLeft: 5450 }, 0, true);
     expect(frameAt(s, 0).moving.size).toBe(0);
     expect(frameAt(s, 0).flip).toBeUndefined();
-    expect(frameAt(s, 1400).paying).toBe(true);
-    expect(frameAt(s, 1400, 1400).paying).toBe(false);
-    const back = receiveTable(s, { ...dealer, timeLeft: 2950 }, 1400, true);
-    expect(frameAt(back, 1400)).toMatchObject({
+    expect(frameAt(s, 2000).paying).toBe(true);
+    expect(frameAt(s, 2000, 2000).paying).toBe(false);
+    const back = receiveTable(s, { ...dealer, timeLeft: 3450 }, 2000, true);
+    expect(frameAt(back, 2000)).toMatchObject({
       paying: false,
-      seconds: 3,
+      seconds: 4,
       table: { results: dealer.results },
     });
   });

@@ -5,7 +5,7 @@ import type { Messages } from "../../i18n/en";
 import { useLang } from "../../i18n/lang";
 import { playSound } from "../../sound";
 import { Button } from "../../ui/Button";
-import { CheckIcon, CrossIcon } from "../../ui/icons";
+import { CheckIcon, ClockIcon, CrossIcon } from "../../ui/icons";
 import { TimerBar } from "../../ui/TimerBar";
 import { Betting } from "./Betting";
 import { Stake } from "./Chips";
@@ -39,6 +39,11 @@ export function Table({ frame, blackjack, players, selfId, watching }: Props) {
   const playing = table.phase === "play" && table.hands[selfId]?.status === "playing";
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
+    const title = heading.current;
+    if (table.phase === "dealer" && title && title.getBoundingClientRect().top < 0)
+      title.scrollIntoView({ block: "start" });
+  }, [table.phase]);
+  useLayoutEffect(() => {
     if ((table.phase === "betting" || playing) && document.activeElement === document.body)
       heading.current?.focus();
   }, [table.phase, table.round, playing]);
@@ -67,7 +72,7 @@ export function Table({ frame, blackjack, players, selfId, watching }: Props) {
         <h2
           ref={heading}
           tabIndex={-1}
-          className="rounded font-bold outline-offset-2 md:text-xl"
+          className="scroll-mt-4 rounded font-bold outline-offset-2 md:text-xl"
           aria-live="polite"
         >
           {title}
@@ -134,7 +139,7 @@ function Hands({
   watching: boolean;
   blackjack: BlackjackState;
 }) {
-  const { t } = useLang();
+  const { lang, t } = useLang();
   const b = t.blackjack;
   const own = table.hands[selfId];
   const result = table.results?.[selfId];
@@ -142,6 +147,8 @@ function Hands({
   const moving = frame.moving.has(selfId);
   const total = handValue(table.dealer).total;
   const canPlay = table.phase === "play" && own?.status === "playing" && !watching;
+  const doubleReason =
+    own?.cards.length !== 2 ? b.doubleAfterHit : balance < own.bet * 2 ? b.doubleShort : null;
   const lastHit = useRef<HTMLButtonElement | null>(null);
   useLayoutEffect(() => {
     if (blackjack.waiting) return;
@@ -150,7 +157,7 @@ function Hands({
   }, [blackjack.waiting, canPlay]);
   return (
     <>
-      <div className="relative rounded-2xl bg-radial from-grape to-violet px-3 py-2.5 text-white inset-ring-2 inset-ring-chalk md:p-5">
+      <div className="relative rounded-2xl bg-radial from-grape to-violet px-3 py-2 text-white inset-ring-2 inset-ring-chalk md:p-5">
         <Shoe />
         <div role="status" className="mb-1 flex gap-2 text-sm font-semibold md:text-base">
           {b.dealer}
@@ -184,7 +191,13 @@ function Hands({
                 />
               </svg>
               <div className="relative flex rounded-full bg-night px-3 py-1 ring-2 ring-chalk">
-                <Stake amount={own.bet} doubled={doubled} payout={result} paying={frame.paying} />
+                <Stake
+                  amount={own.bet}
+                  doubled={doubled}
+                  stackRight
+                  payout={result}
+                  paying={frame.paying}
+                />
               </div>
             </div>
             <div className="flex items-center justify-center gap-2 md:gap-3">
@@ -203,7 +216,7 @@ function Hands({
           </>
         )}
       </div>
-      <div className="grid min-h-33 content-center pt-4">
+      <div className="grid min-h-32 content-center pt-3 md:min-h-33 md:pt-4">
         {canPlay && (
           <div className="grid grid-cols-2 gap-3">
             <Button
@@ -227,17 +240,31 @@ function Hands({
               {b.stand}
             </Button>
             <div className="col-span-2 grid">
-              <Button
-                variant="sky"
-                disabled={blackjack.waiting || own.cards.length !== 2 || balance < own.bet * 2}
-                onClick={() => blackjack.move("double")}
-              >
-                {b.double} · {own.bet * 2}
-              </Button>
+              {doubleReason ? (
+                <button
+                  type="button"
+                  disabled
+                  className="grid min-h-13 place-content-center rounded-2xl bg-mist leading-5 font-semibold text-muted"
+                >
+                  {b.double} · {(own.bet * 2).toLocaleString(lang)}
+                  <span className="text-sm font-medium">{doubleReason}</span>
+                </button>
+              ) : (
+                <Button
+                  variant="sky"
+                  disabled={blackjack.waiting}
+                  onClick={() => blackjack.move("double")}
+                >
+                  {b.double} · {(own.bet * 2).toLocaleString(lang)}
+                </Button>
+              )}
             </div>
           </div>
         )}
-        <div role="status" className="text-center font-semibold">
+        <div
+          role="status"
+          className={`text-center font-semibold ${!canPlay && remaining > 0 ? "grid justify-items-center gap-2 rounded-2xl bg-mist p-3" : ""}`}
+        >
           {own && own.bet > 0 && table.phase !== "dealing" && !result && (
             <span className="sr-only">{b.yourTotal(handValue(own.cards).total)}</span>
           )}
@@ -246,16 +273,19 @@ function Hands({
           {own?.status === "out" && b.out}
           {own && own.bet > 0 && own.status !== "playing" && (
             <div
-              className={`${own.status === "blackjack" ? "bg-sun" : own.status === "bust" ? "bg-danger text-white" : "bg-mist"} inline-flex rounded-full px-4 py-1 ${moving ? "motion-safe:animate-pop" : ""}`}
+              className={`${own.status === "blackjack" ? "bg-sun" : own.status === "bust" ? "bg-danger text-white" : remaining ? "bg-white" : "bg-mist"} inline-flex rounded-full px-4 py-1 ${moving ? "motion-safe:animate-pop" : ""}`}
             >
               <HandStatus hand={own} doubled={doubled} />
             </div>
           )}
           {result && <Banner result={result} t={t} paying={frame.paying} />}
+          {!canPlay && remaining > 0 && (
+            <p className="flex items-center gap-2 text-sm text-muted">
+              <ClockIcon />
+              {b.playing(remaining)}
+            </p>
+          )}
         </div>
-        {!canPlay && remaining > 0 && (
-          <p className="mt-2 text-center font-medium text-muted">{b.playing(remaining)}</p>
-        )}
       </div>
     </>
   );

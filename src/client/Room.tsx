@@ -108,6 +108,7 @@ export function Room({ room, name, onReady, onFail }: Props) {
     title = t.results.title;
     body = (
       <Results
+        blackjack={state.game === "blackjack"}
         results={results}
         players={players}
         selfId={selfId}

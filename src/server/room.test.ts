@@ -574,7 +574,7 @@ describe("blackjack", () => {
       hands: { [ana.id]: { bet: 1000 } },
       results: { [ana.id]: { change: -1000 } },
     });
-    await expire(stub, 3_850);
+    await expire(stub, 4_850);
     expect(await ana.client.take("table")).toMatchObject({
       phase: "betting",
       previousBets: { [ana.id]: 500 },
@@ -613,18 +613,18 @@ describe("blackjack", () => {
     await bo.client.take("table");
     bo.client.send(bet);
     const deal = await bo.client.take("table");
-    expect(deal).toMatchObject({ phase: "dealing", dealer: ["AH"], timeLeft: 1500 });
+    expect(deal).toMatchObject({ phase: "dealing", dealer: ["AH"], timeLeft: 1800 });
     const deadline = await storedAlarm(stub);
     bo.client.send({ type: "move", round: 0, cardCount: 2, move: "double" });
     await expire(stub, 500);
     expect(await storedAlarm(stub)).toBe(deadline);
     await evictDurableObject(stub);
     const watcher = await join(code, "Cy", 3);
-    expect(await watcher.client.take("table")).toEqual({ ...deal, timeLeft: 1000 });
+    expect(await watcher.client.take("table")).toEqual({ ...deal, timeLeft: 1300 });
     expect(JSON.stringify(deal)).not.toContain("KC");
     expect(deal).not.toHaveProperty("results");
     expect(watcher.state.players.map((p) => p.score)).toEqual([1000, 1000, 0]);
-    await expire(stub, 1000);
+    await expire(stub, 1300);
     const dealer = await bo.client.take("table");
     expect(dealer).toMatchObject({
       phase: "dealer",

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { handValue, type Hand } from "../../../shared/games/blackjack";
 import type { Player } from "../../../shared/protocol";
 import { useLang } from "../../i18n/lang";
@@ -30,7 +31,7 @@ export function Total({
   return (
     <span
       key={total}
-      className={`${colour} ${small ? "rounded-md px-1 text-sm" : "rounded-full px-2.5 py-1 text-lg md:px-3 md:text-xl"} ${moving && total === 21 ? (natural ? "motion-safe:animate-natural" : "motion-safe:animate-bump") : ""} shrink-0 font-bold tabular-nums`}
+      className={`${colour} ${small ? "rounded-md px-1 text-sm" : "relative z-20 rounded-full px-2.5 py-1 text-lg md:px-3 md:text-xl"} ${moving && total === 21 ? (natural ? "motion-safe:animate-natural" : "motion-safe:animate-bump") : ""} shrink-0 font-bold tabular-nums`}
     >
       {soft && total < 21 ? `${total - 10} / ${total}` : total}
     </span>
@@ -55,6 +56,7 @@ export function HandStatus({ hand, doubled }: { hand: Hand; doubled: boolean }) 
 export function Seat({ frame, player }: { frame: Frame; player: Player }) {
   const { table } = frame;
   const {
+    lang,
     t: { blackjack: b },
   } = useLang();
   if (player.watching) return null;
@@ -64,7 +66,7 @@ export function Seat({ frame, player }: { frame: Frame; player: Player }) {
   const change = table.phase === "dealer" ? table.results?.[id]?.change : undefined;
   const doubled = !!hand && hand.bet > opening;
   return (
-    <span className="flex w-full flex-wrap items-center justify-between gap-x-1 gap-y-1 text-sm">
+    <span className="flex w-full flex-wrap items-center justify-between gap-x-1 text-sm md:gap-y-1">
       {hand?.bet ? (
         <>
           <span className="flex min-w-0 flex-1 items-center gap-1">
@@ -87,7 +89,11 @@ export function Seat({ frame, player }: { frame: Frame; player: Player }) {
             <span
               className={`${change < 0 ? "text-danger" : change > 0 ? "text-mint-edge" : "text-night"} font-bold`}
             >
-              {change > 0 ? `+${change}` : change < 0 ? `−${-change}` : "= 0"}
+              {change > 0
+                ? `+${change.toLocaleString(lang)}`
+                : change < 0
+                  ? `−${(-change).toLocaleString(lang)}`
+                  : "= 0"}
             </span>
           )}
         </span>
@@ -110,32 +116,42 @@ export function Friends({
   const {
     t: { blackjack: b },
   } = useLang();
+  const [expanded, setExpanded] = useState(false);
   const friends = players.filter((p) => p.id !== selfId);
   if (!friends.length) return null;
-  const list = (
-    <PlayerList
-      compact
-      scores
-      players={friends}
-      selfId={selfId}
-      details={(player) => <Seat player={player} frame={frame} />}
-    />
-  );
+  const two = friends.length === 2;
   return (
-    <div className="mt-2 md:hidden">
-      {friends.length <= 2 ? (
-        list
-      ) : (
-        <details className="group">
-          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1 rounded-xl px-2 font-semibold text-muted">
-            {b.friends} · {remaining ? b.playing(remaining) : friends.length}
-            <span className="ml-auto group-open:rotate-180">
-              <ChevronDownIcon size="size-5" />
-            </span>
-          </summary>
-          {list}
-        </details>
+    <div className="mt-1 md:hidden">
+      {friends.length > 1 && (
+        <button
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className={`${two ? "[@media(min-height:50rem)]:hidden" : ""} flex min-h-11 w-full cursor-pointer items-center gap-1 rounded-xl px-2 font-semibold text-muted`}
+        >
+          {b.friends} · {remaining ? b.playing(remaining) : friends.length}
+          <span className={`ml-auto ${expanded ? "rotate-180" : ""}`}>
+            <ChevronDownIcon size="size-5" />
+          </span>
+        </button>
       )}
+      <div
+        className={
+          friends.length === 1 || expanded
+            ? ""
+            : two
+              ? "hidden [@media(min-height:50rem)]:block"
+              : "hidden"
+        }
+      >
+        <PlayerList
+          compact
+          scores
+          players={friends}
+          selfId={selfId}
+          details={(player) => <Seat player={player} frame={frame} />}
+        />
+      </div>
     </div>
   );
 }

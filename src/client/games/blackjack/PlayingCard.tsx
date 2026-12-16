@@ -123,9 +123,8 @@ export function FlyingCard({ flight }: { flight: Flight }) {
     if (!el || !shoe) return;
     const targets = document.querySelectorAll(`[data-slot="${flight.seat}-${flight.index}"]`);
     const destination =
-      Array.from(targets).find(
-        (target) => !target.closest("details:not([open])") && target.getBoundingClientRect().width,
-      ) ?? document.querySelector(`[data-avatar="${flight.seat}"]`);
+      Array.from(targets).find((target) => target.getBoundingClientRect().width) ??
+      document.querySelector(`[data-avatar="${flight.seat}"]`);
     if (!destination) return;
     const end = destination.getBoundingClientRect();
     const deltaX = shoe.left + shoe.width / 2 - end.left - end.width / 2;

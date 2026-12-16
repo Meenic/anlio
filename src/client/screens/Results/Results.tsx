@@ -5,6 +5,7 @@ import { Button } from "../../ui/Button";
 import { Scoreboard } from "../../ui/Scoreboard";
 
 type Props = {
+  blackjack: boolean;
   results: ResultsMessage;
   players: Player[];
   selfId: string;
@@ -13,12 +14,21 @@ type Props = {
   onPlayAgain: () => void;
 };
 
-export function Results({ results, players, selfId, messages, chat, onPlayAgain }: Props) {
+export function Results({
+  blackjack,
+  results,
+  players,
+  selfId,
+  messages,
+  chat,
+  onPlayAgain,
+}: Props) {
   const host = players.find((p) => p.isHost);
   const { t } = useLang();
   return (
     <>
       <Scoreboard
+        chips={blackjack}
         scores={results.finalScores}
         players={players}
         selfId={selfId}

@@ -33,6 +33,7 @@ export function Betting({ table, players, selfId, watching, waiting, bet }: Prop
   const previous = table.previousBets[selfId];
   const repeat = validBet(previous, balance);
   const [amount, setAmount] = useState(repeat ? previous : Math.min(100, balance));
+  const selected = confirmed ?? amount;
   const max = Math.min(MAX_BET, balance);
   const stake = useRef<HTMLSpanElement>(null);
   const shortcuts = [
@@ -54,16 +55,16 @@ export function Betting({ table, players, selfId, watching, waiting, bet }: Prop
               ref={stake}
               tabIndex={-1}
               role="status"
-              className="flex items-center gap-2 rounded-full bg-night px-5 py-1 text-xl font-bold tabular-nums outline-offset-2"
+              className="flex items-center gap-2 rounded-full bg-night px-5 py-2 text-2xl font-bold tabular-nums ring-2 ring-chalk outline-offset-2"
             >
-              {confirmed ? <Stake amount={confirmed} /> : b.bet(amount)}
+              {selected ? <Stake amount={selected} /> : b.bet(0)}
             </span>
           </>
         )}
       </div>
       {watching || !balance || confirmed ? (
         <p
-          className="grid min-h-50 place-content-center justify-items-center gap-2 text-center text-lg font-bold text-muted"
+          className="mt-3 grid min-h-32 place-content-center justify-items-center gap-2 rounded-2xl bg-mist p-3 text-center font-semibold text-muted"
           role="status"
         >
           {confirmed && (
@@ -72,7 +73,8 @@ export function Betting({ table, players, selfId, watching, waiting, bet }: Prop
               {b.confirmed(confirmed)}
             </span>
           )}
-          {b.done}
+          <span>{b.done}</span>
+          <span className="text-sm">{b.ready(ready, eligible.length)}</span>
         </p>
       ) : (
         <div className="grid gap-4 pt-5">
@@ -120,9 +122,9 @@ export function Betting({ table, players, selfId, watching, waiting, bet }: Prop
           >
             {b.confirm(amount)}
           </Button>
+          <p className="text-center font-semibold text-muted">{b.ready(ready, eligible.length)}</p>
         </div>
       )}
-      <p className="pt-3 text-center font-semibold text-muted">{b.ready(ready, eligible.length)}</p>
     </>
   );
 }

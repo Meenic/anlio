@@ -36,7 +36,7 @@ A Blackjack game lasts up to 5, 10, 15 or 20 rounds. Each starts with [12 second
 
 The Room deals two passes in seat order, with the dealer last. The second dealer card stays private. The Room skips play if the dealer has a natural or nobody connected needs to act. Otherwise everyone gets the full play clock together. Unfinished hands stand at the deadline or when the last connected hand finishes.
 
-The dealer reveals the hidden card and draws to 17 unless all bettors went bust. The Room settles once. The page shows each draw, then the payout and new rankings together. After 3 seconds the next round starts or results show the final chips ([D54](DECISIONS.md#dealing-and-settlement)).
+The dealer reveals the hidden card and draws to 17 unless all bettors went bust. The Room settles once. The page shows each draw, then the payout and new rankings together. After 3.5 seconds the next round starts or results show the final chips ([D54](DECISIONS.md#dealing-and-settlement)).
 
 ### Scoring
 
@@ -98,7 +98,7 @@ Built: short tones made with Web Audio mark an answer locking in, the reveal's r
 
 Built: from Tailwind's `md` breakpoint (768 px), a players sidebar sits beside the card in the lobby, the questions and the reveals. It shows avatars that keep their colour, the host badge, scores, who has answered and who is away, and takes over the lobby's player list and the reveal's scores there. The results show only the card, whose final scores would repeat it. Narrower screens get a strip of avatars above the title during questions and reveals, and keep the lobby list in the card ([D32](DECISIONS.md#d32-a-players-sidebar-on-desktop-and-a-strip-on-phones)).
 
-Built: Blackjack keeps the table, sidebar and phone strip mounted across betting, dealing, play and settlement ([D54](DECISIONS.md#the-blackjack-table)). The sidebar combines scores and hands. Phones show up to two friends below the actions and put larger groups in an expandable list.
+Built: Blackjack keeps the table, sidebar and phone strip mounted across betting, dealing, play and settlement ([D54](DECISIONS.md#the-blackjack-table)). The sidebar combines scores and hands. Phones show one friend below the actions, or up to two on taller screens. Larger groups use an expandable list.
 
 Built: English and Turkish, each player in their own language within one room. The words live in `src/client/i18n/`, and the server sends ids and codes, never words. A browser set to Turkish starts in Turkish, and a button on Home switches language for the browser ([D48](DECISIONS.md#d48-each-player-sees-their-own-language)).
 

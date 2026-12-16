@@ -20,6 +20,14 @@ function Icon({ size = "size-6", children }: IconProps & { children: ReactNode }
   );
 }
 
+export function CrownIcon() {
+  return (
+    <Icon>
+      <path d="m3 6 5 5 4-7 4 7 5-5-2 10H5zM6 20h12" />
+    </Icon>
+  );
+}
+
 export function CheckIcon({ size }: IconProps) {
   return (
     <Icon size={size}>

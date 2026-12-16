@@ -39,6 +39,19 @@ describe("questionText", () => {
   });
 });
 
+describe("Blackjack chips", () => {
+  it.each([
+    ["en", "1,000"],
+    ["tr", "1.000"],
+  ] as const)("groups four digits in %s", (lang, amount) => {
+    const b = MESSAGES[lang].blackjack;
+    expect(b.chips(1000)).toContain(amount);
+    expect(b.bet(1000)).toContain(amount);
+    expect(b.win(1000)).toContain(`+${amount}`);
+    expect(b.lose(1000)).toContain(`−${amount}`);
+  });
+});
+
 describe("chat phrases", () => {
   it("fit the picker's two columns in every language", () => {
     for (const lang of LANGS) {
