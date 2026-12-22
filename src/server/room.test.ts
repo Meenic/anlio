@@ -326,6 +326,27 @@ describe("an empty room", () => {
     ana.client.close();
     expect(await watch).toEqual(["open=1 alarm=game", "open=0 alarm=clear"]);
   });
+
+  it("starts the 2-minute wait when the last socket ends in an error", async () => {
+    const { code, stub } = await newRoom();
+    const ana = await join(code, "Ana", 1);
+    vi.setSystemTime(Date.now() + 60_000);
+    const clearAt = Date.now() + 120_000;
+
+    // The test client can't send an invalid frame, so this calls the error handler itself.
+    const alarm = await runInDurableObject(stub, async (room: Room, state) => {
+      const [socket] = room.getConnections();
+      socket.close(1002, "Protocol error");
+      await room.webSocketError(socket, new Error("WebSocket protocol error"));
+      return state.storage.getAlarm();
+    });
+    expect(alarm).toBe(clearAt);
+
+    // Here onClose runs too, once the client answers the close.
+    expect(await ana.client.closed()).toBe(1002);
+    await pause();
+    expect(await storedAlarm(stub)).toBe(clearAt);
+  });
 });
 
 describe("chat", () => {

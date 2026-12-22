@@ -161,6 +161,12 @@ export class Room extends Server {
     if (!changed) this.broadcastState();
   }
 
+  // A socket that ends in an error, such as an invalid frame, gets no onClose.
+  async onError(connection: Connection<PlayerState>, error: unknown) {
+    console.error("Socket error", error);
+    await this.onClose(connection);
+  }
+
   async onAlarm() {
     const connected = this.connectedIds();
     if (connected.size === 0) {

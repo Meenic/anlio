@@ -1,6 +1,6 @@
 # Roadmap
 
-The [Blackjack redesign](#blackjack-redesign) is complete. The remaining [friends tests](#milestone-5-ship) need a deploy or real devices. The next local item is under [Connections](#connections).
+The [Blackjack redesign](#blackjack-redesign) is complete. The remaining [friends tests](#milestone-5-ship) need a deploy or real devices. The next local item is under [Trivia](#trivia).
 
 Work goes top to bottom: a session picks the first unchecked item unless the owner names another. Each item is one commit or a few small ones. Finished items stay ticked, in one line; the decisions and the git history hold the details.
 
@@ -100,7 +100,7 @@ These take a modified client or rare timing.
 - [x] An unjoined socket closing in an empty room leaves the 2-minute wait alone
 - [x] A replaced socket loses its seat id before it closes, so its late answer is dropped
 - [x] An alarm firing as the last player leaves doesn't clear the room early. 2026-12-15: checked in local `workerd`, not on Cloudflare: the last socket leaves `getConnections()` in the same step that runs `onClose`, which starts the 2-minute wait. A Room test checks this order.
-- [ ] A socket that ends in an error, such as an invalid WebSocket frame, never counts as leaving. The others don't see "away", and a lobby older than 2 minutes is never cleared if that was its last player. Give the Room an `onError` that does what `onClose` does, with a Room test.
+- [x] A socket that ends in an error, such as an invalid WebSocket frame, counts as leaving: the others see "away", and an empty room clears after 2 minutes. Checked with a real invalid frame in local `workerd`, not on Cloudflare. The Room test calls PartyServer's `webSocketError` itself, since the test client can't send an invalid frame.
 
 ### Trivia
 
