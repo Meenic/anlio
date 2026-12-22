@@ -1,6 +1,6 @@
 # Roadmap
 
-The [Blackjack redesign](#blackjack-redesign) is complete. The remaining [friends tests](#milestone-5-ship) need a deploy or real devices. The next local item is under [Trivia](#trivia).
+The [Blackjack redesign](#blackjack-redesign) is complete. The remaining [friends tests](#milestone-5-ship) need a deploy or real devices. The next local item is under [Connections](#connections).
 
 Work goes top to bottom: a session picks the first unchecked item unless the owner names another. Each item is one commit or a few small ones. Finished items stay ticked, in one line; the decisions and the git history hold the details.
 
@@ -92,6 +92,7 @@ Use the [development checks](DEVELOPMENT.md#checking-a-change) and the [Blackjac
 - [x] A trivia answer or chat tapped while disconnected is dropped and leaves the buttons open
 - [x] After a reload, a player who answered sees the buttons locked, with none pressed
 - [x] Room messages go only to sockets that have joined
+- [x] A trivia answer lost as the connection dies unlocks when the socket closes, so the player can answer again. If it did arrive, `answered` in `state` locks the buttons.
 
 These take a modified client or rare timing.
 
@@ -99,17 +100,29 @@ These take a modified client or rare timing.
 - [x] An unjoined socket closing in an empty room leaves the 2-minute wait alone
 - [x] A replaced socket loses its seat id before it closes, so its late answer is dropped
 - [x] An alarm firing as the last player leaves doesn't clear the room early. 2026-12-15: checked in local `workerd`, not on Cloudflare: the last socket leaves `getConnections()` in the same step that runs `onClose`, which starts the 2-minute wait. A Room test checks this order.
+- [ ] A socket that ends in an error, such as an invalid WebSocket frame, never counts as leaving. The others don't see "away", and a lobby older than 2 minutes is never cleared if that was its last player. Give the Room an `onError` that does what `onClose` does, with a Room test.
 
 ### Trivia
 
 - [ ] When a level runs out, repeats can appear before the last unseen questions in the same game. [DEVELOPMENT.md](DEVELOPMENT.md#what-works-today) says every question comes up before any repeat. Fix the wording or, if the owner prefers, change the order.
 - [ ] The next question may appear for one frame with the previous answer marks. Check in a browser first.
+- [ ] When every player has left and only watchers remain, the remaining questions run their full time, up to about 11 minutes. Owner's call: going straight to the results would also end a lone player's game on a short drop.
 
 ### Accessibility
 
 - [ ] A screen reader can't tell how much time is left from the timer bar.
 - [ ] Home's placeholders (`muted-faint` on `mist`) have 2.33:1 contrast, below [WCAG's 4.5:1](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
 - [ ] With four picks on one option, “Electromagnetic” may overlap the avatars in the reveal. Check at 375 px.
+- [ ] Trivia announces neither the result nor the next question to screen readers, and keyboard focus drops to the page after an answer. Home's and the lobby's error messages aren't announced either.
+- [ ] A Blackjack win amount on your own sidebar row (`mint-edge` on `mist`) has 4.09:1 contrast, below WCAG's 4.5:1.
+
+### Names
+
+- [ ] An emoji at the start of a name shows as "�" in the avatar. Cutting a name to 20 characters, or to fit a number like "Ana 2", can also split an emoji.
+
+### Docs
+
+- [ ] Four lines don't match the code. [ARCHITECTURE.md](ARCHITECTURE.md): the Worker's "two jobs" are three, Question and Reveal live in `games/trivia/`, and the Worker is about 201 KiB, not 188. [DEVELOPMENT.md](DEVELOPMENT.md#checking-a-change): the colour check has five hits, not one.
 
 ### Next game
 

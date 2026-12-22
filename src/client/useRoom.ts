@@ -123,6 +123,7 @@ export function useRoom(room: string, name: string, { onReady, onFail }: Callbac
     },
     onClose(event) {
       setConnected(false);
+      trivia.reset();
       blackjack.disconnect();
       if (event.code === REPLACED_CLOSE_CODE) setReplaced(true);
       if (event.code === ROOM_FULL_CLOSE_CODE) {

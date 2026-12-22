@@ -45,7 +45,7 @@ export function useTrivia(send: (msg: ClientMessage) => boolean) {
         setReveal(msg);
       }
     },
-    // Back in the lobby.
+    // Back in the lobby, or disconnected.
     reset: () => setAnswered(null),
   };
 }
