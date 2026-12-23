@@ -509,6 +509,8 @@ With our own levels ([D44](#d44-our-own-questions-replace-open-trivia-db)), ever
 - The lobby loses its difficulty choice, and `settings` and `state` lose `difficulty`. A tab that loaded the page before the deploy still sends it until it reloads, and the server ignores the extra field. Saved settings are checked when the room loads them, and a category that no longer exists falls back to "Any category".
 - The best possible game is 1,200 points with 10 questions and 2,400 with 20, so scores stay within the four digits the score lists already fit ([Roadmap](ROADMAP.md#milestone-5-ship)).
 
+2026-12-23: In the game where a level runs out, a repeat can come before that level's last new questions, because the game's questions are shuffled together. We keep that order. New ones first would ask the same questions but put the repeats at the end, where the lead is decided.
+
 ## D46. Create and Join wait on Home until the room answers
 
 2026-12-11

@@ -35,7 +35,7 @@ export function hardCount(count: number): number {
   return Math.round(count / 5);
 }
 
-// `count` questions in random order, each with its options shuffled, unplayed ones first.
+// `count` questions in random order, each with its options shuffled. Unplayed ones are picked first.
 // A level whose questions have all been played starts over. `played` is the ids to store.
 export function pickQuestions(
   source: readonly BankQuestion[],

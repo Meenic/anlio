@@ -104,7 +104,7 @@ These take a modified client or rare timing.
 
 ### Trivia
 
-- [ ] When a level runs out, repeats can appear before the last unseen questions in the same game. [DEVELOPMENT.md](DEVELOPMENT.md#what-works-today) says every question comes up before any repeat. Fix the wording or, if the owner prefers, change the order.
+- [x] The docs say that in the game where a level runs out, repeats can come before its last new questions ([D45](DECISIONS.md#d45-hard-questions-count-double-and-easy-or-mixed-goes))
 - [ ] The next question may appear for one frame with the previous answer marks. Check in a browser first.
 - [ ] When every player has left and only watchers remain, the remaining questions run their full time, up to about 11 minutes. Owner's call: going straight to the results would also end a lone player's game on a short drop.
 
